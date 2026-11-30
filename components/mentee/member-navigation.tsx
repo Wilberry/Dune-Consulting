@@ -33,6 +33,7 @@ export function MemberNavigation({
           <Link
             key={url}
             href={url}
+            prefetch={false}
             aria-current={current === url ? "page" : undefined}
             className={
               current === url
