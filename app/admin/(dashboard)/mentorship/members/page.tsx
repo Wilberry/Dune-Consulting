@@ -26,6 +26,7 @@ export default async function MembersPage({
     status?: string;
     page?: string;
     member?: string;
+    saved?: string;
   }>;
 }) {
   await requireAdminUser();
@@ -175,8 +176,16 @@ export default async function MembersPage({
               timeZone: "Africa/Lagos",
             })}
           </p>
+          {filters.saved === "1" && (
+            <p role="status" className="text-green-800">
+              Membership saved.
+            </p>
+          )}
           <form action={updateMembership} className="space-y-3">
             <input type="hidden" name="id" value={member.id} />
+            <input type="hidden" name="filterQuery" value={q} />
+            <input type="hidden" name="filterStatus" value={status} />
+            <input type="hidden" name="filterPage" value={page} />
             <label className="grid gap-1">
               Status{" "}
               <select

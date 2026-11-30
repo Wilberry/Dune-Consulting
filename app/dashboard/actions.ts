@@ -59,11 +59,7 @@ export async function claimMentorshipApplication(
       };
     }
 
-    revalidatePath("/dashboard");
-    return {
-      status: "success",
-      message: "Your approved enrolment is now linked.",
-    };
+    revalidatePath("/dashboard", "layout");
   } catch {
     return {
       status: "error",
@@ -71,6 +67,7 @@ export async function claimMentorshipApplication(
         "The invitation service is temporarily unavailable. Please try again.",
     };
   }
+  redirect("/dashboard");
 }
 
 export async function updateMenteeDisplayName(

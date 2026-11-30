@@ -1,7 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useActionState } from "react";
 import {
   claimMentorshipApplication,
   type ClaimState,
@@ -10,15 +9,10 @@ import {
 const initialState: ClaimState = { status: "idle" };
 
 export function MenteeClaimForm() {
-  const router = useRouter();
   const [state, formAction, pending] = useActionState(
     claimMentorshipApplication,
     initialState,
   );
-
-  useEffect(() => {
-    if (state.status === "success") router.refresh();
-  }, [state.status, router]);
 
   return (
     <form action={formAction} className="mt-5 space-y-3">

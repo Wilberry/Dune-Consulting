@@ -1,5 +1,6 @@
 "use server";
 
+import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdminUser } from "@/lib/admin/auth";
@@ -26,4 +27,12 @@ export async function updateMembership(formData: FormData) {
     );
   revalidatePath("/admin/mentorship/members");
   revalidatePath("/dashboard", "layout");
+  const query = new URLSearchParams({
+    member: id,
+    q: String(formData.get("filterQuery") ?? "").slice(0, 120),
+    status: String(formData.get("filterStatus") ?? "").slice(0, 20),
+    page: String(formData.get("filterPage") ?? "").slice(0, 6),
+    saved: "1",
+  });
+  redirect(`/admin/mentorship/members?${query}`);
 }
