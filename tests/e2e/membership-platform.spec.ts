@@ -209,8 +209,10 @@ test.describe("local membership platform", () => {
     const classTitle = `Incident workshop ${marker}`;
     await page.getByLabel(/^Title$/i).fill(classTitle);
     await page.getByLabel(/^Facilitator$/i).fill("Dune Training");
-    await page.getByLabel(/Starts at/i).fill("2027-05-20T09:00:00+01:00");
-    await page.getByLabel(/Ends at/i).fill("2027-05-20T10:00:00+01:00");
+    const starts = new Date(Date.now() + 7 * 24 * 60 * 60_000);
+    const ends = new Date(starts.getTime() + 60 * 60_000);
+    await page.getByLabel(/Starts at/i).fill(starts.toISOString());
+    await page.getByLabel(/Ends at/i).fill(ends.toISOString());
     await page
       .getByRole("combobox", { name: /^status$/i })
       .selectOption("published");

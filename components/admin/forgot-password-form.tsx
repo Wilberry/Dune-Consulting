@@ -1,80 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useActionState } from "react";
 import Link from "next/link";
-import { z } from "zod";
 import { Brand } from "@/components/layout/brand";
-import { useHydrated } from "@/lib/auth/use-hydrated";
-import { createClient } from "@/lib/supabase/client";
+import {
+  requestPasswordRecovery,
+  type PasswordRecoveryState,
+} from "@/lib/auth/password-recovery";
 
-const forgotSchema = z.object({
-  email: z.string().trim().email("Enter a valid email address."),
-});
+const initialState: PasswordRecoveryState = { status: "idle" };
 
 export function ForgotPasswordForm({ member = false }: { member?: boolean }) {
-  const hydrated = useHydrated();
-  const [message, setMessage] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError(null);
-    setMessage(null);
-
-    const formData = new FormData(event.currentTarget);
-    const parsed = forgotSchema.safeParse({
-      email: formData.get("email"),
-    });
-
-    if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "Review the email address.");
-      return;
-    }
-
-    setLoading(true);
-
-    try {
-      const supabase = createClient();
-      const redirectTo = `${window.location.origin}/auth/callback${member ? "?next=/dashboard/update-password" : ""}`;
-      const { error: resetError } = await supabase.auth.resetPasswordForEmail(
-        parsed.data.email,
-        { redirectTo },
-      );
-
-      if (resetError) {
-        if (process.env.NODE_ENV !== "production") {
-          console.error("Admin recovery email error:", {
-            code: resetError.code,
-            status: resetError.status,
-            message: resetError.message,
-          });
-        }
-
-        if (
-          resetError.status === 429 ||
-          resetError.code === "over_email_send_rate_limit" ||
-          resetError.code === "over_request_rate_limit"
-        ) {
-          setError(
-            "Too many recovery emails have been requested. Wait a while, then try again.",
-          );
-          return;
-        }
-
-        setError("Could not send the recovery email. Try again later.");
-        return;
-      }
-
-      setMessage(
-        "If an account exists for that email, a password recovery link has been sent.",
-      );
-    } catch {
-      setError("Could not send the recovery email. Try again later.");
-    } finally {
-      setLoading(false);
-    }
-  }
+  const [state, action, pending] = useActionState(
+    requestPasswordRecovery.bind(null, member),
+    initialState,
+  );
 
   return (
     <div className="bg-off-white flex min-h-screen items-center justify-center px-5 py-12">
@@ -95,12 +35,7 @@ export function ForgotPasswordForm({ member = false }: { member?: boolean }) {
             secure recovery link if the account exists.
           </p>
 
-          <form
-            className="mt-7 space-y-5"
-            method="post"
-            onSubmit={handleSubmit}
-            noValidate
-          >
+          <form className="mt-7 space-y-5" action={action} noValidate>
             <div>
               <label htmlFor="email" className="text-navy text-sm font-bold">
                 Email address
@@ -116,30 +51,30 @@ export function ForgotPasswordForm({ member = false }: { member?: boolean }) {
             </div>
 
             <div className="min-h-12" aria-live="polite">
-              {error && (
+              {state.status === "error" && (
                 <p
                   className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800"
                   role="alert"
                 >
-                  {error}
+                  {state.message}
                 </p>
               )}
-              {message && (
+              {state.status === "sent" && (
                 <p
                   className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800"
                   role="status"
                 >
-                  {message}
+                  {state.message}
                 </p>
               )}
             </div>
 
             <button
               type="submit"
-              disabled={!hydrated || loading}
+              disabled={pending}
               className="bg-amber text-deep-navy hover:bg-amber-hover w-full rounded-lg px-5 py-3.5 font-bold disabled:cursor-wait disabled:opacity-60"
             >
-              {loading ? "Sending…" : "Send recovery link"}
+              {pending ? "Sending…" : "Send recovery link"}
             </button>
           </form>
 

@@ -58,10 +58,12 @@ export default async function ProgrammeAdminPage({
     date?: string;
     cohort?: string;
     status?: string;
+    saved?: string;
   }>;
 }) {
   await requireAdminUser();
-  const { section, edit, view, date, cohort, status } = await searchParams;
+  const { section, edit, view, date, cohort, status, saved } =
+    await searchParams;
   const kind: ProgrammeKind =
     section === "classes" ||
     section === "resources" ||
@@ -322,6 +324,7 @@ export default async function ProgrammeAdminPage({
             </form>
           )}
           <form
+            key={item?.id ?? kind}
             action={saveProgrammeItem.bind(null, kind)}
             className="space-y-4"
           >

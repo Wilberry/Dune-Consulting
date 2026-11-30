@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { getConnection } from "@/lib/mentorship/meetings/connection";
 import { isProgrammeTimeZone } from "@/lib/mentorship/programme";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdminUser } from "@/lib/admin/auth";
@@ -149,7 +150,7 @@ export async function saveProgrammeItem(
       throw new Error("Choose an HTTPS URL or a private PDF.");
     }
   }
-  const { error } = id
+  const { error, data } = id
     ? await table.update(values).eq("id", id).select("id").single()
     : await table.insert(values).select("id").single();
   if (error) {
@@ -162,6 +163,9 @@ export async function saveProgrammeItem(
   }
   revalidatePath("/admin/mentorship/programme");
   revalidatePath("/dashboard", "layout");
+  redirect(
+    `/admin/mentorship/programme?${new URLSearchParams({ section: kind, edit: data.id, saved: "1" })}`,
+  );
 }
 
 export async function archiveProgrammeItem(
