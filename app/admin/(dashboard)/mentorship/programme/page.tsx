@@ -264,6 +264,14 @@ export default async function ProgrammeAdminPage({
       <h1 className="text-navy text-3xl font-extrabold">
         Manage programme content
       </h1>
+      {saved === "1" && (
+        <p
+          role="status"
+          className="rounded border border-green-200 bg-green-50 p-3 text-green-800"
+        >
+          Programme item saved.
+        </p>
+      )}
       <nav
         aria-label="Programme administration"
         className="flex flex-wrap gap-4"
