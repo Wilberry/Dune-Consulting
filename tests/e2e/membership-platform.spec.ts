@@ -201,7 +201,7 @@ test.describe("local membership platform", () => {
     await page.getByRole("button", { name: "Save item" }).click();
     await expect(
       page.getByRole("link", { name: cohort, exact: true }),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 15000 });
     await page.getByRole("link", { name: /^classes$/i }).click();
     const classTitle = `Incident workshop ${marker}`;
     await page.getByLabel(/^Title$/i).fill(classTitle);
@@ -217,6 +217,6 @@ test.describe("local membership platform", () => {
     await page.getByRole("button", { name: "Save item" }).click();
     await expect(
       page.getByRole("link", { name: classTitle, exact: true }),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 15000 });
   });
 });

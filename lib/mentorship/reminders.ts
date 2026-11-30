@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
+import { sendRemindersThroughResend } from "./reminder-email";
 import { formatClassTime } from "./programme";
 
 type EmailJob = {
@@ -9,14 +10,6 @@ type EmailJob = {
   attempts: number;
   payload: { title: string; starts_at: string; timezone: string; link: string };
 };
-
-const escapeHtml = (value: string) =>
-  value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
 
 export async function runNotificationJobs() {
   const db = createAdminClient();
@@ -64,21 +57,14 @@ export async function runNotificationJobs() {
           const title = job.payload.title;
           const time = `${formatClassTime(job.payload.starts_at, job.payload.timezone)} (${job.payload.timezone})`;
           const url = new URL(job.payload.link, site).href;
-          const response = await fetch("https://api.resend.com/emails", {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${key}`,
-              "Content-Type": "application/json",
-              "Idempotency-Key": `mentorship-reminder/${job.id}`,
-            },
-            body: JSON.stringify({
-              from,
-              to: [recipient],
-              subject: `Class reminder: ${title}`.replace(/[\r\n]/g, " "),
-              text: `Dune Consulting Mentorship\n\n${title}\n${time}\n\nView your class: ${url}`,
-              html: `<h1>Dune Consulting Mentorship</h1><p><strong>${escapeHtml(title)}</strong></p><p>${escapeHtml(time)}</p><p><a href="${escapeHtml(url)}">View your class</a></p>`,
-            }),
-            signal: AbortSignal.timeout(12000),
+          const response = await sendRemindersThroughResend({
+            apiKey: key,
+            from,
+            recipient,
+            jobId: job.id,
+            title,
+            time,
+            url,
           });
           if (response.ok) {
             const result: { id?: string } = await response.json();
