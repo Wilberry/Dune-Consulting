@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { formatClassTime } from "@/lib/mentorship/programme";
+import { formatClassTime } from "@/lib/mentorship/class-time";
 
 type CalendarClass = {
   id: string;

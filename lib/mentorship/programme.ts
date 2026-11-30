@@ -56,14 +56,6 @@ export async function getProgrammeContent(
   };
 }
 
-export function formatClassTime(value: string, timezone: string) {
-  return new Intl.DateTimeFormat("en-GB", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: timezone,
-  }).format(new Date(value));
-}
-
 export function isProgrammeTimeZone(value: string) {
   if (!/^[A-Za-z][A-Za-z0-9_+/-]*$/.test(value)) return false;
   try {

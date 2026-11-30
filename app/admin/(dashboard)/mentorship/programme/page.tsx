@@ -1,3 +1,4 @@
+import { calendarClassTime } from "@/lib/mentorship/class-time";
 import { getProgrammeTimeZone } from "@/lib/mentorship/programme";
 import { ProgrammeCalendar } from "@/components/mentee/programme-calendar";
 import Link from "next/link";
@@ -347,9 +348,9 @@ export default async function ProgrammeAdminPage({
                     : field === "reminder_email" || field === "reminder_in_app"
                       ? true
                       : classDate && field === "starts_at"
-                        ? `${classDate}T09:00:00Z`
+                        ? calendarClassTime(classDate, "09", timezone)
                         : classDate && field === "ends_at"
-                          ? `${classDate}T10:00:00Z`
+                          ? calendarClassTime(classDate, "10", timezone)
                           : "");
               const options =
                 field === "package"

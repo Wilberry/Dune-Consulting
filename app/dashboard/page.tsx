@@ -1,7 +1,5 @@
-import {
-  getProgrammeContent,
-  formatClassTime,
-} from "@/lib/mentorship/programme";
+import { formatClassTime } from "@/lib/mentorship/class-time";
+import { getProgrammeContent } from "@/lib/mentorship/programme";
 import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
 import { MemberNavigation } from "@/components/mentee/member-navigation";

@@ -1,3 +1,4 @@
+import { formatClassTime } from "@/lib/mentorship/class-time";
 import type { Metadata } from "next";
 import { MemberNavigation } from "@/components/mentee/member-navigation";
 import { ProgrammeCalendar } from "@/components/mentee/programme-calendar";
@@ -5,7 +6,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireActiveMentee } from "@/lib/mentorship/dashboard";
 import {
-  formatClassTime,
   getJoinableClassIds,
   getProgrammeContent,
   getProgrammeTimeZone,

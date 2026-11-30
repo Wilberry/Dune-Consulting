@@ -2,7 +2,7 @@ import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendRemindersThroughResend } from "./reminder-email";
-import { formatClassTime } from "./programme";
+import { formatClassTime } from "@/lib/mentorship/class-time";
 
 type EmailJob = {
   id: string;
