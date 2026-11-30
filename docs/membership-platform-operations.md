@@ -2,9 +2,9 @@
 
 ## Preview and Supabase
 
-1. Use Node 22 and install with `npm ci`. Run `npm run verify`. Run `supabase test db` after applying migrations to a disposable Supabase environment.
+1. Use Node 22 and install with `npm ci`. Run `npm run verify`. Run `supabase test db` after applying migrations to a disposable Supabase environment. If the checkout has no local CLI configuration, run `supabase init` for that disposable setup.
 2. Create a preview Supabase project with its own Auth, database and Storage. Configure `.env.example` values in Vercel Preview. Point `NEXT_PUBLIC_SITE_URL` at a stable HTTPS preview alias.
-3. Review the migration history with `supabase migration list` and preview pending SQL with `supabase db push --dry-run` against that confirmed preview project. Apply with `supabase db push` after verifying the project reference. Apply migrations before making the new routes available. The cohort backfill groups legacy enrolments by trimmed cohort name, programme package and UTC dates. Original cohort fields are retained.
+3. Link the checkout to the confirmed preview using `supabase link --project-ref <preview-ref>`. Review the migration history with `supabase migration list` and preview pending SQL with `supabase db push --dry-run` against that confirmed preview project. Apply with `supabase db push` after verifying the project reference. Apply migrations before making the new routes available. The cohort backfill groups legacy enrolments by trimmed cohort name, programme package and UTC dates. Original cohort fields are retained.
 4. Set Supabase Auth Site URL to the environment site URL. Allow the exact auth callback URLs with `next=/dashboard`, `next=/dashboard/update-password` and the existing staff callback. Keep email confirmation enabled and configure SMTP for Auth verification and recovery. PKCE email links must be opened in the browser that started the request.
 5. Verify the private `mentorship-resources` bucket and the service-role key. Upload a PDF from the programme admin page and verify that an assigned member can download it and a second member receives an unavailable response. The app signs authorized downloads for 30 seconds. Use a trusted HTTPS URL for larger files. Access policies of external sites govern forwarded URLs.
 6. Run end-to-end tests on desktop and mobile with a verified member, an unassigned member, an editor and an administrator. Keep the preview test email addresses and Microsoft organiser separate from production accounts.
@@ -25,7 +25,7 @@
 2. In **Mentorship → Microsoft Teams**, submit the tenant ID, app ID, client secret and Exchange organiser's Entra object ID. The connection test reads that organiser's calendar and requires support for `teamsForBusiness`.
 3. Run the same publish, join, reschedule and cancellation tests. Graph creates calendar events without invited attendees. Programme addressees get access through assigned classes and transactional reminders.
 
-Provider documentation:
+### Provider documentation
 
 - [Microsoft identity platform authorization code flow](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow)
 - [Microsoft identity platform client credentials flow](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-client-creds-grant-flow)
@@ -34,6 +34,8 @@ Provider documentation:
 - [Delete a Microsoft Graph event](https://learn.microsoft.com/en-us/graph/api/event-delete)
 - [Microsoft Graph calendar resource](https://learn.microsoft.com/en-us/graph/api/resources/calendar)
 - [Exchange Online application RBAC](https://learn.microsoft.com/en-us/exchange/permissions-exo/application-rbac)
+- [Resend idempotency keys](https://resend.com/docs/dashboard/emails/idempotency-keys)
+- [Supabase Cron](https://supabase.com/docs/guides/cron)
 
 ## Supabase Cron
 
@@ -81,3 +83,13 @@ Check Cron run history and the HTTP response in the project before relying on de
 - **Encryption key rotation**. Pause the scheduler and resolve online meetings or keep their organiser available. Rotate the environment key and reconnect using the same organiser to replace the encrypted credential. Test the connection before re-enabling the scheduler. Existing event associations remain in the database.
 - **Scheduler token rotation**. Pause the scheduler, replace the Vercel server variable and Vault secret, deploy, test an authorized request and resume Cron.
 - **Private PDFs**. Retained historical files allow concurrent edits and rollback. Review unreferenced objects under the private bucket with the service account before approved cleanup.
+
+## Local browser acceptance
+
+Run the optional membership Playwright suite only against a disposable local Auth, PostgREST, PostgreSQL and Mailpit environment. The test refuses non-loopback provider URLs. Configure the normal Supabase public variables and local privileged key, then set `MEMBERSHIP_E2E_LOCAL=true`, `MEMBERSHIP_E2E_MAIL_URL`, `MEMBERSHIP_E2E_ADMIN_EMAIL`, `MEMBERSHIP_E2E_EDITOR_EMAIL` and `MEMBERSHIP_E2E_STAFF_PASSWORD` with test accounts. Seed the two staff roles through the local database. Confirm the Auth redirect allowlist includes the local signup and password-recovery callbacks, then run the membership suite.
+
+```bash
+npx playwright test tests/e2e/membership-platform.spec.ts
+```
+
+This suite creates test users and programme records in the disposable database. Mailpit validates local Auth mail. Resend and Microsoft Graph acceptance use separate provider test accounts.
