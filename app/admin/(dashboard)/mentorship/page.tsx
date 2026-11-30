@@ -60,6 +60,12 @@ export default async function AdminMentorshipPage() {
         >
           Manage programme content
         </Link>
+        <Link
+          href="/admin/mentorship/teams"
+          className="text-navy text-sm font-semibold underline"
+        >
+          Microsoft Teams
+        </Link>
         <div className="border-line rounded-lg border bg-white px-4 py-3 text-sm">
           <span className="text-muted">Stored applications</span>{" "}
           <strong className="text-navy">{applications.length}</strong>

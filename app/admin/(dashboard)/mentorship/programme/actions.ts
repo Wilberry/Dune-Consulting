@@ -1,5 +1,8 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
+import { isProgrammeTimeZone } from "@/lib/mentorship/programme";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdminUser } from "@/lib/admin/auth";
@@ -30,23 +33,27 @@ const schemas = {
       title,
       description,
       facilitator: title,
+      online: z.enum(["yes", "no"]),
+      reminder_minutes: z
+        .string()
+        .max(80)
+        .transform((value) =>
+          value.trim() ? [...new Set(value.split(",").map(Number))] : [],
+        )
+        .refine(
+          (values) =>
+            values.length <= 10 &&
+            values.every((value) =>
+              [10080, 2880, 1440, 720, 360, 180, 120, 60, 30, 15, 5].includes(
+                value,
+              ),
+            ),
+        ),
+      reminder_email: z.enum(["yes", "no"]),
+      reminder_in_app: z.enum(["yes", "no"]),
       starts_at: z.iso.datetime({ offset: true }),
       ends_at: z.iso.datetime({ offset: true }),
-      timezone: z
-        .string()
-        .max(100)
-        .refine((value) => {
-          try {
-            return (
-              /^[A-Za-z][A-Za-z0-9_+/-]*$/.test(value) &&
-              !!new Intl.DateTimeFormat("en", {
-                timeZone: value,
-              }).resolvedOptions().timeZone
-            );
-          } catch {
-            return false;
-          }
-        }),
+      timezone: z.string().max(100).refine(isProgrammeTimeZone),
       cohort_id: optionalId,
       status: z.enum([
         "draft",
@@ -62,7 +69,9 @@ const schemas = {
       title,
       description,
       category: title,
-      external_url: z.url({ protocol: /^https$/ }).max(2048),
+      external_url: z
+        .union([z.url({ protocol: /^https$/ }).max(2048), z.literal("")])
+        .transform((value) => value || null),
       cohort_id: optionalId,
       enrolment_id: optionalId,
       published_at: optionalTime,
@@ -99,11 +108,47 @@ export async function saveProgrammeItem(
     throw new Error("Check the dates, audience and required fields.");
   const supabase = await createClient();
   const table = supabase.from(entities[kind]);
-  const values: Record<string, string | null> = result.data;
+  const values: Record<string, string | boolean | number[] | null> = {
+    ...result.data,
+  };
+  for (const field of ["online", "reminder_email", "reminder_in_app"]) {
+    if (field in values) values[field] = values[field] === "yes";
+  }
+  let uploaded: string | null = null;
+  if (kind === "resources") {
+    const file = formData.get("resourceFile");
+    if (file instanceof File && file.size > 0) {
+      if (
+        values.external_url ||
+        file.size > 768000 ||
+        file.type !== "application/pdf" ||
+        (await file.slice(0, 5).text()) !== "%PDF-"
+      ) {
+        throw new Error("Choose an HTTPS URL or a PDF under 750 KB.");
+      }
+      uploaded = `${randomUUID()}.pdf`;
+      const { error } = await createAdminClient()
+        .storage.from("mentorship-resources")
+        .upload(uploaded, file, { contentType: "application/pdf" });
+      if (error) throw new Error("The private PDF could not be uploaded.");
+      values.object_path = uploaded;
+    } else if (values.external_url) {
+      values.object_path = null;
+    } else if (!id) {
+      throw new Error("Choose an HTTPS URL or a private PDF.");
+    }
+  }
   const { error } = id
-    ? await table.update(values).eq("id", id)
-    : await table.insert(values);
-  if (error) throw new Error("The programme item could not be saved.");
+    ? await table.update(values).eq("id", id).select("id").single()
+    : await table.insert(values).select("id").single();
+  if (error) {
+    if (uploaded && error.code && /^[0-9A-Z]{5}$/.test(error.code)) {
+      await createAdminClient()
+        .storage.from("mentorship-resources")
+        .remove([uploaded]);
+    }
+    throw new Error("The programme item could not be saved.");
+  }
   revalidatePath("/admin/mentorship/programme");
   revalidatePath("/dashboard", "layout");
 }
@@ -145,6 +190,46 @@ export async function changeClassAssignment(formData: FormData) {
       : await table.delete().eq("class_id", id).eq("enrolment_id", enrolmentId);
   if (result.error)
     throw new Error("The class assignment could not be updated.");
+  revalidatePath("/admin/mentorship/programme");
+  revalidatePath("/dashboard", "layout");
+}
+
+export async function saveClassNotes(formData: FormData) {
+  await requireAdminUser();
+  const id = z.uuid().parse(formData.get("id"));
+  const notes = description.parse(formData.get("notes"));
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("mentorship_class_notes")
+    .upsert({ class_id: id, notes });
+  if (error) throw new Error("Class notes could not be saved.");
+  revalidatePath("/admin/mentorship/programme");
+}
+
+export async function retryClassMeeting(formData: FormData) {
+  await requireAdminUser();
+  const id = z.uuid().parse(formData.get("id"));
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("retry_mentorship_meeting", {
+    target_class: id,
+  });
+  if (error) throw new Error("The Teams synchronization could not be retried.");
+  revalidatePath("/admin/mentorship/programme");
+}
+
+export async function updateProgrammeTimeZone(formData: FormData) {
+  await requireAdminUser();
+  const timezone = z
+    .string()
+    .max(100)
+    .refine(isProgrammeTimeZone)
+    .parse(formData.get("timezone"));
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("mentorship_programme_settings")
+    .update({ timezone })
+    .eq("id", true);
+  if (error) throw new Error("Programme timezone could not be saved.");
   revalidatePath("/admin/mentorship/programme");
   revalidatePath("/dashboard", "layout");
 }

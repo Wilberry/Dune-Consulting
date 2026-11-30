@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdminUser } from "@/lib/admin/auth";
 import { createClient } from "@/lib/supabase/server";
+import { emailMentorshipInvitation } from "@/lib/mentorship/invitation-email";
 import { generateInvitationCode } from "@/lib/mentorship/invitation-token";
 
 const statusSchema = z.object({
@@ -38,7 +39,7 @@ export async function updateMentorshipStatus(formData: FormData) {
 export type InvitationActionState =
   | { status: "idle" }
   | { status: "error"; message: string }
-  | { status: "created"; code: string }
+  | { status: "created"; code: string; delivery?: "sent" | "unavailable" }
   | { status: "revoked"; message: string };
 
 export async function createMentorshipInvitation(
@@ -70,8 +71,21 @@ export async function createMentorshipInvitation(
       };
     }
 
+    let delivery: "sent" | "unavailable" | undefined;
+    if (formData.get("emailInvitation") === "on") {
+      const { data: applicant } = await supabase
+        .from("mentorship_applications")
+        .select("email")
+        .eq("id", parsed.data)
+        .maybeSingle();
+      delivery =
+        applicant?.email &&
+        (await emailMentorshipInvitation(applicant.email, code, tokenHash))
+          ? "sent"
+          : "unavailable";
+    }
     revalidatePath("/admin/mentorship");
-    return { status: "created", code };
+    return { status: "created", code, delivery };
   } catch {
     return {
       status: "error",

@@ -29,8 +29,12 @@ export function MentorshipInvitation({
         Generate a private 48 hour invitation code for this approved applicant.
         Creating another code invalidates the earlier one.
       </p>
-      <form action={action} className="mt-3">
+      <form action={action} className="mt-3 space-y-2">
         <input type="hidden" name="applicationId" value={applicationId} />
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" name="emailInvitation" />
+          Email the applicant a copy
+        </label>
         <button
           type="submit"
           disabled={pending}
@@ -66,6 +70,13 @@ export function MentorshipInvitation({
       )}
       {state.status === "created" && (
         <div className="mt-3 rounded-md border border-amber-300 bg-amber-50 p-3">
+          {state.delivery && (
+            <p role="status" className="text-navy mb-2 text-sm">
+              {state.delivery === "sent"
+                ? "The email provider accepted the invitation."
+                : "Email delivery is unavailable. Share the code through a verified private channel."}
+            </p>
+          )}
           <p className="text-navy text-xs font-bold">
             Copy now. The code will not be shown again.
           </p>

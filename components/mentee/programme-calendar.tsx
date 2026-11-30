@@ -8,9 +8,6 @@ type CalendarClass = {
   starts_at: string;
 };
 
-const timezone = "Africa/Lagos";
-const dateKey = (date: Date) =>
-  new Intl.DateTimeFormat("sv-SE", { timeZone: timezone }).format(date);
 const dayKey = (date: Date) => date.toISOString().slice(0, 10);
 
 function shiftDays(date: Date, offset: number) {
@@ -21,17 +18,21 @@ function shiftDays(date: Date, offset: number) {
 
 export function ProgrammeCalendar({
   classes,
+  timezone,
   date,
   view,
   admin = false,
   filters = {},
 }: {
   classes: CalendarClass[];
+  timezone: string;
   date?: string;
   view?: string;
   admin?: boolean;
   filters?: Record<string, string>;
 }) {
+  const formatter = new Intl.DateTimeFormat("sv-SE", { timeZone: timezone });
+  const dateKey = (date: Date) => formatter.format(date);
   const today = dateKey(new Date());
   const selected =
     date && /^20\d\d-\d\d-\d\d$/.test(date) ? new Date(date) : new Date(today);
@@ -148,6 +149,15 @@ export function ProgrammeCalendar({
                   {dayLabel.format(day)}
                 </time>
               </p>
+              {admin && (
+                <Link
+                  className="text-navy text-xs underline"
+                  href={`?section=classes&date=${key}`}
+                  aria-label={`Create class for ${dayLabel.format(day)}`}
+                >
+                  Add class
+                </Link>
+              )}
               <ul className="mt-2 space-y-2">
                 {events.map((item) => (
                   <li key={item.id} className="text-xs break-words">

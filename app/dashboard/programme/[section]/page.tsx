@@ -6,7 +6,10 @@ import { requireActiveMentee } from "@/lib/mentorship/dashboard";
 import {
   formatClassTime,
   getProgrammeContent,
+  getProgrammeTimeZone,
 } from "@/lib/mentorship/programme";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Mentorship programme",
@@ -24,7 +27,7 @@ export default async function ProgrammePage({
   params,
   searchParams,
 }: {
-  searchParams: Promise<{ date?: string; view?: string }>;
+  searchParams: Promise<{ date?: string; view?: string; meeting?: string }>;
   params: Promise<{ section: string }>;
 }) {
   const { section } = await params;
@@ -35,6 +38,7 @@ export default async function ProgrammePage({
     section !== "announcements"
   )
     notFound();
+  const calendarQuery = await searchParams;
   const { enrolment } = await requireActiveMentee();
   const content = await getProgrammeContent(enrolment.id, enrolment.cohortId);
 
@@ -62,18 +66,25 @@ export default async function ProgrammePage({
         <h1 className="text-navy text-3xl font-extrabold">
           {sections[section]}
         </h1>
+        {section === "classes" && calendarQuery.meeting === "unavailable" && (
+          <p role="status">
+            The Teams meeting is unavailable. Check the class status and try
+            again.
+          </p>
+        )}
         {section !== "calendar" && content[section].length === 0 && (
           <p className="text-muted">There are no {section} available yet.</p>
         )}
         {section === "calendar" && (
           <ProgrammeCalendar
             classes={content.classes}
+            timezone={await getProgrammeTimeZone()}
             {...await searchParams}
           />
         )}
         {section === "classes" &&
           (["Upcoming classes", "Previous classes"] as const).map((label) => {
-            const now = Date.now();
+            const now = new Date().getTime();
             const classes = content.classes.filter(
               (item) =>
                 Date.parse(item.ends_at) >= now ===
@@ -95,6 +106,17 @@ export default async function ProgrammePage({
                       <p className="capitalize">{item.status}</p>
                       <p>{item.description}</p>
                       <p>Facilitator {item.facilitator}</p>
+                      {item.online &&
+                        item.status !== "cancelled" &&
+                        Date.parse(item.ends_at) > now && (
+                          <Link
+                            className="text-navy font-semibold underline"
+                            href={`/dashboard/programme/join/${item.id}`}
+                            prefetch={false}
+                          >
+                            Join Microsoft Teams
+                          </Link>
+                        )}
                       <p>
                         {formatClassTime(item.starts_at, item.timezone)} to{" "}
                         {formatClassTime(item.ends_at, item.timezone)} (
@@ -117,7 +139,10 @@ export default async function ProgrammePage({
               <p>{item.description}</p>
               <a
                 className="text-navy font-semibold underline"
-                href={item.external_url}
+                href={
+                  item.external_url ??
+                  `/dashboard/programme/download/${item.id}`
+                }
                 rel="noreferrer"
               >
                 Open {item.title}
@@ -128,6 +153,7 @@ export default async function ProgrammePage({
           content.announcements.map((item) => (
             <article
               key={item.id}
+              id={`announcement-${item.id}`}
               className="space-y-2 rounded-xl border border-slate-200 bg-white p-5"
             >
               <h2 className="text-navy text-lg font-bold">{item.title}</h2>

@@ -1,3 +1,8 @@
+import {
+  getProgrammeContent,
+  formatClassTime,
+} from "@/lib/mentorship/programme";
+import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { logoutMentee } from "@/app/dashboard/actions";
@@ -20,6 +25,35 @@ export default async function DashboardPage() {
     dashboard.user?.fullName || dashboard.user?.email || "Mentee";
   const currentStatus = dashboard.enrolment?.status || "Not enrolled";
 
+  const active = isActiveMentee(dashboard);
+  const enrolment = dashboard.enrolment;
+  const summary =
+    active && enrolment
+      ? await (async () => {
+          const supabase = await createClient();
+          const [content, notifications] = await Promise.all([
+            getProgrammeContent(enrolment.id, enrolment.cohortId),
+            supabase
+              .from("mentorship_notifications")
+              .select("id", { count: "exact", head: true })
+              .eq("enrolment_id", enrolment.id)
+              .is("read_at", null),
+          ]);
+          if (notifications.error)
+            throw new Error("Notifications could not be loaded.");
+          return {
+            classes: content.classes
+              .filter(
+                (item) =>
+                  item.status !== "cancelled" &&
+                  Date.parse(item.starts_at) >= Date.now(),
+              )
+              .slice(0, 3),
+            announcements: content.announcements.slice(0, 3),
+            unread: notifications.count ?? 0,
+          };
+        })()
+      : null;
   return (
     <main
       id="main-content"
@@ -35,14 +69,22 @@ export default async function DashboardPage() {
               Welcome back, {displayName}
             </h1>
           </div>
-          <form action={logoutMentee}>
-            <button
-              type="submit"
-              className="bg-navy hover:bg-deep-navy rounded-lg px-4 py-2.5 text-sm font-bold text-white"
+          <div className="flex items-center gap-4">
+            <Link
+              className="text-navy text-sm font-semibold underline"
+              href="/dashboard/profile"
             >
-              Logout
-            </button>
-          </form>
+              My profile
+            </Link>
+            <form action={logoutMentee}>
+              <button
+                type="submit"
+                className="bg-navy hover:bg-deep-navy rounded-lg px-4 py-2.5 text-sm font-bold text-white"
+              >
+                Logout
+              </button>
+            </form>
+          </div>
         </div>
 
         {!dashboard.linkedApplication ? (
@@ -115,7 +157,7 @@ export default async function DashboardPage() {
                 <h2 className="text-navy text-xl font-extrabold">
                   Programme overview
                 </h2>
-                {isActiveMentee(dashboard) ? (
+                {active ? (
                   <nav
                     aria-label="Member programme"
                     className="text-navy mt-3 flex flex-wrap gap-4 text-sm font-semibold"
@@ -144,6 +186,10 @@ export default async function DashboardPage() {
                     >
                       Announcements
                     </Link>
+                    <Link className="underline" href="/dashboard/notifications">
+                      Notifications
+                      {summary?.unread ? ` (${summary.unread})` : ""}
+                    </Link>
                   </nav>
                 ) : (
                   <p className="text-muted mt-2 text-sm">
@@ -152,6 +198,54 @@ export default async function DashboardPage() {
                   </p>
                 )}
               </div>
+              {summary && (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <h2 className="text-navy text-lg font-bold">
+                      Upcoming classes
+                    </h2>
+                    {!summary.classes.length && (
+                      <p className="text-muted mt-2">No upcoming classes.</p>
+                    )}
+                    <ul className="mt-2 space-y-2">
+                      {summary.classes.map((item) => (
+                        <li key={item.id}>
+                          <Link
+                            className="text-navy font-semibold underline"
+                            href={`/dashboard/programme/classes#class-${item.id}`}
+                          >
+                            {item.title}
+                          </Link>
+                          <p className="text-muted text-sm">
+                            {formatClassTime(item.starts_at, item.timezone)} (
+                            {item.timezone})
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                  <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <h2 className="text-navy text-lg font-bold">
+                      Recent announcements
+                    </h2>
+                    {!summary.announcements.length && (
+                      <p className="text-muted mt-2">No announcements yet.</p>
+                    )}
+                    <ul className="mt-2 space-y-2">
+                      {summary.announcements.map((item) => (
+                        <li key={item.id}>
+                          <Link
+                            className="text-navy font-semibold underline"
+                            href={`/dashboard/programme/announcements#announcement-${item.id}`}
+                          >
+                            {item.title}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                </div>
+              )}
             </div>
 
             <aside className="space-y-6">

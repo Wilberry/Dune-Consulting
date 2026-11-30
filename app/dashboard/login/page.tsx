@@ -9,10 +9,13 @@ export const metadata: Metadata = {
 export default async function DashboardLoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ mode?: string }>;
+  searchParams: Promise<{ mode?: string; verification?: string }>;
 }) {
-  const { mode } = await searchParams;
+  const { mode, verification } = await searchParams;
   return (
-    <MenteeLoginForm initialMode={mode === "signup" ? "signup" : "signin"} />
+    <MenteeLoginForm
+      initialMode={mode === "signup" ? "signup" : "signin"}
+      verificationFailed={verification === "invalid"}
+    />
   );
 }

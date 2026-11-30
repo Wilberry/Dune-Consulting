@@ -21,7 +21,7 @@ export async function getProgrammeContent(
     supabase
       .from("mentorship_classes")
       .select(
-        "id,title,description,facilitator,starts_at,ends_at,timezone,status",
+        "id,title,description,facilitator,starts_at,ends_at,timezone,status,online",
       )
       .in("status", ["published", "rescheduled", "cancelled"])
       .or(classAudience.join(",") || "id.is.null")
@@ -67,4 +67,28 @@ export function formatClassTime(value: string, timezone: string) {
     timeStyle: "short",
     timeZone: timezone,
   }).format(new Date(value));
+}
+
+export function isProgrammeTimeZone(value: string) {
+  if (!/^[A-Za-z][A-Za-z0-9_+/-]*$/.test(value)) return false;
+  try {
+    return !!new Intl.DateTimeFormat("en", {
+      timeZone: value,
+    }).resolvedOptions().timeZone;
+  } catch {
+    return false;
+  }
+}
+
+export async function getProgrammeTimeZone() {
+  const client = await createClient();
+  const { data, error } = await client
+    .from("mentorship_programme_settings")
+    .select("timezone")
+    .eq("id", true)
+    .maybeSingle();
+  if (error) throw new Error("Programme settings could not be loaded.");
+  return data && isProgrammeTimeZone(data.timezone)
+    ? data.timezone
+    : "Africa/Lagos";
 }

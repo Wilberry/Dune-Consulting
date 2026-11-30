@@ -1,5 +1,7 @@
 "use server";
 
+import { z } from "zod";
+import { requireActiveMentee } from "@/lib/mentorship/dashboard";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -101,7 +103,7 @@ export async function updateMenteeDisplayName(
       return { status: "error", message: "Your profile could not be updated." };
     }
 
-    revalidatePath("/dashboard");
+    revalidatePath("/dashboard", "layout");
     return { status: "success", message: "Display name updated." };
   } catch {
     return {
@@ -109,4 +111,19 @@ export async function updateMenteeDisplayName(
       message: "Profile editing is temporarily unavailable.",
     };
   }
+}
+
+export async function markMenteeNotificationsRead(formData: FormData) {
+  const { enrolment } = await requireActiveMentee();
+  const id = formData.get("id");
+  const supabase = await createClient();
+  let update = supabase
+    .from("mentorship_notifications")
+    .update({ read_at: new Date().toISOString() })
+    .eq("enrolment_id", enrolment.id)
+    .is("read_at", null);
+  if (id !== "all") update = update.eq("id", z.uuid().parse(id));
+  const { error } = await update;
+  if (error) throw new Error("Notifications could not be updated.");
+  revalidatePath("/dashboard", "layout");
 }

@@ -1,3 +1,4 @@
+import { getProgrammeTimeZone } from "@/lib/mentorship/programme";
 import { ProgrammeCalendar } from "@/components/mentee/programme-calendar";
 import Link from "next/link";
 import { requireAdminUser } from "@/lib/admin/auth";
@@ -6,6 +7,9 @@ import {
   archiveProgrammeItem,
   changeClassAssignment,
   saveProgrammeItem,
+  saveClassNotes,
+  retryClassMeeting,
+  updateProgrammeTimeZone,
   type ProgrammeKind,
 } from "./actions";
 
@@ -15,6 +19,10 @@ const fields = {
     "title",
     "description",
     "facilitator",
+    "online",
+    "reminder_minutes",
+    "reminder_email",
+    "reminder_in_app",
     "starts_at",
     "ends_at",
     "timezone",
@@ -61,6 +69,7 @@ export default async function ProgrammeAdminPage({
       ? section
       : "cohorts";
   const supabase = await createClient();
+  const timezone = await getProgrammeTimeZone();
   if (section === "calendar") {
     let query = supabase
       .from("mentorship_classes")
@@ -126,7 +135,30 @@ export default async function ProgrammeAdminPage({
             Apply filters
           </button>
         </form>
+        <details>
+          <summary className="text-navy cursor-pointer font-semibold">
+            Programme timezone
+          </summary>
+          <form
+            action={updateProgrammeTimeZone}
+            className="mt-2 flex flex-wrap items-end gap-3"
+          >
+            <label className="grid gap-1">
+              IANA timezone
+              <input
+                name="timezone"
+                defaultValue={timezone}
+                required
+                className="border-line rounded border bg-white p-2"
+              />
+            </label>
+            <button className="bg-navy rounded px-4 py-2 text-white">
+              Save timezone
+            </button>
+          </form>
+        </details>
         <ProgrammeCalendar
+          timezone={timezone}
           classes={events.data}
           view={view}
           date={date}
@@ -153,6 +185,10 @@ export default async function ProgrammeAdminPage({
   ]);
   if (items.error || cohorts.error)
     throw new Error("Programme administration could not be loaded.");
+  const classDate =
+    typeof date === "string" && /^20\d{2}-\d{2}-\d{2}$/.test(date)
+      ? date
+      : null;
   const item = items.data.find((row) => row.id === edit);
   const [memberOptions, assignments] = await Promise.all([
     kind === "resources" || (kind === "classes" && item)
@@ -180,6 +216,25 @@ export default async function ProgrammeAdminPage({
         (Array.isArray(row.application) ? row.application[0] : row.application)
           ?.email ?? row.id,
     })) ?? [];
+  const synchronization =
+    kind === "classes" && item
+      ? await supabase
+          .from("mentorship_meetings")
+          .select("state,error_code")
+          .eq("class_id", item.id)
+          .maybeSingle()
+      : null;
+  if (synchronization?.error)
+    throw new Error("Meeting status could not be loaded.");
+  const notes =
+    kind === "classes" && item
+      ? await supabase
+          .from("mentorship_class_notes")
+          .select("notes")
+          .eq("class_id", item.id)
+          .maybeSingle()
+      : null;
+  if (notes?.error) throw new Error("Class notes could not be loaded.");
   const input =
     "border-line w-full rounded-lg border bg-white px-3 py-2 font-normal";
   const button = "bg-navy rounded-lg px-4 py-2 text-sm font-bold text-white";
@@ -240,6 +295,20 @@ export default async function ProgrammeAdminPage({
           <h2 className="text-navy text-xl font-bold">
             {item ? "Edit item" : "Create item"}
           </h2>
+          {synchronization?.data && (
+            <p role="status">
+              Teams synchronization {synchronization.data.state}
+              {synchronization.data.error_code
+                ? ` · ${synchronization.data.error_code}`
+                : ""}
+            </p>
+          )}
+          {synchronization?.data?.state === "failed" && (
+            <form action={retryClassMeeting}>
+              <input type="hidden" name="id" value={item?.id} />
+              <button className={button}>Retry Teams synchronization</button>
+            </form>
+          )}
           <form
             action={saveProgrammeItem.bind(null, kind)}
             className="space-y-4"
@@ -247,7 +316,18 @@ export default async function ProgrammeAdminPage({
             <input type="hidden" name="id" value={item?.id ?? ""} />
             {fields[kind].map((field) => {
               const value =
-                item?.[field] ?? (field === "timezone" ? "Africa/Lagos" : "");
+                item?.[field] ??
+                (field === "timezone"
+                  ? timezone
+                  : field === "reminder_minutes"
+                    ? "1440, 60, 15"
+                    : field === "reminder_email" || field === "reminder_in_app"
+                      ? true
+                      : classDate && field === "starts_at"
+                        ? `${classDate}T09:00:00Z`
+                        : classDate && field === "ends_at"
+                          ? `${classDate}T10:00:00Z`
+                          : "");
               const options =
                 field === "package"
                   ? ["Foundation", "Momentum", "Elevation"]
@@ -280,6 +360,21 @@ export default async function ProgrammeAdminPage({
                         !cohorts.data.some((cohort) => cohort.id === value) && (
                           <option value={value}>Archived cohort</option>
                         )}
+                    </select>
+                  ) : field === "online" ||
+                    field === "reminder_email" ||
+                    field === "reminder_in_app" ? (
+                    <select
+                      name={field}
+                      defaultValue={value === true ? "yes" : "no"}
+                      className={input}
+                    >
+                      <option value="no">No</option>
+                      <option value="yes">
+                        {field === "online"
+                          ? "Yes, create a Teams meeting"
+                          : "Yes"}
+                      </option>
                     </select>
                   ) : field === "enrolment_id" ? (
                     <select name={field} defaultValue={value} className={input}>
@@ -326,6 +421,12 @@ export default async function ProgrammeAdminPage({
                       }
                     />
                   )}
+                  {field === "reminder_minutes" && (
+                    <span className="text-muted mt-1 block font-normal">
+                      Enter comma-separated minutes: 10080, 2880, 1440, 720,
+                      360, 180, 120, 60, 30, 15 or 5. Leave blank to disable.
+                    </span>
+                  )}
                   {field.endsWith("_at") && (
                     <span className="text-muted mt-1 block font-normal">
                       Enter a date and time with a UTC offset, including
@@ -335,8 +436,40 @@ export default async function ProgrammeAdminPage({
                 </label>
               );
             })}
+            {kind === "resources" && (
+              <label className="text-navy block text-sm font-semibold">
+                Private PDF
+                <input
+                  type="file"
+                  accept="application/pdf"
+                  name="resourceFile"
+                  className={input}
+                />
+                <span className="text-muted block font-normal">
+                  Up to 750 KB. Clear the external URL before uploading.{" "}
+                  {item?.object_path
+                    ? "A private PDF is already attached."
+                    : ""}
+                </span>
+              </label>
+            )}
             <button className={button}>Save item</button>
           </form>
+          {kind === "classes" && item && (
+            <form action={saveClassNotes} className="space-y-2">
+              <input type="hidden" name="id" value={item.id} />
+              <label className="text-navy block font-bold">
+                Administrative notes
+                <textarea
+                  name="notes"
+                  defaultValue={notes?.data?.notes ?? ""}
+                  className={input}
+                  rows={4}
+                />
+              </label>
+              <button className={button}>Save notes</button>
+            </form>
+          )}
           {kind === "classes" && item && (
             <section className="space-y-3">
               <h3 className="text-navy font-bold">
