@@ -163,3 +163,23 @@ export async function getMenteeDashboardData(): Promise<MenteeDashboardData> {
     enrolment,
   };
 }
+
+// Private programme routes must use this guard, not the status dashboard.
+export async function requireActiveMentee() {
+  const dashboard = await getMenteeDashboardData();
+  if (
+    !dashboard.user?.emailVerified ||
+    dashboard.linkedApplication?.status !== "accepted" ||
+    dashboard.enrolment?.status !== "active" ||
+    dashboard.enrolment.userId !== dashboard.user.id ||
+    dashboard.enrolment.applicationId !== dashboard.linkedApplication.id
+  ) {
+    redirect("/dashboard");
+  }
+
+  return {
+    user: dashboard.user,
+    enrolment: dashboard.enrolment,
+    application: dashboard.linkedApplication,
+  };
+}
