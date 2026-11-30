@@ -182,6 +182,7 @@ test("contact validation and stored delivery are honest", async ({ page }) => {
 });
 
 test("pending contact submission cannot be duplicated", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   let requests = 0;
   let releaseResponse!: () => void;
   const responsePending = new Promise<void>((resolve) => {
@@ -218,6 +219,7 @@ test("pending contact submission cannot be duplicated", async ({ page }) => {
       name: "Sending enquiry…",
     });
     await expect(pendingSubmit).toBeDisabled();
+    await expect.poll(() => requests).toBe(1);
     await pendingSubmit.click({ force: true });
     expect(requests).toBe(1);
   } finally {
