@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useHydrated } from "@/lib/auth/use-hydrated";
 import { createClient } from "@/lib/supabase/client";
 
 export function MenteeLoginForm({
@@ -13,6 +14,7 @@ export function MenteeLoginForm({
   verificationFailed?: boolean;
 }) {
   const router = useRouter();
+  const hydrated = useHydrated();
   const [mode, setMode] = useState<"signin" | "signup">(initialMode);
   const [message, setMessage] = useState<string | null>(
     verificationFailed
@@ -122,7 +124,12 @@ export function MenteeLoginForm({
               : "Register using the email on your application. Staff approval and a private invitation are still required for enrolment."}
           </p>
 
-          <form className="mt-7 space-y-5" onSubmit={handleSubmit} noValidate>
+          <form
+            className="mt-7 space-y-5"
+            method="post"
+            onSubmit={handleSubmit}
+            noValidate
+          >
             <div>
               <label
                 htmlFor="mentee-email"
@@ -182,7 +189,7 @@ export function MenteeLoginForm({
 
             <button
               type="submit"
-              disabled={loading}
+              disabled={!hydrated || loading}
               className="bg-amber text-deep-navy hover:bg-amber-hover w-full rounded-lg px-5 py-3.5 font-bold disabled:opacity-60"
             >
               {loading
@@ -193,7 +200,7 @@ export function MenteeLoginForm({
             </button>
             {mode === "signin" && (
               <button
-                disabled={loading}
+                disabled={!hydrated || loading}
                 type="submit"
                 value="resend"
                 className="text-navy text-sm font-semibold underline"

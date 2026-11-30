@@ -154,6 +154,7 @@ export function UpdatePasswordForm({ member = false }: { member?: boolean }) {
 
               <form
                 className="mt-7 space-y-5"
+                method="post"
                 onSubmit={handleSubmit}
                 noValidate
               >

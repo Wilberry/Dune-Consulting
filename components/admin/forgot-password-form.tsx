@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { z } from "zod";
 import { Brand } from "@/components/layout/brand";
+import { useHydrated } from "@/lib/auth/use-hydrated";
 import { createClient } from "@/lib/supabase/client";
 
 const forgotSchema = z.object({
@@ -11,6 +12,7 @@ const forgotSchema = z.object({
 });
 
 export function ForgotPasswordForm({ member = false }: { member?: boolean }) {
+  const hydrated = useHydrated();
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -93,7 +95,12 @@ export function ForgotPasswordForm({ member = false }: { member?: boolean }) {
             secure recovery link if the account exists.
           </p>
 
-          <form className="mt-7 space-y-5" onSubmit={handleSubmit} noValidate>
+          <form
+            className="mt-7 space-y-5"
+            method="post"
+            onSubmit={handleSubmit}
+            noValidate
+          >
             <div>
               <label htmlFor="email" className="text-navy text-sm font-bold">
                 Email address
@@ -129,7 +136,7 @@ export function ForgotPasswordForm({ member = false }: { member?: boolean }) {
 
             <button
               type="submit"
-              disabled={loading}
+              disabled={!hydrated || loading}
               className="bg-amber text-deep-navy hover:bg-amber-hover w-full rounded-lg px-5 py-3.5 font-bold disabled:cursor-wait disabled:opacity-60"
             >
               {loading ? "Sending…" : "Send recovery link"}

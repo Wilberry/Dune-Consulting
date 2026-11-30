@@ -34,43 +34,43 @@ import { statistics } from "@/data/statistics";
 const partnerLogos = [
   {
     name: "Zedcrest",
-    image: "/images/Partners logo/zedcrest@2x.png",
+    image: "/images/partners/zedcrest@2x.png",
   },
   {
     name: "Martell",
-    image: "/images/Partners logo/martell@2x.png",
+    image: "/images/partners/martell@2x.png",
   },
   {
     name: "Fidelity",
-    image: "/images/Partners logo/fidelity@2x.png",
+    image: "/images/partners/fidelity@2x.png",
   },
   {
     name: "Zikoko",
-    image: "/images/Partners logo/zikoko@2x.png",
+    image: "/images/partners/zikoko@2x.png",
   },
   {
     name: "Traction Apps",
-    image: "/images/Partners logo/traction_apps@2x.png",
+    image: "/images/partners/traction_apps@2x.png",
   },
   {
     name: "CFG Africa",
-    image: "/images/Partners logo/cfg_africa@2x.png",
+    image: "/images/partners/cfg_africa@2x.png",
   },
   {
     name: "KCoins",
-    image: "/images/Partners logo/koins@2x.png",
+    image: "/images/partners/koins@2x.png",
   },
   {
     name: "Pernod Ricard India",
-    image: "/images/Partners logo/pernod_ricard_india@2x.png",
+    image: "/images/partners/pernod_ricard_india@2x.png",
   },
   {
     name: "TechCabal",
-    image: "/images/Partners logo/techcabal@2x.png",
+    image: "/images/partners/techcabal@2x.png",
   },
   {
     name: "Gokada",
-    image: "/images/Partners logo/gokada@2x.png",
+    image: "/images/partners/gokada@2x.png",
   },
 ];
 const process = [
