@@ -1,0 +1,235 @@
+import Link from "next/link";
+import { z } from "zod";
+import { requireAdminUser } from "@/lib/admin/auth";
+import { createClient } from "@/lib/supabase/server";
+import { updateMembership } from "./actions";
+
+const statuses = [
+  "pending",
+  "active",
+  "paused",
+  "completed",
+  "withdrawn",
+] as const;
+const pageSize = 20;
+
+export default async function MembersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    q?: string;
+    status?: string;
+    page?: string;
+    member?: string;
+  }>;
+}) {
+  await requireAdminUser();
+  const filters = await searchParams;
+  const q = (filters.q ?? "")
+    .trim()
+    .slice(0, 120)
+    .replace(/[%_*\\]/g, "");
+  const status = z.enum(statuses).safeParse(filters.status).data ?? "";
+  const page =
+    z.coerce.number().int().min(1).max(10000).safeParse(filters.page).data ?? 1;
+  const id = z.uuid().safeParse(filters.member).data;
+  const supabase = await createClient();
+  let query = supabase
+    .from("mentorship_enrolments")
+    .select(
+      "id,status,package,cohort_id,application:mentorship_applications!mentorship_enrolments_application_owner_fkey!inner(email,name,status,created_at)",
+      { count: "exact" },
+    )
+    .order("enrolled_at", { ascending: false })
+    .order("id")
+    .range((page - 1) * pageSize, page * pageSize - 1);
+  if (status) query = query.eq("status", status);
+  if (q) query = query.ilike("application.email", `%${q}%`);
+  const [members, cohorts, selected, audit] = await Promise.all([
+    query,
+    supabase
+      .from("mentorship_cohorts")
+      .select("id,name,package,archived_at")
+      .order("name"),
+    id
+      ? supabase
+          .from("mentorship_enrolments")
+          .select(
+            "id,status,package,cohort_id,enrolled_at,application:mentorship_applications!mentorship_enrolments_application_owner_fkey(email,name,status,created_at)",
+          )
+          .eq("id", id)
+          .maybeSingle()
+      : null,
+    id
+      ? supabase
+          .from("mentorship_audit")
+          .select("id,changed_at,operation,before_state,after_state,actor_id")
+          .eq("entity_id", id)
+          .order("changed_at", { ascending: false })
+          .limit(50)
+      : null,
+  ]);
+  if (members.error || cohorts.error || selected?.error || audit?.error)
+    throw new Error("Members could not be loaded.");
+  const member = selected?.data;
+  const memberApplication =
+    member &&
+    (Array.isArray(member.application)
+      ? member.application[0]
+      : member.application);
+  const url = (nextPage: number, member?: string) =>
+    `?${new URLSearchParams({ q, status, page: String(nextPage), ...(member ? { member } : {}) })}`;
+
+  return (
+    <div className="space-y-5">
+      <Link
+        href="/admin/mentorship"
+        className="text-navy font-semibold underline"
+      >
+        Mentorship applications
+      </Link>
+      <h1 className="text-navy text-3xl font-extrabold">Member directory</h1>
+      <form className="flex flex-wrap items-end gap-3">
+        <label className="grid gap-1">
+          Email{" "}
+          <input
+            name="q"
+            defaultValue={q}
+            className="border-line rounded border bg-white p-2"
+          />
+        </label>
+        <label className="grid gap-1">
+          Membership status{" "}
+          <select
+            name="status"
+            defaultValue={status}
+            className="border-line rounded border bg-white p-2"
+          >
+            <option value="">All statuses</option>
+            {statuses.map((value) => (
+              <option key={value}>{value}</option>
+            ))}
+          </select>
+        </label>
+        <button className="bg-navy rounded px-4 py-2 text-white">Search</button>
+      </form>
+      <ul className="space-y-2">
+        {!members.data.length && <li>No members match your search.</li>}
+        {members.data.map((row) => {
+          const application = Array.isArray(row.application)
+            ? row.application[0]
+            : row.application;
+          return (
+            <li
+              key={row.id}
+              className="border-line rounded border bg-white p-3"
+            >
+              <Link
+                href={url(page, row.id)}
+                className="text-navy font-semibold underline"
+              >
+                {application?.email ?? row.id}
+              </Link>
+              <span className="ml-3 capitalize">{row.status}</span>
+            </li>
+          );
+        })}
+      </ul>
+      <nav aria-label="Member directory pages" className="flex gap-4">
+        {page > 1 && (
+          <Link href={url(page - 1)} className="underline">
+            Previous page
+          </Link>
+        )}
+        {(members.count ?? 0) > page * pageSize && (
+          <Link href={url(page + 1)} className="underline">
+            Next page
+          </Link>
+        )}
+      </nav>
+      {member && (
+        <section className="border-line space-y-4 rounded-xl border bg-white p-5">
+          <h2 className="text-navy text-xl font-bold">
+            {memberApplication?.name || memberApplication?.email}
+          </h2>
+          <p>{memberApplication?.email}</p>
+          <p>
+            {member.package} programme. Application {memberApplication?.status}.
+          </p>
+          <p>
+            Enrolled{" "}
+            {new Date(member.enrolled_at).toLocaleDateString("en-GB", {
+              timeZone: "Africa/Lagos",
+            })}
+          </p>
+          <form action={updateMembership} className="space-y-3">
+            <input type="hidden" name="id" value={member.id} />
+            <label className="grid gap-1">
+              Status{" "}
+              <select
+                name="status"
+                defaultValue={member.status}
+                className="border-line rounded border p-2"
+              >
+                {statuses.map((value) => (
+                  <option key={value}>{value}</option>
+                ))}
+              </select>
+            </label>
+            <label className="grid gap-1">
+              Cohort{" "}
+              <select
+                name="cohort"
+                defaultValue={member.cohort_id ?? ""}
+                className="border-line rounded border p-2"
+              >
+                <option value="">No cohort</option>
+                {cohorts.data
+                  .filter(
+                    (row) =>
+                      row.id === member.cohort_id ||
+                      (!row.archived_at && row.package === member.package),
+                  )
+                  .map((row) => (
+                    <option key={row.id} value={row.id}>
+                      {row.name}
+                    </option>
+                  ))}
+              </select>
+            </label>
+            <details>
+              <summary className="cursor-pointer font-semibold">
+                Review and confirm changes
+              </summary>
+              <p className="my-2">
+                Pausing or withdrawing a membership immediately removes
+                programme access.
+              </p>
+              <button className="bg-navy rounded px-4 py-2 text-white">
+                Save membership
+              </button>
+            </details>
+          </form>
+          <h3 className="text-navy font-bold">Membership history</h3>
+          {!audit?.data?.length && <p>No recent membership changes.</p>}
+          <ul className="space-y-2">
+            {audit?.data?.map((change) => (
+              <li key={change.id}>
+                <time dateTime={change.changed_at}>
+                  {new Date(change.changed_at).toLocaleString("en-GB", {
+                    timeZone: "Africa/Lagos",
+                  })}
+                </time>
+                {" · "}
+                {change.before_state?.status ?? "Created"} →{" "}
+                {change.after_state?.status ?? "Removed"}
+                {change.before_state?.cohort_id !==
+                  change.after_state?.cohort_id && " · Cohort changed"}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}

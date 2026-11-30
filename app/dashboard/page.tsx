@@ -1,8 +1,12 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { logoutMentee } from "@/app/dashboard/actions";
 import { MenteeClaimForm } from "@/components/mentee/mentee-claim-form";
 import { MenteeProfileForm } from "@/components/mentee/mentee-profile-form";
-import { getMenteeDashboardData } from "@/lib/mentorship/dashboard";
+import {
+  getMenteeDashboardData,
+  isActiveMentee,
+} from "@/lib/mentorship/dashboard";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -105,25 +109,48 @@ export default async function DashboardPage() {
                     {dashboard.enrolment.cohortName || "Not assigned"}
                   </p>
                 </div>
-                <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                  <p className="text-muted text-xs font-bold tracking-[0.12em] uppercase">
-                    Progress
-                  </p>
-                  <p className="text-navy mt-3 text-xl font-extrabold">
-                    Not tracked yet
-                  </p>
-                </div>
               </div>
 
               <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                 <h2 className="text-navy text-xl font-extrabold">
                   Programme overview
                 </h2>
-                <p className="text-muted mt-2 text-sm leading-6">
-                  {dashboard.enrolment.cohortName
-                    ? `${dashboard.enrolment.cohortName}. Session dates and schedule have not been published yet.`
-                    : "Schedule not published yet."}
-                </p>
+                {isActiveMentee(dashboard) ? (
+                  <nav
+                    aria-label="Member programme"
+                    className="text-navy mt-3 flex flex-wrap gap-4 text-sm font-semibold"
+                  >
+                    <Link
+                      className="underline"
+                      href="/dashboard/programme/classes"
+                    >
+                      My classes
+                    </Link>
+                    <Link
+                      className="underline"
+                      href="/dashboard/programme/calendar"
+                    >
+                      Calendar
+                    </Link>
+                    <Link
+                      className="underline"
+                      href="/dashboard/programme/resources"
+                    >
+                      Learning resources
+                    </Link>
+                    <Link
+                      className="underline"
+                      href="/dashboard/programme/announcements"
+                    >
+                      Announcements
+                    </Link>
+                  </nav>
+                ) : (
+                  <p className="text-muted mt-2 text-sm">
+                    Programme content is available to verified members with an
+                    active enrolment.
+                  </p>
+                )}
               </div>
             </div>
 
@@ -147,6 +174,12 @@ export default async function DashboardPage() {
                     </dd>
                   </div>
                 </dl>
+                <Link
+                  className="text-navy mt-4 inline-block text-sm font-semibold underline"
+                  href="/dashboard/update-password"
+                >
+                  Change password
+                </Link>
                 <MenteeProfileForm name={dashboard.user?.fullName ?? null} />
               </div>
             </aside>

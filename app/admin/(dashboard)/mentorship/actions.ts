@@ -38,7 +38,8 @@ export async function updateMentorshipStatus(formData: FormData) {
 export type InvitationActionState =
   | { status: "idle" }
   | { status: "error"; message: string }
-  | { status: "created"; code: string };
+  | { status: "created"; code: string }
+  | { status: "revoked"; message: string };
 
 export async function createMentorshipInvitation(
   _previous: InvitationActionState,
@@ -77,4 +78,26 @@ export async function createMentorshipInvitation(
       message: "Invitation service is unavailable. Please try again later.",
     };
   }
+}
+
+export async function revokeMentorshipInvitation(
+  _previous: InvitationActionState,
+  formData: FormData,
+): Promise<InvitationActionState> {
+  await requireAdminUser();
+  const id = z.uuid().safeParse(formData.get("applicationId"));
+  if (!id.success) return { status: "error", message: "Invalid application." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("revoke_mentorship_invitation", {
+    target_application: id.data,
+  });
+  if (error)
+    return { status: "error", message: "The invitation could not be revoked." };
+  revalidatePath("/admin/mentorship");
+  return {
+    status: "revoked",
+    message: data
+      ? "The outstanding invitation was revoked."
+      : "There is no outstanding invitation.",
+  };
 }

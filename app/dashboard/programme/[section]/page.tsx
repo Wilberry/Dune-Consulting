@@ -1,0 +1,143 @@
+import type { Metadata } from "next";
+import { ProgrammeCalendar } from "@/components/mentee/programme-calendar";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { requireActiveMentee } from "@/lib/mentorship/dashboard";
+import {
+  formatClassTime,
+  getProgrammeContent,
+} from "@/lib/mentorship/programme";
+
+export const metadata: Metadata = {
+  title: "Mentorship programme",
+  robots: { index: false, follow: false },
+};
+
+const sections = {
+  classes: "My classes",
+  calendar: "Calendar",
+  resources: "Learning resources",
+  announcements: "Announcements",
+} as const;
+
+export default async function ProgrammePage({
+  params,
+  searchParams,
+}: {
+  searchParams: Promise<{ date?: string; view?: string }>;
+  params: Promise<{ section: string }>;
+}) {
+  const { section } = await params;
+  if (
+    section !== "calendar" &&
+    section !== "classes" &&
+    section !== "resources" &&
+    section !== "announcements"
+  )
+    notFound();
+  const { enrolment } = await requireActiveMentee();
+  const content = await getProgrammeContent(enrolment.id, enrolment.cohortId);
+
+  return (
+    <main id="main-content" className="bg-off-white min-h-screen px-4 py-8">
+      <div className="mx-auto max-w-5xl space-y-6">
+        <nav
+          aria-label="Member programme"
+          className="text-navy flex flex-wrap gap-4 text-sm font-semibold"
+        >
+          <Link href="/dashboard" className="underline">
+            Overview
+          </Link>
+          {Object.entries(sections).map(([slug, label]) => (
+            <Link
+              key={slug}
+              href={`/dashboard/programme/${slug}`}
+              aria-current={slug === section ? "page" : undefined}
+              className="underline"
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
+        <h1 className="text-navy text-3xl font-extrabold">
+          {sections[section]}
+        </h1>
+        {section !== "calendar" && content[section].length === 0 && (
+          <p className="text-muted">There are no {section} available yet.</p>
+        )}
+        {section === "calendar" && (
+          <ProgrammeCalendar
+            classes={content.classes}
+            {...await searchParams}
+          />
+        )}
+        {section === "classes" &&
+          (["Upcoming classes", "Previous classes"] as const).map((label) => {
+            const now = Date.now();
+            const classes = content.classes.filter(
+              (item) =>
+                Date.parse(item.ends_at) >= now ===
+                (label === "Upcoming classes"),
+            );
+            return (
+              classes.length > 0 && (
+                <section key={label} className="space-y-3">
+                  <h2 className="text-navy text-xl font-bold">{label}</h2>
+                  {classes.map((item) => (
+                    <article
+                      key={item.id}
+                      id={`class-${item.id}`}
+                      className="space-y-2 rounded-xl border border-slate-200 bg-white p-5"
+                    >
+                      <h3 className="text-navy text-lg font-bold">
+                        {item.title}
+                      </h3>
+                      <p className="capitalize">{item.status}</p>
+                      <p>{item.description}</p>
+                      <p>Facilitator {item.facilitator}</p>
+                      <p>
+                        {formatClassTime(item.starts_at, item.timezone)} to{" "}
+                        {formatClassTime(item.ends_at, item.timezone)} (
+                        {item.timezone})
+                      </p>
+                    </article>
+                  ))}
+                </section>
+              )
+            );
+          })}
+        {section === "resources" &&
+          content.resources.map((item) => (
+            <article
+              key={item.id}
+              className="space-y-2 rounded-xl border border-slate-200 bg-white p-5"
+            >
+              <p className="text-muted text-sm">{item.category}</p>
+              <h2 className="text-navy text-lg font-bold">{item.title}</h2>
+              <p>{item.description}</p>
+              <a
+                className="text-navy font-semibold underline"
+                href={item.external_url}
+                rel="noreferrer"
+              >
+                Open {item.title}
+              </a>
+            </article>
+          ))}
+        {section === "announcements" &&
+          content.announcements.map((item) => (
+            <article
+              key={item.id}
+              className="space-y-2 rounded-xl border border-slate-200 bg-white p-5"
+            >
+              <h2 className="text-navy text-lg font-bold">{item.title}</h2>
+              <time dateTime={item.published_at}>
+                {formatClassTime(item.published_at, "Africa/Lagos")}
+              </time>
+              <p className="whitespace-pre-wrap">{item.body}</p>
+            </article>
+          ))}
+      </div>
+    </main>
+  );
+}

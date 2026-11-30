@@ -27,6 +27,7 @@ export type MenteeDashboardEnrolment = {
   userId: string | null;
   package: string | null;
   status: string | null;
+  cohortId: string | null;
   cohortName: string | null;
   cohortStartDate: string | null;
   cohortEndDate: string | null;
@@ -103,7 +104,7 @@ export async function getMenteeDashboardData(): Promise<MenteeDashboardData> {
   const { data: enrolmentData, error: enrolmentError } = await supabase
     .from("mentorship_enrolments")
     .select(
-      "id,application_id,user_id,package,status,cohort_name,cohort_start_date,cohort_end_date,enrolled_at",
+      "id,application_id,user_id,package,status,cohort_id,cohort_name,cohort_start_date,cohort_end_date,enrolled_at,cohort:mentorship_cohorts(name)",
     )
     .eq("user_id", user.id)
     .maybeSingle();
@@ -134,6 +135,9 @@ export async function getMenteeDashboardData(): Promise<MenteeDashboardData> {
     throw new Error("Mentee application could not be loaded.");
   }
 
+  const cohort = Array.isArray(enrolmentData.cohort)
+    ? enrolmentData.cohort[0]
+    : enrolmentData.cohort;
   const enrolment: MenteeDashboardEnrolment | null = application
     ? {
         id: enrolmentData.id,
@@ -141,7 +145,10 @@ export async function getMenteeDashboardData(): Promise<MenteeDashboardData> {
         userId: enrolmentData.user_id,
         package: enrolmentData.package,
         status: enrolmentData.status,
-        cohortName: enrolmentData.cohort_name,
+        cohortId: enrolmentData.cohort_id,
+        cohortName:
+          cohort?.name ??
+          (enrolmentData.cohort_id ? enrolmentData.cohort_name : null),
         cohortStartDate: enrolmentData.cohort_start_date,
         cohortEndDate: enrolmentData.cohort_end_date,
         enrolledAt: enrolmentData.enrolled_at,

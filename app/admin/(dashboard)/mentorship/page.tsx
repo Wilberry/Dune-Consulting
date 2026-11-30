@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { updateMentorshipStatus } from "@/app/admin/(dashboard)/mentorship/actions";
 import { MentorshipInvitation } from "@/components/admin/mentorship-invitation";
 import { requireAdminUser } from "@/lib/admin/auth";
@@ -47,6 +48,18 @@ export default async function AdminMentorshipPage() {
             candidate&apos;s progress status current.
           </p>
         </div>
+        <Link
+          href="/admin/mentorship/members"
+          className="text-navy text-sm font-semibold underline"
+        >
+          Member directory
+        </Link>
+        <Link
+          href="/admin/mentorship/programme"
+          className="text-navy text-sm font-semibold underline"
+        >
+          Manage programme content
+        </Link>
         <div className="border-line rounded-lg border bg-white px-4 py-3 text-sm">
           <span className="text-muted">Stored applications</span>{" "}
           <strong className="text-navy">{applications.length}</strong>

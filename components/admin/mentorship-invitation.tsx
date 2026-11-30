@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import {
   createMentorshipInvitation,
+  revokeMentorshipInvitation,
   type InvitationActionState,
 } from "@/app/admin/(dashboard)/mentorship/actions";
 
@@ -14,7 +15,10 @@ export function MentorshipInvitation({
   applicationId: string;
 }) {
   const [state, action, pending] = useActionState(
-    createMentorshipInvitation,
+    (previous: InvitationActionState, formData: FormData) =>
+      formData.get("operation") === "revoke"
+        ? revokeMentorshipInvitation(previous, formData)
+        : createMentorshipInvitation(previous, formData),
     initialState,
   );
 
@@ -35,6 +39,26 @@ export function MentorshipInvitation({
           {pending ? "Generating…" : "Generate invitation code"}
         </button>
       </form>
+      <details className="mt-3">
+        <summary className="text-navy cursor-pointer text-xs font-bold">
+          Revoke invitation
+        </summary>
+        <form action={action} className="mt-2">
+          <input type="hidden" name="applicationId" value={applicationId} />
+          <input type="hidden" name="operation" value="revoke" />
+          <button
+            disabled={pending}
+            className="text-navy text-xs font-bold underline"
+          >
+            Confirm revocation
+          </button>
+        </form>
+      </details>
+      {state.status === "revoked" && (
+        <p role="status" className="mt-3 text-sm">
+          {state.message}
+        </p>
+      )}
       {state.status === "error" && (
         <p role="alert" className="mt-3 text-xs text-red-800">
           {state.message}
