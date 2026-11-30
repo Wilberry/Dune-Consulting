@@ -128,7 +128,7 @@ export function Clients() {
                   >
                     <Image
                       src={partner.image}
-                      unoptimized
+                      sizes="(min-width: 640px) 144px, 128px"
                       alt={`${partner.name} logo`}
                       width={220}
                       height={80}
