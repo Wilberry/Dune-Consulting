@@ -291,7 +291,7 @@ export function MentorshipPage() {
                   <span className="bg-amber/15 text-amber ring-amber/20 flex size-10 shrink-0 items-center justify-center rounded-xl text-sm font-extrabold ring-1">
                     0{index + 1}
                   </span>
-                  <span className="text-[10px] font-extrabold tracking-[.18em] text-white/45 uppercase">
+                  <span className="text-[10px] font-extrabold tracking-[.18em] text-white/60 uppercase">
                     Week
                   </span>
                 </div>

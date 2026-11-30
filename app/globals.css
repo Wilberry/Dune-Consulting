@@ -99,11 +99,9 @@ select {
 
 @keyframes page-enter {
   from {
-    opacity: 0;
     transform: translateY(12px);
   }
   to {
-    opacity: 1;
     transform: translateY(0);
   }
 }
@@ -121,14 +119,10 @@ select {
 
 @keyframes hero-enter {
   from {
-    opacity: 0;
     transform: translateY(22px);
-    filter: blur(6px);
   }
   to {
-    opacity: 1;
     transform: translateY(0);
-    filter: blur(0);
   }
 }
 
@@ -272,14 +266,10 @@ select {
 
 @keyframes section-enter {
   from {
-    opacity: 0;
     transform: translateY(28px);
-    filter: blur(3px);
   }
   to {
-    opacity: 1;
     transform: translateY(0);
-    filter: blur(0);
   }
 }
 
