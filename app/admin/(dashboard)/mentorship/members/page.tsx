@@ -12,6 +12,11 @@ const statuses = [
   "withdrawn",
 ] as const;
 const pageSize = 20;
+const invitationActions: Record<string, string> = {
+  ISSUE: "Invitation issued",
+  REISSUE: "Invitation reissued",
+  REVOKE: "Invitation revoked",
+};
 
 export default async function MembersPage({
   searchParams,
@@ -28,7 +33,7 @@ export default async function MembersPage({
   const q = (filters.q ?? "")
     .trim()
     .slice(0, 120)
-    .replace(/[%_*\\]/g, "");
+    .replace(/[^\p{L}\p{N}@.+ -]/gu, "");
   const status = z.enum(statuses).safeParse(filters.status).data ?? "";
   const page =
     z.coerce.number().int().min(1).max(10000).safeParse(filters.page).data ?? 1;
@@ -44,8 +49,12 @@ export default async function MembersPage({
     .order("id")
     .range((page - 1) * pageSize, page * pageSize - 1);
   if (status) query = query.eq("status", status);
-  if (q) query = query.ilike("application.email", `%${q}%`);
-  const [members, cohorts, selected, audit] = await Promise.all([
+  if (q) {
+    query = query.or(`email.ilike.%${q}%,name.ilike.%${q}%`, {
+      referencedTable: "application",
+    });
+  }
+  const [members, cohorts, selected] = await Promise.all([
     query,
     supabase
       .from("mentorship_cohorts")
@@ -55,23 +64,24 @@ export default async function MembersPage({
       ? supabase
           .from("mentorship_enrolments")
           .select(
-            "id,status,package,cohort_id,enrolled_at,application:mentorship_applications!mentorship_enrolments_application_owner_fkey(email,name,status,created_at)",
+            "id,status,package,cohort_id,enrolled_at,application_id,application:mentorship_applications!mentorship_enrolments_application_owner_fkey(email,name,status,created_at)",
           )
           .eq("id", id)
           .maybeSingle()
       : null,
-    id
-      ? supabase
-          .from("mentorship_audit")
-          .select("id,changed_at,operation,before_state,after_state,actor_id")
-          .eq("entity_id", id)
-          .order("changed_at", { ascending: false })
-          .limit(50)
-      : null,
   ]);
-  if (members.error || cohorts.error || selected?.error || audit?.error)
+  if (members.error || cohorts.error || selected?.error)
     throw new Error("Members could not be loaded.");
   const member = selected?.data;
+  const audit = member
+    ? await supabase
+        .from("mentorship_audit")
+        .select("id,entity,changed_at,operation,before_state,after_state")
+        .in("entity_id", [member.id, member.application_id])
+        .order("changed_at", { ascending: false })
+        .limit(50)
+    : null;
+  if (audit?.error) throw new Error("Member history could not be loaded.");
   const memberApplication =
     member &&
     (Array.isArray(member.application)
@@ -91,7 +101,7 @@ export default async function MembersPage({
       <h1 className="text-navy text-3xl font-extrabold">Member directory</h1>
       <form className="flex flex-wrap items-end gap-3">
         <label className="grid gap-1">
-          Email{" "}
+          Name or email{" "}
           <input
             name="q"
             defaultValue={q}
@@ -128,8 +138,11 @@ export default async function MembersPage({
                 href={url(page, row.id)}
                 className="text-navy font-semibold underline"
               >
-                {application?.email ?? row.id}
+                {application?.name ?? application?.email ?? row.id}
               </Link>
+              {application?.email && (
+                <span className="ml-3">{application.email}</span>
+              )}
               <span className="ml-3 capitalize">{row.status}</span>
             </li>
           );
@@ -210,7 +223,9 @@ export default async function MembersPage({
               </button>
             </details>
           </form>
-          <h3 className="text-navy font-bold">Membership history</h3>
+          <h3 className="text-navy font-bold">
+            Application and membership history
+          </h3>
           {!audit?.data?.length && <p>No recent membership changes.</p>}
           <ul className="space-y-2">
             {audit?.data?.map((change) => (
@@ -221,10 +236,14 @@ export default async function MembersPage({
                   })}
                 </time>
                 {" · "}
-                {change.before_state?.status ?? "Created"} →{" "}
-                {change.after_state?.status ?? "Removed"}
-                {change.before_state?.cohort_id !==
-                  change.after_state?.cohort_id && " · Cohort changed"}
+                {change.entity === "mentorship_claim_invitations"
+                  ? (invitationActions[change.operation] ??
+                    "Invitation changed")
+                  : `${change.entity === "mentorship_applications" ? "Application" : "Membership"} · ${change.before_state?.status ?? "Created"} → ${change.after_state?.status ?? "Removed"}`}
+                {change.entity === "mentorship_enrolments" &&
+                  change.before_state?.cohort_id !==
+                    change.after_state?.cohort_id &&
+                  " · Cohort changed"}
               </li>
             ))}
           </ul>

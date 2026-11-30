@@ -7,24 +7,19 @@ export async function getProgrammeContent(
   cohortId: string | null,
 ) {
   const supabase = await createClient();
-  const assignments = await supabase
-    .from("mentorship_class_assignments")
-    .select("class_id")
-    .eq("enrolment_id", enrolmentId);
-  if (assignments.error)
-    throw new Error("Class assignments could not be loaded.");
-  const classAudience = [
-    ...(cohortId ? [`cohort_id.eq.${cohortId}`] : []),
-    ...assignments.data.map(({ class_id }) => `id.eq.${class_id}`),
-  ];
   const [classes, resources, announcements] = await Promise.all([
     supabase
       .from("mentorship_classes")
       .select(
-        "id,title,description,facilitator,starts_at,ends_at,timezone,status,online",
+        "id,title,description,facilitator,starts_at,ends_at,timezone,status,online,assigned:mentorship_class_assignments()",
       )
       .in("status", ["published", "rescheduled", "cancelled"])
-      .or(classAudience.join(",") || "id.is.null")
+      .eq("assigned.enrolment_id", enrolmentId)
+      .or(
+        cohortId
+          ? `cohort_id.eq.${cohortId},assigned.not.is.null`
+          : "assigned.not.is.null",
+      )
       .order("starts_at"),
     supabase
       .from("mentorship_resources")
@@ -91,4 +86,14 @@ export async function getProgrammeTimeZone() {
   return data && isProgrammeTimeZone(data.timezone)
     ? data.timezone
     : "Africa/Lagos";
+}
+
+export async function getJoinableClassIds(classIds: string[]) {
+  if (classIds.length === 0) return new Set<string>();
+  const client = await createClient();
+  const { data, error } = await client.rpc("mentorship_joinable_class_ids", {
+    class_ids: classIds,
+  });
+  if (error) throw new Error("Meeting status could not be loaded.");
+  return new Set<string>(data);
 }

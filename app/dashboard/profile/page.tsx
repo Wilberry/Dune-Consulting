@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
+import { MemberNavigation } from "@/components/mentee/member-navigation";
 import Link from "next/link";
 import { MenteeProfileForm } from "@/components/mentee/mentee-profile-form";
-import { getMenteeDashboardData } from "@/lib/mentorship/dashboard";
+import {
+  getMenteeDashboardData,
+  isActiveMentee,
+} from "@/lib/mentorship/dashboard";
 
 export const dynamic = "force-dynamic";
 
@@ -11,13 +15,15 @@ export const metadata: Metadata = {
 };
 
 export default async function MemberProfilePage() {
-  const { user, enrolment, linkedApplication } = await getMenteeDashboardData();
+  const dashboard = await getMenteeDashboardData();
+  const { user, enrolment, linkedApplication } = dashboard;
   return (
     <main id="main-content" className="bg-off-white min-h-screen px-4 py-8">
       <div className="mx-auto max-w-3xl space-y-5">
-        <Link className="text-navy font-semibold underline" href="/dashboard">
-          Overview
-        </Link>
+        <MemberNavigation
+          current="/dashboard/profile"
+          active={isActiveMentee(dashboard)}
+        />
         <h1 className="text-navy text-3xl font-extrabold">My profile</h1>
         <div className="border-line space-y-5 rounded-xl border bg-white p-5">
           <dl className="grid gap-3 sm:grid-cols-2">

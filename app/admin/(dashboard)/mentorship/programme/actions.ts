@@ -1,6 +1,7 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
+import { getConnection } from "@/lib/mentorship/meetings/connection";
 import { isProgrammeTimeZone } from "@/lib/mentorship/programme";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { revalidatePath } from "next/cache";
@@ -113,6 +114,16 @@ export async function saveProgrammeItem(
   };
   for (const field of ["online", "reminder_email", "reminder_in_app"]) {
     if (field in values) values[field] = values[field] === "yes";
+  }
+  if (
+    kind === "classes" &&
+    values.online &&
+    (values.status === "published" || values.status === "rescheduled")
+  ) {
+    if (!(await getConnection()))
+      throw new Error(
+        "Connect a Microsoft Teams organiser before publishing an online class.",
+      );
   }
   let uploaded: string | null = null;
   if (kind === "resources") {

@@ -1,6 +1,12 @@
 import "server-only";
 
-import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
+import {
+  createCipheriv,
+  createDecipheriv,
+  createHmac,
+  randomBytes,
+  timingSafeEqual,
+} from "node:crypto";
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { graphRequest, MeetingError } from "./graph";
@@ -49,6 +55,45 @@ function key() {
   );
   if (value.length !== 32) throw new MeetingError("credential_key_missing");
   return value;
+}
+
+export function encodeOAuthAttempt(
+  user: string,
+  state: string,
+  verifier: string,
+) {
+  const payload = `${user}.${state}.${verifier}.${Date.now()}`;
+  const signature = createHmac("sha256", key())
+    .update(`mentorship-oauth:${payload}`)
+    .digest("base64url");
+  return `${payload}.${signature}`;
+}
+
+export function decodeOAuthAttempt(value: string | undefined) {
+  if (!value || value.length > 300) return null;
+  const [user, state, verifier, timestamp, signature, extra] = value.split(".");
+  const age = Date.now() - Number(timestamp);
+  if (
+    extra ||
+    !user ||
+    !state ||
+    !verifier ||
+    !signature ||
+    !Number.isFinite(age) ||
+    age < 0 ||
+    age > 600_000
+  )
+    return null;
+  const expected = createHmac("sha256", key())
+    .update(`mentorship-oauth:${user}.${state}.${verifier}.${timestamp}`)
+    .digest("base64url");
+  const provided = Buffer.from(signature);
+  if (
+    provided.length !== Buffer.byteLength(expected) ||
+    !timingSafeEqual(provided, Buffer.from(expected))
+  )
+    return null;
+  return { user, state, verifier };
 }
 
 function encrypt(credentials: Credentials) {

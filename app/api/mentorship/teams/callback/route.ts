@@ -4,6 +4,7 @@ import { z } from "zod";
 import { requireAdminUser } from "@/lib/admin/auth";
 import {
   delegatedSettings,
+  decodeOAuthAttempt,
   requestMicrosoftToken,
   storeConnection,
   verifyOrganiser,
@@ -13,17 +14,28 @@ import { graphRequest, MeetingError } from "@/lib/mentorship/meetings/graph";
 export async function GET(request: NextRequest) {
   const admin = await requireAdminUser();
   const respond = (result: string) => {
-    const location = new URL("/admin/mentorship/teams", request.url);
-    location.searchParams.set("result", result);
-    const response = NextResponse.redirect(location, 303);
+    const response = new NextResponse(null, {
+      status: 303,
+      headers: {
+        Location: `/admin/mentorship/teams?result=${encodeURIComponent(result)}`,
+        "Cache-Control": "no-store",
+      },
+    });
     response.cookies.set("dune-teams-oauth", "", {
       path: "/api/mentorship/teams/callback",
       maxAge: 0,
     });
     return response;
   };
-  const [user, expected, verifier] =
-    request.cookies.get("dune-teams-oauth")?.value.split(".") ?? [];
+  let attempt: ReturnType<typeof decodeOAuthAttempt>;
+  try {
+    attempt = decodeOAuthAttempt(
+      request.cookies.get("dune-teams-oauth")?.value,
+    );
+  } catch {
+    return respond("credential_key_missing");
+  }
+  const { user, state: expected, verifier } = attempt ?? {};
   const state = request.nextUrl.searchParams.get("state");
   const code = request.nextUrl.searchParams.get("code");
   if (

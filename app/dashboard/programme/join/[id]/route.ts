@@ -5,7 +5,7 @@ import { isTeamsUrl } from "@/lib/mentorship/meetings/graph";
 import { createClient } from "@/lib/supabase/server";
 
 export async function GET(
-  request: Request,
+  _request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
   await requireActiveMentee();
@@ -18,12 +18,13 @@ export async function GET(
   if (error)
     return new Response("Meeting is temporarily unavailable", { status: 503 });
   if (typeof data !== "string" || !isTeamsUrl(data)) {
-    return NextResponse.redirect(
-      new URL("/dashboard/programme/classes?meeting=unavailable", request.url),
-      {
-        headers: { "Cache-Control": "private, no-store" },
+    return new NextResponse(null, {
+      status: 303,
+      headers: {
+        Location: "/dashboard/programme/classes?meeting=unavailable",
+        "Cache-Control": "private, no-store",
       },
-    );
+    });
   }
   return NextResponse.redirect(data, {
     headers: {

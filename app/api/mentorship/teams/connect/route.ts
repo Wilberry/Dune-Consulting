@@ -2,14 +2,20 @@ import { createHash, randomBytes } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdminUser } from "@/lib/admin/auth";
-import { delegatedSettings } from "@/lib/mentorship/meetings/connection";
+import {
+  delegatedSettings,
+  encodeOAuthAttempt,
+} from "@/lib/mentorship/meetings/connection";
 
 export async function POST(request: NextRequest) {
   const admin = await requireAdminUser();
-  if (request.headers.get("origin") !== request.nextUrl.origin) {
-    return new NextResponse(null, { status: 403 });
-  }
   try {
+    const settings = delegatedSettings();
+    if (
+      request.headers.get("origin") !== new URL(settings.redirectUri).origin
+    ) {
+      return new NextResponse(null, { status: 403 });
+    }
     const supabase = await createClient();
     const { data: allowed, error } = await supabase.rpc(
       "reserve_mentorship_attempt",
@@ -17,7 +23,6 @@ export async function POST(request: NextRequest) {
     );
     if (error || !allowed)
       return NextResponse.json({ error: "Retry later" }, { status: 429 });
-    const settings = delegatedSettings();
     const state = randomBytes(32).toString("base64url");
     const verifier = randomBytes(32).toString("base64url");
     const location = new URL(
@@ -40,7 +45,7 @@ export async function POST(request: NextRequest) {
     );
     response.cookies.set(
       "dune-teams-oauth",
-      `${admin.id}.${state}.${verifier}`,
+      encodeOAuthAttempt(admin.id, state, verifier),
       {
         httpOnly: true,
         secure: request.nextUrl.protocol === "https:",

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MemberNavigation } from "@/components/mentee/member-navigation";
 import Link from "next/link";
 import { markMenteeNotificationsRead } from "@/app/dashboard/actions";
 import { requireActiveMentee } from "@/lib/mentorship/dashboard";
@@ -32,9 +33,10 @@ export default async function NotificationsPage() {
   return (
     <main id="main-content" className="bg-off-white min-h-screen px-4 py-8">
       <div className="mx-auto max-w-3xl space-y-5">
-        <Link href="/dashboard" className="text-navy font-semibold underline">
-          Overview
-        </Link>
+        <MemberNavigation
+          current="/dashboard/notifications"
+          unread={unread.count ?? 0}
+        />
         <h1 className="text-navy text-3xl font-extrabold">Notifications</h1>
         <p>{unread.count ?? 0} unread</p>
         {!!unread.count && (

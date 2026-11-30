@@ -235,6 +235,18 @@ export default async function ProgrammeAdminPage({
           .maybeSingle()
       : null;
   if (notes?.error) throw new Error("Class notes could not be loaded.");
+  const delivery =
+    kind === "classes" && item
+      ? await supabase
+          .from("mentorship_delivery_jobs")
+          .select("id,state,last_error,due_at")
+          .eq("entity_id", item.id)
+          .in("kind", ["reminder", "email"])
+          .order("due_at", { ascending: false })
+          .limit(25)
+      : null;
+  if (delivery?.error)
+    throw new Error("Class reminder status could not be loaded.");
   const input =
     "border-line w-full rounded-lg border bg-white px-3 py-2 font-normal";
   const button = "bg-navy rounded-lg px-4 py-2 text-sm font-bold text-white";
@@ -517,6 +529,30 @@ export default async function ProgrammeAdminPage({
                 </form>
               )}
             </section>
+          )}
+          {delivery?.data && (
+            <details>
+              <summary className="text-navy cursor-pointer text-sm font-semibold">
+                Recent reminder jobs
+              </summary>
+              {!delivery.data.length && (
+                <p className="text-muted mt-2 text-sm">No reminder jobs yet.</p>
+              )}
+              <ul className="mt-2 space-y-1">
+                {delivery.data.map((job) => (
+                  <li key={job.id} className="text-sm">
+                    <time dateTime={job.due_at}>
+                      {new Date(job.due_at).toLocaleString("en-GB", {
+                        timeZone: timezone,
+                      })}
+                    </time>
+                    {" · "}
+                    <span className="capitalize">{job.state}</span>
+                    {job.last_error && ` · ${job.last_error}`}
+                  </li>
+                ))}
+              </ul>
+            </details>
           )}
           {item && !item.archived_at && item.status !== "archived" && (
             <details>

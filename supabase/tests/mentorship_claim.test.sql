@@ -335,5 +335,22 @@ select extensions.lives_ok(
 select set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000001', true);
 select extensions.is((select count(*) from public.mentorship_classes), 0::bigint, 'suspension immediately removes class access');
 
+reset role;
+insert into auth.users (id,email,email_confirmed_at)
+values ('10000000-0000-4000-8000-000000000008','revoked@example.test',now());
+insert into public.mentorship_applications (id,name,email,phone,selected_package,status)
+values ('20000000-0000-4000-8000-000000000008','Revoked Applicant','revoked@example.test','+2348000000000','Foundation','accepted');
+set local role authenticated;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000006',true);
+select extensions.ok(public.issue_mentorship_invitation(
+  '20000000-0000-4000-8000-000000000008',repeat('a',64)), 'administrator can issue an invitation for the revocation scenario');
+select extensions.ok(public.revoke_mentorship_invitation(
+  '20000000-0000-4000-8000-000000000008'), 'administrator can revoke an outstanding invitation');
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000008',true);
+select extensions.is(public.claim_mentorship_with_code(repeat('a',64)),'invalid',
+  'a verified accepted applicant cannot redeem a revoked invitation');
+select extensions.is((select count(*) from public.mentorship_enrolments where user_id=auth.uid()),0::bigint,
+  'revocation leaves the applicant unlinked');
+
 select * from extensions.finish();
 rollback;

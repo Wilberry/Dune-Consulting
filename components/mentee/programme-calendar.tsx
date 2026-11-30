@@ -19,6 +19,7 @@ function shiftDays(date: Date, offset: number) {
 export function ProgrammeCalendar({
   classes,
   timezone,
+  joinable,
   date,
   view,
   admin = false,
@@ -26,6 +27,7 @@ export function ProgrammeCalendar({
 }: {
   classes: CalendarClass[];
   timezone: string;
+  joinable?: Set<string>;
   date?: string;
   view?: string;
   admin?: boolean;
@@ -171,6 +173,15 @@ export function ProgrammeCalendar({
                     >
                       {item.title}
                     </Link>
+                    {!admin && joinable?.has(item.id) && (
+                      <Link
+                        className="text-navy block font-semibold underline"
+                        href={`/dashboard/programme/join/${item.id}`}
+                        prefetch={false}
+                      >
+                        Join Teams
+                      </Link>
+                    )}
                     <p>
                       {formatClassTime(item.starts_at, timezone)} ·{" "}
                       <span className="capitalize">{item.status}</span>

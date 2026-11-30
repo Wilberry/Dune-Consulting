@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { MemberNavigation } from "@/components/mentee/member-navigation";
 import { ProgrammeCalendar } from "@/components/mentee/programme-calendar";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireActiveMentee } from "@/lib/mentorship/dashboard";
 import {
   formatClassTime,
+  getJoinableClassIds,
   getProgrammeContent,
   getProgrammeTimeZone,
 } from "@/lib/mentorship/programme";
@@ -42,27 +44,17 @@ export default async function ProgrammePage({
   const { enrolment } = await requireActiveMentee();
   const content = await getProgrammeContent(enrolment.id, enrolment.cohortId);
 
+  const joinable =
+    section === "classes" || section === "calendar"
+      ? await getJoinableClassIds(
+          content.classes.filter((item) => item.online).map((item) => item.id),
+        )
+      : new Set<string>();
+
   return (
     <main id="main-content" className="bg-off-white min-h-screen px-4 py-8">
       <div className="mx-auto max-w-5xl space-y-6">
-        <nav
-          aria-label="Member programme"
-          className="text-navy flex flex-wrap gap-4 text-sm font-semibold"
-        >
-          <Link href="/dashboard" className="underline">
-            Overview
-          </Link>
-          {Object.entries(sections).map(([slug, label]) => (
-            <Link
-              key={slug}
-              href={`/dashboard/programme/${slug}`}
-              aria-current={slug === section ? "page" : undefined}
-              className="underline"
-            >
-              {label}
-            </Link>
-          ))}
-        </nav>
+        <MemberNavigation current={`/dashboard/programme/${section}`} />
         <h1 className="text-navy text-3xl font-extrabold">
           {sections[section]}
         </h1>
@@ -78,6 +70,7 @@ export default async function ProgrammePage({
         {section === "calendar" && (
           <ProgrammeCalendar
             classes={content.classes}
+            joinable={joinable}
             timezone={await getProgrammeTimeZone()}
             {...await searchParams}
           />
@@ -108,7 +101,8 @@ export default async function ProgrammePage({
                       <p>Facilitator {item.facilitator}</p>
                       {item.online &&
                         item.status !== "cancelled" &&
-                        Date.parse(item.ends_at) > now && (
+                        Date.parse(item.ends_at) > now &&
+                        (joinable.has(item.id) ? (
                           <Link
                             className="text-navy font-semibold underline"
                             href={`/dashboard/programme/join/${item.id}`}
@@ -116,7 +110,11 @@ export default async function ProgrammePage({
                           >
                             Join Microsoft Teams
                           </Link>
-                        )}
+                        ) : (
+                          <p className="text-muted text-sm">
+                            Teams link pending.
+                          </p>
+                        ))}
                       <p>
                         {formatClassTime(item.starts_at, item.timezone)} to{" "}
                         {formatClassTime(item.ends_at, item.timezone)} (

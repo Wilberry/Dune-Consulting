@@ -4,6 +4,7 @@ import {
 } from "@/lib/mentorship/programme";
 import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
+import { MemberNavigation } from "@/components/mentee/member-navigation";
 import type { Metadata } from "next";
 import { logoutMentee } from "@/app/dashboard/actions";
 import { MenteeClaimForm } from "@/components/mentee/mentee-claim-form";
@@ -70,12 +71,6 @@ export default async function DashboardPage() {
             </h1>
           </div>
           <div className="flex items-center gap-4">
-            <Link
-              className="text-navy text-sm font-semibold underline"
-              href="/dashboard/profile"
-            >
-              My profile
-            </Link>
             <form action={logoutMentee}>
               <button
                 type="submit"
@@ -85,6 +80,14 @@ export default async function DashboardPage() {
               </button>
             </form>
           </div>
+        </div>
+
+        <div className="mb-6">
+          <MemberNavigation
+            current="/dashboard"
+            active={active}
+            unread={summary?.unread}
+          />
         </div>
 
         {!dashboard.linkedApplication ? (
@@ -153,51 +156,12 @@ export default async function DashboardPage() {
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <h2 className="text-navy text-xl font-extrabold">
-                  Programme overview
-                </h2>
-                {active ? (
-                  <nav
-                    aria-label="Member programme"
-                    className="text-navy mt-3 flex flex-wrap gap-4 text-sm font-semibold"
-                  >
-                    <Link
-                      className="underline"
-                      href="/dashboard/programme/classes"
-                    >
-                      My classes
-                    </Link>
-                    <Link
-                      className="underline"
-                      href="/dashboard/programme/calendar"
-                    >
-                      Calendar
-                    </Link>
-                    <Link
-                      className="underline"
-                      href="/dashboard/programme/resources"
-                    >
-                      Learning resources
-                    </Link>
-                    <Link
-                      className="underline"
-                      href="/dashboard/programme/announcements"
-                    >
-                      Announcements
-                    </Link>
-                    <Link className="underline" href="/dashboard/notifications">
-                      Notifications
-                      {summary?.unread ? ` (${summary.unread})` : ""}
-                    </Link>
-                  </nav>
-                ) : (
-                  <p className="text-muted mt-2 text-sm">
-                    Programme content is available to verified members with an
-                    active enrolment.
-                  </p>
-                )}
-              </div>
+              {!active && (
+                <p className="text-muted text-sm">
+                  Programme content is available to verified members with an
+                  active enrolment.
+                </p>
+              )}
               {summary && (
                 <div className="grid gap-4 sm:grid-cols-2">
                   <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
