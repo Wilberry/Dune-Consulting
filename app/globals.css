@@ -273,6 +273,16 @@ select {
   }
 }
 
+@media (width < 48rem) {
+  .page-motion,
+  .hero-enter,
+  .hero-media-enter,
+  .page-motion main section,
+  .page-motion [data-scroll-reveal] {
+    animation: none;
+  }
+}
+
 .partner-copy,
 .works-copy {
   flex-shrink: 0;
