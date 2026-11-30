@@ -208,8 +208,12 @@ test.describe("local membership platform", () => {
     await page.getByLabel(/^Facilitator$/i).fill("Dune Training");
     await page.getByLabel(/Starts at/i).fill("2027-05-20T09:00:00+01:00");
     await page.getByLabel(/Ends at/i).fill("2027-05-20T10:00:00+01:00");
-    await page.getByLabel(/^Status$/i).selectOption("published");
-    await page.getByLabel(/^Cohort$/i).selectOption({ label: cohort });
+    await page
+      .getByRole("combobox", { name: /^status$/i })
+      .selectOption("published");
+    await page
+      .getByRole("combobox", { name: /^cohort$/i })
+      .selectOption({ label: cohort });
     await page.getByRole("button", { name: "Save item" }).click();
     await expect(
       page.getByRole("link", { name: classTitle, exact: true }),
