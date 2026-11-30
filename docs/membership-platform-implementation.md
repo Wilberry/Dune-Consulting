@@ -2,6 +2,8 @@
 
 [PR #10](https://github.com/Wilberry/Dune-Consulting/pull/10) on `feature/membership-mentorship-platform` is the implementation branch. The baseline `main` was `2a26a0232ad1c359609284a36830a088b8624515`, and the starting feature head was `2593ff36a2d447b5f77fb1aa98fc40c9e7619ed8`. Vercel reported a successful baseline preview. Production changes and merging require explicit approval.
 
+The [independent release review](membership-platform-release-review.md) records subsequent fixes, current test evidence, and the outstanding hosted acceptance requirements.
+
 ## Stage checklist
 
 | Stage                | Implementation and verification                                                                                                                                                                                                                                                                                                      | Remaining work                                                                                                                                      |
@@ -37,6 +39,7 @@
 - `20261130130000_mentorship_meeting_notifications.sql` holds online-class notifications until synchronization provides a join URL.
 - `20261130131000_mentorship_invitation_revocation.sql` ensures older transaction timestamps cannot revive revoked invitations.
 - `20261130132000_mentorship_notification_links.sql` connects announcement notifications to their exact dashboard entries.
+- `20261130133000_mentorship_pdf_capacity.sql` increases the private PDF bucket limit to 3 MiB.
 
 ## Verification
 
@@ -78,6 +81,6 @@
 - The application uses one organiser connection. The worker maintains event ownership and requires unresolved meetings to be closed before switching to a different organiser. App disconnect removes the local encrypted connection. Entra consent revocation is performed by the appropriate tenant operator.
 - Completed and withdrawn enrolments are terminal. Existing assignments stay associated when a cohort is archived, and archived cohorts cannot receive new enrolments.
 - The programme calendar defaults to Africa/Lagos. Admins can change the programme timezone. Class scheduling takes an explicit offset so ambiguous local times can be specified. Class details retain the organiser-entered IANA timezone and display the applicable UTC offset. Unit tests cover the repeated local hour at the autumn clock change and prefilling class times across the spring change.
-- Private uploads support PDFs up to 750 KB. The server rechecks database assignment before issuing a 30-second signed download. A previously issued URL remains valid until expiry.
+- Private uploads support PDFs up to 3 MiB. The server rechecks database assignment before issuing a 30-second signed download. A previously issued URL remains valid until expiry.
 - Resend supports idempotency within its documented retention window. The worker refuses to dispatch older reminder jobs. In-app and email delivery are configured per class.
 - Provider sandbox credentials, an authorized Microsoft test mailbox, a configured hosted Storage bucket and Resend sending access were unavailable in the development environment.
