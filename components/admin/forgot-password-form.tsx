@@ -10,7 +10,7 @@ const forgotSchema = z.object({
   email: z.string().trim().email("Enter a valid email address."),
 });
 
-export function ForgotPasswordForm() {
+export function ForgotPasswordForm({ member = false }: { member?: boolean }) {
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -34,7 +34,7 @@ export function ForgotPasswordForm() {
 
     try {
       const supabase = createClient();
-      const redirectTo = `${window.location.origin}/auth/callback`;
+      const redirectTo = `${window.location.origin}/auth/callback${member ? "?next=/dashboard/update-password" : ""}`;
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(
         parsed.data.email,
         { redirectTo },
@@ -83,14 +83,14 @@ export function ForgotPasswordForm() {
 
         <div className="border-line rounded-2xl border bg-white p-6 shadow-[0_18px_50px_rgba(15,35,68,0.10)] sm:p-8">
           <p className="text-amber-text text-xs font-extrabold tracking-[0.16em] uppercase">
-            Staff Recovery
+            {member ? "Member account" : "Staff Recovery"}
           </p>
           <h1 className="text-navy mt-3 text-3xl font-extrabold">
             Forgot your password?
           </h1>
           <p className="text-muted mt-3 text-sm leading-6">
-            Enter your staff email. We will send a secure recovery link if the
-            account exists.
+            Enter your {member ? "account" : "staff"} email. We will send a
+            secure recovery link if the account exists.
           </p>
 
           <form className="mt-7 space-y-5" onSubmit={handleSubmit} noValidate>
@@ -138,10 +138,10 @@ export function ForgotPasswordForm() {
 
           <div className="mt-5 text-center">
             <Link
-              href="/admin/login"
+              href={member ? "/dashboard/login" : "/admin/login"}
               className="text-amber-text text-sm font-semibold hover:underline"
             >
-              Back to admin sign in
+              {member ? "Back to member sign in" : "Back to admin sign in"}
             </Link>
           </div>
         </div>

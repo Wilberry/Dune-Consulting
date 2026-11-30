@@ -170,6 +170,14 @@ export function MenteeLoginForm({
                   : "Create account"}
             </button>
           </form>
+          {mode === "signin" && (
+            <Link
+              href="/dashboard/forgot-password"
+              className="text-navy mt-5 block text-sm font-semibold underline"
+            >
+              Forgot your password?
+            </Link>
+          )}
           <button
             type="button"
             onClick={() => {

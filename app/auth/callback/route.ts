@@ -19,6 +19,8 @@ export async function GET(request: NextRequest) {
   const failedPath =
     next === "/dashboard"
       ? "/dashboard/login?verification=invalid"
-      : "/admin/forgot-password?recovery=invalid";
+      : next === "/dashboard/update-password"
+        ? "/dashboard/forgot-password?recovery=invalid"
+        : "/admin/forgot-password?recovery=invalid";
   return NextResponse.redirect(new URL(failedPath, requestUrl.origin));
 }

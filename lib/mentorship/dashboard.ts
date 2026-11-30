@@ -1,5 +1,6 @@
 import "server-only";
 
+import { hasActiveMembership } from "@/lib/mentorship/access-policy";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
@@ -164,22 +165,25 @@ export async function getMenteeDashboardData(): Promise<MenteeDashboardData> {
   };
 }
 
-// Private programme routes must use this guard, not the status dashboard.
+export function isActiveMentee(dashboard: MenteeDashboardData) {
+  const { user, linkedApplication, enrolment } = dashboard;
+  return hasActiveMembership({
+    userId: user?.id ?? "",
+    emailVerified: user?.emailVerified ?? false,
+    applicationId: linkedApplication?.id ?? null,
+    applicationLinkedUserId: linkedApplication?.linkedUserId ?? null,
+    applicationStatus: linkedApplication?.status ?? null,
+    enrolmentApplicationId: enrolment?.applicationId ?? null,
+    enrolmentStatus: enrolment?.status ?? null,
+    enrolmentUserId: enrolment?.userId ?? null,
+  });
+}
+
 export async function requireActiveMentee() {
   const dashboard = await getMenteeDashboardData();
-  if (
-    !dashboard.user?.emailVerified ||
-    dashboard.linkedApplication?.status !== "accepted" ||
-    dashboard.enrolment?.status !== "active" ||
-    dashboard.enrolment.userId !== dashboard.user.id ||
-    dashboard.enrolment.applicationId !== dashboard.linkedApplication.id
-  ) {
+  const { user, linkedApplication, enrolment } = dashboard;
+  if (!user || !linkedApplication || !enrolment || !isActiveMentee(dashboard)) {
     redirect("/dashboard");
   }
-
-  return {
-    user: dashboard.user,
-    enrolment: dashboard.enrolment,
-    application: dashboard.linkedApplication,
-  };
+  return { user, enrolment, application: linkedApplication };
 }
