@@ -241,8 +241,8 @@ export default async function MembersPage({
                     "Invitation changed")
                   : `${change.entity === "mentorship_applications" ? "Application" : "Membership"} · ${change.before_state?.status ?? "Created"} → ${change.after_state?.status ?? "Removed"}`}
                 {change.entity === "mentorship_enrolments" &&
-                  change.before_state?.cohort_id !==
-                    change.after_state?.cohort_id &&
+                  (change.before_state?.cohort_id ?? null) !==
+                    (change.after_state?.cohort_id ?? null) &&
                   " · Cohort changed"}
               </li>
             ))}

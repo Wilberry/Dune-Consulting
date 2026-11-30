@@ -14,7 +14,10 @@ const memberPassword = "LocalMembershipTest987!";
 test.describe("local membership platform", () => {
   test.skip(!enabled, "Requires isolated local GoTrue, PostgREST and Mailpit.");
   test.setTimeout(60_000);
-  test.use({ reducedMotion: "reduce", actionTimeout: 10_000 });
+  test.use({ actionTimeout: 10_000 });
+  test.beforeEach(async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+  });
 
   async function signIn(page: Page, email: string, password: string) {
     await page.goto("/dashboard/login");
@@ -218,5 +221,80 @@ test.describe("local membership platform", () => {
     await expect(
       page.getByRole("link", { name: classTitle, exact: true }),
     ).toBeVisible({ timeout: 15000 });
+
+    const service = createClient(supabaseUrl, process.env.SUPABASE_SECRET_KEY!);
+    const email = `assigned-${marker}@example.com`;
+    const account = await service.auth.admin.createUser({
+      email,
+      password: memberPassword,
+      email_confirm: true,
+    });
+    expect(account.error).toBeNull();
+    const userId = account.data.user!.id;
+    const application = await service
+      .from("mentorship_applications")
+      .insert({
+        name: "Assigned training member",
+        email,
+        phone: "+2348000000000",
+        selected_package: "Foundation",
+        status: "accepted",
+        linked_user_id: userId,
+      })
+      .select("id")
+      .single();
+    expect(application.error).toBeNull();
+    const enrolment = await service
+      .from("mentorship_enrolments")
+      .insert({
+        application_id: application.data!.id,
+        user_id: userId,
+        package: "Foundation",
+        status: "active",
+      })
+      .select("id")
+      .single();
+    expect(enrolment.error).toBeNull();
+
+    await page.goto(
+      `/admin/mentorship/members?${new URLSearchParams({ q: email, member: enrolment.data!.id })}`,
+    );
+    await expect(
+      page.getByRole("heading", {
+        name: "Assigned training member",
+        exact: true,
+      }),
+    ).toBeVisible();
+    await page
+      .getByRole("combobox", { name: /^cohort$/i })
+      .selectOption({ label: cohort });
+    await page.getByText("Review and confirm changes").click();
+    await page.getByRole("button", { name: "Save membership" }).click();
+    await expect(page.getByText(/cohort changed/i).first()).toBeVisible({
+      timeout: 15000,
+    });
+
+    const jobSecret = process.env.MENTORSHIP_JOB_SECRET;
+    if (jobSecret) {
+      const tick = await page.request.post("/api/mentorship/jobs", {
+        headers: { Authorization: `Bearer ${jobSecret}` },
+      });
+      expect(tick.status()).toBe(200);
+      expect(await tick.json()).toHaveProperty("notifications");
+    }
+
+    await signIn(page, email, memberPassword);
+    await page.goto("/dashboard/programme/classes");
+    await expect(
+      page.getByRole("heading", { name: classTitle, exact: true }),
+    ).toBeVisible();
+    if (jobSecret) {
+      await page.goto("/dashboard/notifications");
+      await expect(
+        page.getByRole("link", { name: "New class published" }),
+      ).toBeVisible({ timeout: 10000 });
+      await page.getByRole("button", { name: "Mark all as read" }).click();
+      await expect(page.getByText("0 unread", { exact: true })).toBeVisible();
+    }
   });
 });
