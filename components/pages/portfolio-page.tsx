@@ -99,7 +99,7 @@ export function PortfolioPage() {
                         isReversed ? "md:order-1" : ""
                       }`}
                     >
-                      <p className="eyebrow text-[0.6rem]">
+                      <p className="eyebrow text-amber-text text-[0.6rem]">
                         {project.category}
                       </p>
                       <h3 className="font-heading text-navy mt-2 text-xl leading-tight font-extrabold sm:text-2xl">

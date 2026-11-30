@@ -75,8 +75,10 @@ test("membership navigation switches between registration and login", async ({
   await expect(
     accessGroup.getByRole("link", { name: "Register" }),
   ).toHaveAttribute("href", "/dashboard/login?mode=signup");
-  await expect(accessGroup).toHaveClass(/bg-amber/);
-  await expect(accessGroup).not.toHaveClass(/bg-\[#7028d8\]/);
+  await expect(accessGroup.getByRole("switch")).toHaveAttribute(
+    "aria-checked",
+    "false",
+  );
 
   await accessGroup.getByRole("switch", { name: "Switch to login" }).click();
   await expect(accessGroup.getByRole("switch")).toHaveAttribute(
@@ -330,7 +332,7 @@ test("mentorship application can be submitted without depending on live services
     });
   });
 
-  await page.goto("/mentorship");
+  await page.goto("/mentorship/apply");
   await page.getByLabel("Preferred package *").selectOption("Foundation");
   await page.getByLabel("Full name *").fill("Ada Example");
   await page.getByLabel("Email address *").fill("ada@example.org");

@@ -99,7 +99,7 @@ export function Clients() {
     >
       <Container>
         <div className="mx-auto max-w-3xl text-center">
-          <p className="eyebrow mb-3">Our Event Portfolio</p>
+          <p className="eyebrow text-amber-text mb-3">Our Event Portfolio</p>
           <h2 id="portfolio-preview-title" className="section-title">
             Events and Organisations We Have Supported
           </h2>
@@ -128,6 +128,7 @@ export function Clients() {
                   >
                     <Image
                       src={partner.image}
+                      unoptimized
                       alt={`${partner.name} logo`}
                       width={220}
                       height={80}
