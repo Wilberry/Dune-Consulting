@@ -34,7 +34,8 @@ test.describe("local membership platform", () => {
         (candidate) =>
           candidate.request().method() === "POST" &&
           new URL(candidate.url()).pathname === path &&
-          candidate.status() === 303,
+          (candidate.ok() || candidate.status() === 303) &&
+          Boolean(candidate.headers()["x-action-redirect"]),
       ),
       page.getByRole("button", { name }).click(),
     ]);
