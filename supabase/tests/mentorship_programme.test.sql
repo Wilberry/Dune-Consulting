@@ -35,10 +35,17 @@ values ('Schedule available','Check your class calendar.',now(),'42000000-0000-4
 
 select extensions.is((select count(*) from public.mentorship_delivery_jobs where kind='reminder'),3::bigint,'publication queues three default reminders');
 select extensions.is((select count(*) from public.mentorship_meetings where state='pending'),1::bigint,'online publication queues a Teams event');
+set local role service_role;
+select public.expand_mentorship_notification_jobs(30);
+select extensions.is((select count(*) from public.mentorship_delivery_jobs where kind='class' and state='pending'),
+  1::bigint,'online class notification waits for the Teams meeting');
+reset role;
+
 update public.mentorship_meetings set state='ready', provider_event_id='fixture-id',
   join_url='https://teams.microsoft.com/l/meetup-join/fixture'
 where class_id='44000000-0000-4000-8000-000000000001';
 
+update public.mentorship_delivery_jobs set due_at = now() where kind='class';
 update public.mentorship_delivery_jobs set due_at = now()
 where id=(select id from public.mentorship_delivery_jobs where kind='reminder' order by due_at limit 1);
 
