@@ -4,6 +4,8 @@
 
 The [independent release review](membership-platform-release-review.md) records subsequent fixes, current test evidence, and the outstanding hosted acceptance requirements.
 
+The [Codex verification record](membership-platform-codex-verification.md) lists the commands, exit codes, and exact tested revision used as release evidence during the GitHub Actions outage.
+
 ## Stage checklist
 
 | Stage                | Implementation and verification                                                                                                                                                                                                                                                                                                      | Remaining work                                                                                                                                      |
