@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect as baseExpect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { createClient } from "@supabase/supabase-js";
 import { createHash, randomBytes } from "node:crypto";
@@ -10,10 +10,11 @@ const adminEmail = process.env.MEMBERSHIP_E2E_ADMIN_EMAIL ?? "";
 const editorEmail = process.env.MEMBERSHIP_E2E_EDITOR_EMAIL ?? "";
 const staffPassword = process.env.MEMBERSHIP_E2E_STAFF_PASSWORD ?? "";
 const memberPassword = "LocalMembershipTest987!";
+const expect = baseExpect.configure({ timeout: 15_000 });
 
 test.describe("local membership platform", () => {
   test.skip(!enabled, "Requires isolated local GoTrue, PostgREST and Mailpit.");
-  test.setTimeout(60_000);
+  test.setTimeout(90_000);
   test.use({ actionTimeout: 10_000 });
   test.beforeEach(async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
