@@ -20,13 +20,19 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function DashboardPage() {
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ membership?: string }>;
+}) {
   const dashboard = await getMenteeDashboardData();
   const displayName =
     dashboard.user?.fullName || dashboard.user?.email || "Mentee";
   const currentStatus = dashboard.enrolment?.status || "Not enrolled";
 
   const active = isActiveMentee(dashboard);
+  const justActivated =
+    active && (await searchParams).membership === "activated";
   const enrolment = dashboard.enrolment;
   const summary =
     active && enrolment
@@ -89,6 +95,15 @@ export default async function DashboardPage() {
             unread={summary?.unread}
           />
         </div>
+
+        {justActivated && (
+          <p
+            role="status"
+            className="mb-6 rounded-lg border border-green-200 bg-green-50 p-4 text-green-800"
+          >
+            Your enrolment is linked and programme access is active.
+          </p>
+        )}
 
         {!dashboard.linkedApplication ? (
           <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 shadow-sm">

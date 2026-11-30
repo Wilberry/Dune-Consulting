@@ -122,6 +122,7 @@ test.describe("local membership platform", () => {
     await page
       .getByRole("button", { name: /link accepted application/i })
       .click();
+    await expect(page).toHaveURL(/membership=activated/);
     await expect(page.getByRole("link", { name: "My classes" })).toBeVisible();
     await page.reload();
     await expect(page.getByRole("link", { name: "My classes" })).toBeVisible();

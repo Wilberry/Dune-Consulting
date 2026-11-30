@@ -67,7 +67,7 @@ export async function claimMentorshipApplication(
         "The invitation service is temporarily unavailable. Please try again.",
     };
   }
-  redirect("/dashboard");
+  redirect("/dashboard?membership=activated");
 }
 
 export async function updateMenteeDisplayName(
