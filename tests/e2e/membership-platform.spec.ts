@@ -148,6 +148,9 @@ test.describe("local membership platform", () => {
     await page.getByRole("button", { name: "Logout" }).click();
     await expect(page).toHaveURL(/\/dashboard\/login/);
     await page.getByRole("link", { name: "Forgot your password?" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Forgot your password?" }),
+    ).toBeVisible();
     await page.getByLabel("Email address").fill(email);
     await page.getByRole("button", { name: "Send recovery link" }).click();
     await expect(page.getByRole("status")).toContainText(
