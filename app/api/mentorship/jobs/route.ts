@@ -1,4 +1,5 @@
 import { createHash, timingSafeEqual } from "node:crypto";
+import { runMentorshipJobBatch } from "@/lib/mentorship/job-batch";
 import { runNotificationJobs } from "@/lib/mentorship/reminders";
 import { runMeetingJobs } from "@/lib/mentorship/meetings/worker";
 
@@ -18,11 +19,9 @@ export async function POST(request: Request) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
   try {
-    const [meetings, notifications] = await Promise.all([
-      runMeetingJobs(),
-      runNotificationJobs(),
-    ]);
-    return Response.json({ meetings, ...notifications });
+    return Response.json(
+      await runMentorshipJobBatch(runMeetingJobs, runNotificationJobs),
+    );
   } catch {
     return Response.json({ error: "Job runner unavailable" }, { status: 503 });
   }

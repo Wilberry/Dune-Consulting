@@ -2,7 +2,7 @@ import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getMeetingSession } from "./connection";
-import { createGraphProvider, MeetingError } from "./graph";
+import { cancelMeeting, createGraphProvider, MeetingError } from "./graph";
 
 export async function runMeetingJobs() {
   const db = createAdminClient();
@@ -63,12 +63,22 @@ export async function runMeetingJobs() {
               if (!event.joinUrl) throw new MeetingError("join_url_pending");
               state = "ready";
             } else {
-              // A prior Graph create may have succeeded before its response was saved.
-              // Replay the transaction ID to recover the event ID before removing it.
-              const eventId =
-                job.provider_event_id ??
-                (await provider.sync(meeting, job.transaction_id, null)).id;
-              await provider.cancel(eventId);
+              await cancelMeeting(
+                provider,
+                meeting,
+                job.transaction_id,
+                job.provider_event_id,
+                async (id) => {
+                  const { data: recovered, error } = await jobUpdate()
+                    .update({ provider_event_id: id, join_url: null })
+                    .eq("class_id", job.class_id)
+                    .eq("lease_token", job.lease_token)
+                    .select("class_id")
+                    .maybeSingle();
+                  if (error || !recovered)
+                    throw new MeetingError("meeting_recovery_not_saved");
+                },
+              );
               metadata = {
                 provider_event_id: null,
                 join_url: null,

@@ -131,3 +131,22 @@ export function createGraphProvider(
     },
   };
 }
+
+export async function cancelMeeting(
+  provider: MeetingProvider,
+  meeting: CalendarMeeting,
+  transactionId: string,
+  providerId: string | null,
+  rememberEvent: (id: string) => Promise<void>,
+) {
+  if (providerId) {
+    await provider.cancel(providerId);
+    return;
+  }
+
+  // Reuse the create transaction ID if Graph accepted the original request
+  // before the worker could record its result.
+  const event = await provider.sync(meeting, transactionId, null);
+  await rememberEvent(event.id);
+  await provider.cancel(event.id);
+}
