@@ -28,6 +28,21 @@ test.describe("local membership platform", () => {
     await expect(page).toHaveURL(/\/dashboard$/);
   }
 
+  async function saveAndOpenRecord(page: Page, name: string, path: string) {
+    const [response] = await Promise.all([
+      page.waitForResponse(
+        (candidate) =>
+          candidate.request().method() === "POST" &&
+          new URL(candidate.url()).pathname === path &&
+          candidate.status() === 303,
+      ),
+      page.getByRole("button", { name }).click(),
+    ]);
+    const next = response.headers()["x-action-redirect"]?.split(";")[0];
+    expect(next).toMatch(new RegExp(`^${path}\\?`));
+    await page.goto(next!);
+  }
+
   async function openEmailLink(page: Page, email: string, messageType: string) {
     let url = "";
     await expect
@@ -206,7 +221,7 @@ test.describe("local membership platform", () => {
     const marker = randomBytes(4).toString("hex");
     const cohort = `Field safety ${marker}`;
     await page.getByLabel(/^Name$/i).fill(cohort);
-    await page.getByRole("button", { name: "Save item" }).click();
+    await saveAndOpenRecord(page, "Save item", "/admin/mentorship/programme");
     await expect(
       page.getByRole("link", { name: cohort, exact: true }),
     ).toBeVisible({ timeout: 15000 });
@@ -224,7 +239,7 @@ test.describe("local membership platform", () => {
     await page
       .getByRole("combobox", { name: /^cohort$/i })
       .selectOption({ label: cohort });
-    await page.getByRole("button", { name: "Save item" }).click();
+    await saveAndOpenRecord(page, "Save item", "/admin/mentorship/programme");
     await expect(
       page.getByRole("link", { name: classTitle, exact: true }),
     ).toBeVisible({ timeout: 15000 });
@@ -276,7 +291,11 @@ test.describe("local membership platform", () => {
       .getByRole("combobox", { name: /^cohort$/i })
       .selectOption({ label: cohort });
     await page.getByText("Review and confirm changes").click();
-    await page.getByRole("button", { name: "Save membership" }).click();
+    await saveAndOpenRecord(
+      page,
+      "Save membership",
+      "/admin/mentorship/members",
+    );
     await expect(page.getByText(/cohort changed/i).first()).toBeVisible({
       timeout: 15000,
     });

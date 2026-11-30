@@ -304,6 +304,7 @@ export default async function ProgrammeAdminPage({
             >
               <Link
                 href={`?section=${kind}&edit=${row.id}`}
+                prefetch={false}
                 className="text-navy font-semibold underline"
               >
                 {row.title ?? row.name}

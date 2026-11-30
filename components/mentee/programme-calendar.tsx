@@ -170,6 +170,7 @@ export function ProgrammeCalendar({
                           ? `?section=classes&edit=${item.id}`
                           : `/dashboard/programme/classes#class-${item.id}`
                       }
+                      prefetch={false}
                     >
                       {item.title}
                     </Link>

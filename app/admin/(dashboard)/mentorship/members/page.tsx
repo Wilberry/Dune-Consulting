@@ -137,6 +137,7 @@ export default async function MembersPage({
             >
               <Link
                 href={url(page, row.id)}
+                prefetch={false}
                 className="text-navy font-semibold underline"
               >
                 {application?.name ?? application?.email ?? row.id}
