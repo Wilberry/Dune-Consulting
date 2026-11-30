@@ -1,6 +1,8 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 select extensions.no_plan();
+select extensions.is((select file_size_limit::bigint from storage.buckets where id = 'mentorship-resources' and not public), 3145728::bigint, 'larger PDF upload bucket remains private');
+select extensions.is((select allowed_mime_types from storage.buckets where id = 'mentorship-resources'), array['application/pdf']::text[], 'the resource bucket only accepts PDFs');
 
 insert into auth.users (id, aud, role, email, email_confirmed_at)
 values

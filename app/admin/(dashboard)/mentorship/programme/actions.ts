@@ -132,11 +132,11 @@ export async function saveProgrammeItem(
     if (file instanceof File && file.size > 0) {
       if (
         values.external_url ||
-        file.size > 768000 ||
+        file.size > 3 * 1024 * 1024 ||
         file.type !== "application/pdf" ||
         (await file.slice(0, 5).text()) !== "%PDF-"
       ) {
-        throw new Error("Choose an HTTPS URL or a PDF under 750 KB.");
+        throw new Error("Choose an HTTPS URL or a PDF up to 3 MiB.");
       }
       uploaded = `${randomUUID()}.pdf`;
       const { error } = await createAdminClient()

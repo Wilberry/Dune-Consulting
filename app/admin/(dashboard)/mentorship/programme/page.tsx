@@ -471,7 +471,7 @@ export default async function ProgrammeAdminPage({
                   className={input}
                 />
                 <span className="text-muted block font-normal">
-                  Up to 750 KB. Clear the external URL before uploading.{" "}
+                  Up to 3 MiB. Clear the external URL before uploading.{" "}
                   {item?.object_path
                     ? "A private PDF is already attached."
                     : ""}

@@ -19,8 +19,15 @@ function getSupabaseConnectSources() {
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  experimental: { serverActions: { bodySizeLimit: "4mb" } },
   async redirects() {
     return [
+      {
+        source: "/images/portfolio/file_0000000026d882108ac29ed08e3a40ac.png",
+        destination:
+          "/images/portfolio/file_0000000026d882108ac29ed08e3a40ac.webp",
+        permanent: true,
+      },
       {
         source: "/request-quote",
         destination: "/contact?type=quote",
