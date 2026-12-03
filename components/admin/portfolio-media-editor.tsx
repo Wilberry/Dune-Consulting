@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import {
   addPortfolioPhoto,
@@ -11,6 +11,8 @@ import {
   portfolioPhotoUrl,
   type PortfolioMedia,
 } from "@/lib/portfolio/media";
+
+const subscribe = () => () => {};
 
 export function PortfolioMediaEditor({
   slug,
@@ -24,9 +26,15 @@ export function PortfolioMediaEditor({
   published: boolean;
 }) {
   const [gallery, setGallery] = useState(initial);
+  const hydrated = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
+  const [busy, setBusy] = useState("");
+  const disabled = !hydrated || Boolean(busy);
   const [version, setVersion] = useState(revision);
   const [previews, setPreviews] = useState<Record<string, string>>({});
-  const [busy, setBusy] = useState("");
   const [feedback, setFeedback] = useState("");
   const [failed, setFailed] = useState(false);
   const [isPublished, setPublished] = useState(published);
@@ -131,7 +139,7 @@ export function PortfolioMediaEditor({
           type="file"
           multiple
           accept="image/jpeg,image/png,image/webp,image/avif"
-          disabled={!!busy}
+          disabled={disabled}
           onChange={(event) => {
             const files = Array.from(event.currentTarget.files ?? []);
             event.currentTarget.value = "";
@@ -145,7 +153,7 @@ export function PortfolioMediaEditor({
       </p>
       <button
         type="button"
-        disabled={!!busy}
+        disabled={disabled}
         className="underline"
         onClick={() => setGallery({ ...gallery, coverId: null })}
       >
@@ -170,7 +178,7 @@ export function PortfolioMediaEditor({
               <input
                 value={photo.alt}
                 maxLength={180}
-                disabled={!!busy}
+                disabled={disabled}
                 className="block w-full rounded border p-2"
                 onChange={(event) =>
                   setGallery({
@@ -189,7 +197,7 @@ export function PortfolioMediaEditor({
               <input
                 value={photo.caption}
                 maxLength={240}
-                disabled={!!busy}
+                disabled={disabled}
                 className="block w-full rounded border p-2"
                 onChange={(event) =>
                   setGallery({
@@ -209,7 +217,7 @@ export function PortfolioMediaEditor({
                 className="block"
                 type="file"
                 accept="image/jpeg,image/png,image/webp,image/avif"
-                disabled={!!busy}
+                disabled={disabled}
                 onChange={(event) => {
                   const files = Array.from(event.currentTarget.files ?? []);
                   event.currentTarget.value = "";
@@ -220,7 +228,7 @@ export function PortfolioMediaEditor({
             <div className="flex flex-wrap gap-3">
               <button
                 type="button"
-                disabled={!!busy || gallery.coverId === photo.id}
+                disabled={disabled || gallery.coverId === photo.id}
                 onClick={() => setGallery({ ...gallery, coverId: photo.id })}
               >
                 {gallery.coverId === photo.id
@@ -229,21 +237,21 @@ export function PortfolioMediaEditor({
               </button>
               <button
                 type="button"
-                disabled={!!busy || index === 0}
+                disabled={disabled || index === 0}
                 onClick={() => move(index, -1)}
               >
                 Move up
               </button>
               <button
                 type="button"
-                disabled={!!busy || index === gallery.photos.length - 1}
+                disabled={disabled || index === gallery.photos.length - 1}
                 onClick={() => move(index, 1)}
               >
                 Move down
               </button>
               <button
                 type="button"
-                disabled={!!busy}
+                disabled={disabled}
                 onClick={() =>
                   setGallery({
                     coverId:
@@ -265,7 +273,7 @@ export function PortfolioMediaEditor({
       <div className="flex gap-4">
         <button
           type="button"
-          disabled={!!busy}
+          disabled={disabled}
           className="rounded border px-4 py-2"
           onClick={() => void save("draft")}
         >
@@ -273,7 +281,7 @@ export function PortfolioMediaEditor({
         </button>
         <button
           type="button"
-          disabled={!!busy}
+          disabled={disabled}
           className="bg-amber rounded px-4 py-2 font-bold"
           onClick={() => void save("publish")}
         >
@@ -282,7 +290,7 @@ export function PortfolioMediaEditor({
         {isPublished && (
           <button
             type="button"
-            disabled={!!busy}
+            disabled={disabled}
             className="rounded border px-4 py-2"
             onClick={() => void save("unpublish")}
           >
