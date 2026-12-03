@@ -10,6 +10,8 @@ The [admin media acceptance record](membership-platform-media-acceptance.md) tra
 
 Portfolio covers and galleries now have a private Storage and draft-to-publication workflow. Migration `20261203130000_portfolio_media.sql` is the twelfth pending shared migration and remains approval-gated.
 
+The [development release sequence](membership-platform-release-sequence.md) records the owner-approved release gates and deployment order.
+
 ## Stage checklist
 
 | Stage                | Implementation and verification                                                                                                                                                                                                                                                                                                      | Remaining work                                                                                                                                      |
