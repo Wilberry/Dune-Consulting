@@ -21,7 +21,7 @@ const passwordSchema = z
     }
   });
 
-export function UpdatePasswordForm() {
+export function UpdatePasswordForm({ member = false }: { member?: boolean }) {
   const [ready, setReady] = useState<boolean | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
@@ -112,7 +112,7 @@ export function UpdatePasswordForm() {
 
         <div className="border-line rounded-2xl border bg-white p-6 shadow-[0_18px_50px_rgba(15,35,68,0.10)] sm:p-8">
           <p className="text-amber-text text-xs font-extrabold tracking-[0.16em] uppercase">
-            Staff Recovery
+            {member ? "Member account" : "Staff Recovery"}
           </p>
           <h1 className="text-navy mt-3 text-3xl font-extrabold">
             Choose a new password
@@ -127,17 +127,19 @@ export function UpdatePasswordForm() {
                 Your password has been updated. Sign in with the new password.
               </p>
               <Link
-                href="/admin/login"
+                href={member ? "/dashboard/login" : "/admin/login"}
                 className="bg-amber text-deep-navy hover:bg-amber-hover mt-5 flex w-full items-center justify-center rounded-lg px-5 py-3.5 font-bold"
               >
-                Return to admin sign in
+                {member
+                  ? "Return to member sign in"
+                  : "Return to admin sign in"}
               </Link>
             </div>
           ) : (
             <>
               <p className="text-muted mt-3 text-sm leading-6">
                 Use the secure recovery link from your email, then choose a new
-                password for your staff account.
+                password for your {member ? "member" : "staff"} account.
               </p>
 
               {ready === false && (
@@ -152,6 +154,7 @@ export function UpdatePasswordForm() {
 
               <form
                 className="mt-7 space-y-5"
+                method="post"
                 onSubmit={handleSubmit}
                 noValidate
               >
@@ -220,7 +223,11 @@ export function UpdatePasswordForm() {
 
               <div className="mt-5 text-center">
                 <Link
-                  href="/admin/forgot-password"
+                  href={
+                    member
+                      ? "/dashboard/forgot-password"
+                      : "/admin/forgot-password"
+                  }
                   className="text-amber-text text-sm font-semibold hover:underline"
                 >
                   Request another recovery link

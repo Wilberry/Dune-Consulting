@@ -1,0 +1,14 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+select extensions.plan(6);
+select extensions.ok((select not public from storage.buckets where id='portfolio-media'), 'portfolio objects stay private');
+select extensions.ok((select relrowsecurity from pg_class where oid='public.portfolio_media'::regclass), 'gallery RLS is enabled');
+select extensions.ok(not has_table_privilege('anon','public.portfolio_media','select'), 'anonymous API cannot read portfolio drafts');
+select extensions.ok(not has_table_privilege('authenticated','public.portfolio_media','update'), 'ordinary sessions cannot publish galleries');
+set local role service_role;
+insert into public.portfolio_media (slug,draft) values ('fixture', '{"photos":[],"coverId":null}');
+select extensions.is((select published from public.portfolio_media where slug='fixture'),null::jsonb,'saving a draft does not publish it');
+update public.portfolio_media set published=draft, revision=revision+1 where slug='fixture' and revision=1;
+select extensions.is((select revision from public.portfolio_media where slug='fixture'),2,'publication updates the revision');
+select * from extensions.finish();
+rollback;

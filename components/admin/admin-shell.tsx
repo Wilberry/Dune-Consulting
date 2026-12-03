@@ -29,6 +29,12 @@ const navigation = [
     adminOnly: false,
   },
   {
+    label: "Portfolio images",
+    href: "/admin/portfolio",
+    icon: BookOpen,
+    adminOnly: true,
+  },
+  {
     label: "Insights",
     href: "/admin/insights",
     icon: BookOpen,

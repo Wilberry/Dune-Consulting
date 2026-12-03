@@ -111,6 +111,7 @@ export function Header() {
                   <div className="border-line invisible absolute top-full left-0 w-72 translate-y-2 rounded-lg border bg-white p-2 opacity-0 shadow-xl transition-all group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
                     {serviceNavigation.map((sub) => (
                       <Link
+                        prefetch={false}
                         key={sub.href}
                         className="hover:bg-off-white hover:text-navy block rounded px-4 py-3 text-sm font-semibold"
                         href={sub.href}
@@ -122,6 +123,7 @@ export function Header() {
                 </div>
               ) : (
                 <Link
+                  prefetch={false}
                   key={item.href}
                   className={cn(
                     "rounded-md border px-3 py-3 text-sm font-semibold text-white/90 transition-colors hover:text-white",
@@ -222,6 +224,7 @@ export function Header() {
                   <div className="mt-3 overflow-hidden rounded-xl border border-white/30 bg-white/45 shadow-[0_10px_30px_rgba(15,35,68,0.10)] backdrop-blur-xl supports-[backdrop-filter]:bg-white/35">
                     {serviceNavigation.map((sub) => (
                       <Link
+                        prefetch={false}
                         key={sub.href}
                         onClick={() => setOpen(false)}
                         className="block border-b border-white/30 px-5 py-4 text-base font-medium text-[#0F2344] transition-colors last:border-b-0 hover:bg-white/35 focus:bg-white/35"
@@ -235,6 +238,7 @@ export function Header() {
               </div>
             ) : (
               <Link
+                prefetch={false}
                 key={item.href}
                 onClick={() => setOpen(false)}
                 className={cn(
@@ -286,6 +290,7 @@ function MembershipAccess({
       )}
     >
       <Link
+        prefetch={false}
         href={isLogin ? "/dashboard/login" : "/dashboard/login?mode=signup"}
         onClick={onNavigate}
         className="hover:text-amber absolute inset-y-1 flex items-center justify-center rounded-full text-sm font-extrabold text-white transition-colors"

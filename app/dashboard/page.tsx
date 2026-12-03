@@ -1,8 +1,16 @@
+import { formatClassTime } from "@/lib/mentorship/class-time";
+import { getProgrammeContent } from "@/lib/mentorship/programme";
+import { createClient } from "@/lib/supabase/server";
+import Link from "next/link";
+import { MemberNavigation } from "@/components/mentee/member-navigation";
 import type { Metadata } from "next";
 import { logoutMentee } from "@/app/dashboard/actions";
 import { MenteeClaimForm } from "@/components/mentee/mentee-claim-form";
 import { MenteeProfileForm } from "@/components/mentee/mentee-profile-form";
-import { getMenteeDashboardData } from "@/lib/mentorship/dashboard";
+import {
+  getMenteeDashboardData,
+  isActiveMentee,
+} from "@/lib/mentorship/dashboard";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -10,12 +18,47 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function DashboardPage() {
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ membership?: string }>;
+}) {
   const dashboard = await getMenteeDashboardData();
   const displayName =
     dashboard.user?.fullName || dashboard.user?.email || "Mentee";
   const currentStatus = dashboard.enrolment?.status || "Not enrolled";
 
+  const active = isActiveMentee(dashboard);
+  const justActivated =
+    active && (await searchParams).membership === "activated";
+  const enrolment = dashboard.enrolment;
+  const summary =
+    active && enrolment
+      ? await (async () => {
+          const supabase = await createClient();
+          const [content, notifications] = await Promise.all([
+            getProgrammeContent(enrolment.id, enrolment.cohortId),
+            supabase
+              .from("mentorship_notifications")
+              .select("id", { count: "exact", head: true })
+              .eq("enrolment_id", enrolment.id)
+              .is("read_at", null),
+          ]);
+          if (notifications.error)
+            throw new Error("Notifications could not be loaded.");
+          return {
+            classes: content.classes
+              .filter(
+                (item) =>
+                  item.status !== "cancelled" &&
+                  Date.parse(item.starts_at) >= Date.now(),
+              )
+              .slice(0, 3),
+            announcements: content.announcements.slice(0, 3),
+            unread: notifications.count ?? 0,
+          };
+        })()
+      : null;
   return (
     <main
       id="main-content"
@@ -31,15 +74,34 @@ export default async function DashboardPage() {
               Welcome back, {displayName}
             </h1>
           </div>
-          <form action={logoutMentee}>
-            <button
-              type="submit"
-              className="bg-navy hover:bg-deep-navy rounded-lg px-4 py-2.5 text-sm font-bold text-white"
-            >
-              Logout
-            </button>
-          </form>
+          <div className="flex items-center gap-4">
+            <form action={logoutMentee}>
+              <button
+                type="submit"
+                className="bg-navy hover:bg-deep-navy rounded-lg px-4 py-2.5 text-sm font-bold text-white"
+              >
+                Logout
+              </button>
+            </form>
+          </div>
         </div>
+
+        <div className="mb-6">
+          <MemberNavigation
+            current="/dashboard"
+            active={active}
+            unread={summary?.unread}
+          />
+        </div>
+
+        {justActivated && (
+          <p
+            role="status"
+            className="mb-6 rounded-lg border border-green-200 bg-green-50 p-4 text-green-800"
+          >
+            Your enrolment is linked and programme access is active.
+          </p>
+        )}
 
         {!dashboard.linkedApplication ? (
           <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 shadow-sm">
@@ -105,26 +167,62 @@ export default async function DashboardPage() {
                     {dashboard.enrolment.cohortName || "Not assigned"}
                   </p>
                 </div>
-                <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                  <p className="text-muted text-xs font-bold tracking-[0.12em] uppercase">
-                    Progress
-                  </p>
-                  <p className="text-navy mt-3 text-xl font-extrabold">
-                    Not tracked yet
-                  </p>
-                </div>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <h2 className="text-navy text-xl font-extrabold">
-                  Programme overview
-                </h2>
-                <p className="text-muted mt-2 text-sm leading-6">
-                  {dashboard.enrolment.cohortName
-                    ? `${dashboard.enrolment.cohortName}. Session dates and schedule have not been published yet.`
-                    : "Schedule not published yet."}
+              {!active && (
+                <p className="text-muted text-sm">
+                  Programme content is available to verified members with an
+                  active enrolment.
                 </p>
-              </div>
+              )}
+              {summary && (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <h2 className="text-navy text-lg font-bold">
+                      Upcoming classes
+                    </h2>
+                    {!summary.classes.length && (
+                      <p className="text-muted mt-2">No upcoming classes.</p>
+                    )}
+                    <ul className="mt-2 space-y-2">
+                      {summary.classes.map((item) => (
+                        <li key={item.id}>
+                          <Link
+                            className="text-navy font-semibold underline"
+                            href={`/dashboard/programme/classes#class-${item.id}`}
+                          >
+                            {item.title}
+                          </Link>
+                          <p className="text-muted text-sm">
+                            {formatClassTime(item.starts_at, item.timezone)} (
+                            {item.timezone})
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                  <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <h2 className="text-navy text-lg font-bold">
+                      Recent announcements
+                    </h2>
+                    {!summary.announcements.length && (
+                      <p className="text-muted mt-2">No announcements yet.</p>
+                    )}
+                    <ul className="mt-2 space-y-2">
+                      {summary.announcements.map((item) => (
+                        <li key={item.id}>
+                          <Link
+                            className="text-navy font-semibold underline"
+                            href={`/dashboard/programme/announcements#announcement-${item.id}`}
+                          >
+                            {item.title}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                </div>
+              )}
             </div>
 
             <aside className="space-y-6">
@@ -147,6 +245,12 @@ export default async function DashboardPage() {
                     </dd>
                   </div>
                 </dl>
+                <Link
+                  className="text-navy mt-4 inline-block text-sm font-semibold underline"
+                  href="/dashboard/update-password"
+                >
+                  Change password
+                </Link>
                 <MenteeProfileForm name={dashboard.user?.fullName ?? null} />
               </div>
             </aside>

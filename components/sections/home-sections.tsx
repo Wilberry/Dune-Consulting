@@ -27,50 +27,50 @@ import {
   testimonialDefaultItems,
   getTestimonialItems,
 } from "@/lib/testimonials";
-import { projects } from "@/data/portfolio";
+import { getPublicPortfolioProjects } from "@/lib/portfolio/public-media";
 import { services } from "@/data/services";
 import { statistics } from "@/data/statistics";
 
 const partnerLogos = [
   {
     name: "Zedcrest",
-    image: "/images/Partners logo/zedcrest@2x.png",
+    image: "/images/partners/zedcrest@2x.png",
   },
   {
     name: "Martell",
-    image: "/images/Partners logo/martell@2x.png",
+    image: "/images/partners/martell@2x.png",
   },
   {
     name: "Fidelity",
-    image: "/images/Partners logo/fidelity@2x.png",
+    image: "/images/partners/fidelity@2x.png",
   },
   {
     name: "Zikoko",
-    image: "/images/Partners logo/zikoko@2x.png",
+    image: "/images/partners/zikoko@2x.png",
   },
   {
     name: "Traction Apps",
-    image: "/images/Partners logo/traction_apps@2x.png",
+    image: "/images/partners/traction_apps@2x.png",
   },
   {
     name: "CFG Africa",
-    image: "/images/Partners logo/cfg_africa@2x.png",
+    image: "/images/partners/cfg_africa@2x.png",
   },
   {
     name: "KCoins",
-    image: "/images/Partners logo/koins@2x.png",
+    image: "/images/partners/koins@2x.png",
   },
   {
     name: "Pernod Ricard India",
-    image: "/images/Partners logo/pernod_ricard_india@2x.png",
+    image: "/images/partners/pernod_ricard_india@2x.png",
   },
   {
     name: "TechCabal",
-    image: "/images/Partners logo/techcabal@2x.png",
+    image: "/images/partners/techcabal@2x.png",
   },
   {
     name: "Gokada",
-    image: "/images/Partners logo/gokada@2x.png",
+    image: "/images/partners/gokada@2x.png",
   },
 ];
 const process = [
@@ -99,7 +99,7 @@ export function Clients() {
     >
       <Container>
         <div className="mx-auto max-w-3xl text-center">
-          <p className="eyebrow mb-3">Our Event Portfolio</p>
+          <p className="eyebrow text-amber-text mb-3">Our Event Portfolio</p>
           <h2 id="portfolio-preview-title" className="section-title">
             Events and Organisations We Have Supported
           </h2>
@@ -128,6 +128,7 @@ export function Clients() {
                   >
                     <Image
                       src={partner.image}
+                      sizes="(min-width: 640px) 144px, 128px"
                       alt={`${partner.name} logo`}
                       width={220}
                       height={80}
@@ -315,7 +316,8 @@ export function Impact() {
   );
 }
 
-export function FeaturedProjects() {
+export async function FeaturedProjects() {
+  const projects = await getPublicPortfolioProjects();
   return (
     <section className="bg-off-white py-20 sm:py-24">
       <Container>
@@ -468,6 +470,7 @@ export async function Testimonials() {
                   {testimonial.image ? (
                     <Image
                       src={testimonial.image}
+                      unoptimized={/^https?:\/\//i.test(testimonial.image)}
                       alt={testimonial.name}
                       fill
                       sizes="56px"

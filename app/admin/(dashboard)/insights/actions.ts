@@ -2,7 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { randomUUID } from "node:crypto";
 import { z } from "zod";
+import { prepareAdminImage } from "@/lib/admin/uploaded-image";
 import { requireStaffUser } from "@/lib/admin/auth";
 import { createClient } from "@/lib/supabase/server";
 import { articleEditorSchema } from "@/lib/validations";
@@ -14,26 +16,9 @@ export type ArticleActionState = {
 };
 
 const idSchema = z.uuid();
-const MAX_COVER_BYTES = 5 * 1024 * 1024;
-const ALLOWED_COVER_TYPES = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/avif",
-]);
-
 function nullable(value?: string) {
   const trimmed = value?.trim();
   return trimmed ? trimmed : null;
-}
-
-function safeFileName(name: string) {
-  const normalized = name
-    .toLowerCase()
-    .replace(/[^a-z0-9._-]+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
-  return normalized || "cover-image";
 }
 
 function parseArticle(formData: FormData) {
@@ -49,17 +34,6 @@ function parseArticle(formData: FormData) {
     seoTitle: formData.get("seoTitle") || undefined,
     seoDescription: formData.get("seoDescription") || undefined,
   });
-}
-
-function validateCover(file: FormDataEntryValue | null) {
-  if (!(file instanceof File) || file.size === 0) return null;
-  if (file.size > MAX_COVER_BYTES) {
-    return "Cover image must be 5 MB or smaller.";
-  }
-  if (!ALLOWED_COVER_TYPES.has(file.type)) {
-    return "Cover image must be JPEG, PNG, WebP or AVIF.";
-  }
-  return null;
 }
 
 function safePersistenceErrorCode(error: unknown) {
@@ -82,14 +56,13 @@ function logPersistenceError(
   );
 }
 
-async function uploadCover(articleId: string, file: File) {
+async function uploadCover(articleId: string, bytes: Buffer) {
   const supabase = await createClient();
-  const path = `${articleId}/${Date.now()}-${safeFileName(file.name)}`;
-  const bytes = new Uint8Array(await file.arrayBuffer());
+  const path = `${articleId}/${randomUUID()}.webp`;
   const { error } = await supabase.storage
     .from("insights")
     .upload(path, bytes, {
-      contentType: file.type,
+      contentType: "image/webp",
       upsert: false,
     });
   if (error) {
@@ -114,9 +87,6 @@ export async function saveArticle(
     };
   }
 
-  const coverError = validateCover(formData.get("cover"));
-  if (coverError) return { status: "error", message: coverError };
-
   const suppliedId = formData.get("id");
   const articleId = suppliedId ? idSchema.safeParse(suppliedId) : null;
   if (suppliedId && !articleId?.success) {
@@ -126,12 +96,13 @@ export async function saveArticle(
   const supabase = await createClient();
   const existingId = articleId?.success ? articleId.data : null;
   let existingCover: string | null = null;
+  let existingSlug: string | null = null;
   let existingPublishedAt: string | null = null;
 
   if (existingId) {
     const { data, error } = await supabase
       .from("articles")
-      .select("cover_image_url,published_at")
+      .select("cover_image_url,published_at,slug")
       .eq("id", existingId)
       .maybeSingle();
     if (error || !data) {
@@ -139,6 +110,7 @@ export async function saveArticle(
       return { status: "error", message: "The article could not be loaded." };
     }
     existingCover = data.cover_image_url;
+    existingSlug = data.slug;
     existingPublishedAt = data.published_at;
   }
 
@@ -161,73 +133,56 @@ export async function saveArticle(
     published_at: publishedAt,
   };
 
-  let savedId: string;
-  if (existingId) {
-    const { error } = await supabase
-      .from("articles")
-      .update(payload)
-      .eq("id", existingId);
-    if (error) {
-      logPersistenceError("update", error);
-      return {
-        status: "error",
-        message:
-          error.code === "23505"
-            ? "That article slug is already in use."
-            : "The article could not be saved.",
-      };
-    }
-    savedId = existingId;
-  } else {
-    const { data, error } = await supabase
-      .from("articles")
-      .insert(payload)
-      .select("id")
-      .single();
-    if (error || !data) {
-      logPersistenceError("create", error);
-      return {
-        status: "error",
-        message:
-          error?.code === "23505"
-            ? "That article slug is already in use."
-            : "The article could not be created.",
-      };
-    }
-    savedId = data.id;
-  }
-
+  const savedId = existingId ?? randomUUID();
   const cover = formData.get("cover");
+  let image: Buffer | null = null;
   if (cover instanceof File && cover.size > 0) {
-    let newCoverPath: string | null = null;
     try {
-      newCoverPath = await uploadCover(savedId, cover);
-      const { error } = await supabase
-        .from("articles")
-        .update({ cover_image_url: newCoverPath })
-        .eq("id", savedId);
-      if (error) {
-        logPersistenceError("cover", error);
-        throw new Error("Cover path update failed");
-      }
-
-      if (existingCover) {
-        await supabase.storage.from("insights").remove([existingCover]);
-      }
-    } catch {
-      if (newCoverPath) {
-        await supabase.storage.from("insights").remove([newCoverPath]);
-      }
-      if (!existingId) {
-        await supabase.from("articles").delete().eq("id", savedId);
-      }
-      return {
-        status: "error",
-        message: "The cover image could not be stored. Please try again.",
-      };
+      image = await prepareAdminImage(cover);
+    } catch (error) {
+      return { status: "error", message: (error as Error).message };
     }
   }
+  let uploadedCover: string | null = null;
+  try {
+    if (image) {
+      uploadedCover = await uploadCover(savedId, image);
+    }
+  } catch {
+    return {
+      status: "error",
+      message: "The cover could not be uploaded. Check the file and try again.",
+    };
+  }
 
+  const coverPath =
+    uploadedCover ??
+    (formData.get("removeCover") === "on" ? null : existingCover);
+  const articlePayload = { ...payload, cover_image_url: coverPath };
+  const { data: saved, error } = await (
+    existingId
+      ? supabase.from("articles").update(articlePayload).eq("id", existingId)
+      : supabase.from("articles").insert({ ...articlePayload, id: savedId })
+  )
+    .select("id")
+    .maybeSingle();
+
+  if (error || !saved) {
+    if (uploadedCover) {
+      await supabase.storage.from("insights").remove([uploadedCover]);
+    }
+    logPersistenceError(existingId ? "update" : "create", error);
+    return {
+      status: "error",
+      message:
+        error?.code === "23505"
+          ? "That article slug is already in use."
+          : "The article could not be saved.",
+    };
+  }
+
+  // Keep previously stored files so a concurrent editor cannot lose a cover
+  // that another save still references.
   if (values.featured) {
     await supabase
       .from("articles")
@@ -240,6 +195,9 @@ export async function saveArticle(
   revalidatePath("/admin/insights");
   revalidatePath("/insights");
   revalidatePath(`/insights/${values.slug}`);
+  if (existingSlug && existingSlug !== values.slug) {
+    revalidatePath(`/insights/${existingSlug}`);
+  }
   redirect(`/admin/insights/${savedId}?saved=1`);
 }
 

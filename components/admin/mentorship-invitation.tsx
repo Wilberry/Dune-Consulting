@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import {
   createMentorshipInvitation,
+  revokeMentorshipInvitation,
   type InvitationActionState,
 } from "@/app/admin/(dashboard)/mentorship/actions";
 
@@ -14,7 +15,10 @@ export function MentorshipInvitation({
   applicationId: string;
 }) {
   const [state, action, pending] = useActionState(
-    createMentorshipInvitation,
+    (previous: InvitationActionState, formData: FormData) =>
+      formData.get("operation") === "revoke"
+        ? revokeMentorshipInvitation(previous, formData)
+        : createMentorshipInvitation(previous, formData),
     initialState,
   );
 
@@ -25,8 +29,12 @@ export function MentorshipInvitation({
         Generate a private 48 hour invitation code for this approved applicant.
         Creating another code invalidates the earlier one.
       </p>
-      <form action={action} className="mt-3">
+      <form action={action} className="mt-3 space-y-2">
         <input type="hidden" name="applicationId" value={applicationId} />
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" name="emailInvitation" />
+          Email the applicant a copy
+        </label>
         <button
           type="submit"
           disabled={pending}
@@ -35,6 +43,26 @@ export function MentorshipInvitation({
           {pending ? "Generating…" : "Generate invitation code"}
         </button>
       </form>
+      <details className="mt-3">
+        <summary className="text-navy cursor-pointer text-xs font-bold">
+          Revoke invitation
+        </summary>
+        <form action={action} className="mt-2">
+          <input type="hidden" name="applicationId" value={applicationId} />
+          <input type="hidden" name="operation" value="revoke" />
+          <button
+            disabled={pending}
+            className="text-navy text-xs font-bold underline"
+          >
+            Confirm revocation
+          </button>
+        </form>
+      </details>
+      {state.status === "revoked" && (
+        <p role="status" className="mt-3 text-sm">
+          {state.message}
+        </p>
+      )}
       {state.status === "error" && (
         <p role="alert" className="mt-3 text-xs text-red-800">
           {state.message}
@@ -42,6 +70,13 @@ export function MentorshipInvitation({
       )}
       {state.status === "created" && (
         <div className="mt-3 rounded-md border border-amber-300 bg-amber-50 p-3">
+          {state.delivery && (
+            <p role="status" className="text-navy mb-2 text-sm">
+              {state.delivery === "sent"
+                ? "The email provider accepted the invitation."
+                : "Email delivery is unavailable. Share the code through a verified private channel."}
+            </p>
+          )}
           <p className="text-navy text-xs font-bold">
             Copy now. The code will not be shown again.
           </p>

@@ -61,7 +61,11 @@ export function Footer({
               ["Contact", "/contact"],
             ].map(([label, href]) => (
               <li key={href}>
-                <Link className="transition hover:text-white" href={href}>
+                <Link
+                  prefetch={false}
+                  className="transition hover:text-white"
+                  href={href}
+                >
                   {label}
                 </Link>
               </li>
@@ -77,13 +81,21 @@ export function Footer({
           <ul className="mt-4 space-y-3 text-sm text-white/70">
             {serviceNavigation.map((item) => (
               <li key={item.href}>
-                <Link className="transition hover:text-white" href={item.href}>
+                <Link
+                  prefetch={false}
+                  className="transition hover:text-white"
+                  href={item.href}
+                >
                   {item.label}
                 </Link>
               </li>
             ))}
             <li>
-              <Link href="/mentorship" className="transition hover:text-white">
+              <Link
+                prefetch={false}
+                href="/mentorship"
+                className="transition hover:text-white"
+              >
                 HSE Mentorship
               </Link>
             </li>
@@ -143,10 +155,18 @@ export function Footer({
             © {year} {company.name}. All rights reserved.
           </p>
           <div className="flex gap-5">
-            <Link href="/privacy" className="transition hover:text-white/70">
+            <Link
+              prefetch={false}
+              href="/privacy"
+              className="transition hover:text-white/70"
+            >
               Privacy Policy
             </Link>
-            <Link href="/terms" className="transition hover:text-white/70">
+            <Link
+              prefetch={false}
+              href="/terms"
+              className="transition hover:text-white/70"
+            >
               Terms
             </Link>
           </div>

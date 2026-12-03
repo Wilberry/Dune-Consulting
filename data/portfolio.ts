@@ -4,6 +4,7 @@ export type Project = {
   category: string;
   location: string;
   image: string;
+  imageAlt?: string;
   href: string;
 };
 export const projects: Project[] = [
@@ -60,7 +61,7 @@ export const projects: Project[] = [
     title: "CFG Africa Workplace Leadership Bootcamp",
     category: "HSE Training",
     location: "Lagos, Nigeria",
-    image: "/images/portfolio/file_0000000026d882108ac29ed08e3a40ac.png",
+    image: "/images/portfolio/file_0000000026d882108ac29ed08e3a40ac.webp",
     href: "/portfolio/cfg-africa-workplace-leadership",
   },
 ];
