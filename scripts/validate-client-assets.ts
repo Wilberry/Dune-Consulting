@@ -37,7 +37,85 @@ function expectedRatio(value: string) {
   return match ? Number(match[1]) / Number(match[2]) : undefined;
 }
 
+async function verifyPublishedSlots() {
+  const configured = process.env.CMS_ASSET_AUDIT_ORIGIN;
+  const verified = new Set<string>();
+  if (!configured) return verified;
+  const origin = new URL(configured);
+  if (origin.protocol !== "https:" && origin.hostname !== "127.0.0.1") {
+    throw new Error(
+      "Use HTTPS or disposable loopback for the CMS asset audit.",
+    );
+  }
+  const response = await fetch(new URL("/api/assets/published", origin), {
+    redirect: "error",
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!response.ok)
+    throw new Error("The published CMS asset index could not be read.");
+  const slots = (await response.json()) as Record<
+    string,
+    { url: string; alt: string }
+  >;
+  await Promise.all(
+    Object.entries(slots).map(async ([path, asset]) => {
+      if (
+        !/^\/images\/(?:projects\/[a-z0-9-]+-[1-3]|insights\/article-0[1-5])\.jpg$/.test(
+          path,
+        ) ||
+        typeof asset?.url !== "string" ||
+        typeof asset.alt !== "string" ||
+        asset.alt.trim().length < 3 ||
+        !/^\/api\/(?:portfolio|insights)\//.test(asset.url)
+      )
+        return;
+      try {
+        const photo = await fetch(new URL(asset.url, origin), {
+          redirect: "error",
+          signal: AbortSignal.timeout(10000),
+        });
+        if (
+          !photo.ok ||
+          !photo.headers.get("content-type")?.startsWith("image/")
+        )
+          return;
+        const chunks = [];
+        let size = 0;
+        if (!photo.body) return;
+        const reader = photo.body.getReader();
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          size += value.byteLength;
+          if (size > maxRasterBytes) {
+            await reader.cancel();
+            return;
+          }
+          chunks.push(value);
+        }
+        const { width, height, format } = await sharp(Buffer.concat(chunks), {
+          limitInputPixels: 24_000_000,
+        }).metadata();
+        if (
+          width &&
+          height &&
+          Math.min(width, height) >= 360 &&
+          Math.max(width, height) >= 640 &&
+          format &&
+          ["jpeg", "png", "webp", "heif"].includes(format)
+        ) {
+          verified.add(path);
+        }
+      } catch {
+        // Missing, corrupt or inaccessible CMS images remain audit blockers.
+      }
+    }),
+  );
+  return verified;
+}
+
 async function main() {
+  const publishedSlots = await verifyPublishedSlots();
   const suppliedFiles = files(root);
   const manifestPaths = new Set(
     siteImages.map((item) => join(process.cwd(), "public", item.pathname)),
@@ -74,6 +152,14 @@ async function main() {
         path,
         "Alt text is missing or generic; describe the approved image's relevant purpose.",
       );
+    if (
+      !existsSync(file) &&
+      item.status === "placeholder" &&
+      publishedSlots.has(item.pathname)
+    ) {
+      console.log(`CMS VERIFIED ${path}`);
+      continue;
+    }
     if (!existsSync(file)) {
       add(
         "BLOCKER",

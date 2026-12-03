@@ -19,7 +19,9 @@ export function ImagePlaceholder({
   imgClassName?: string;
   imgStyle?: CSSProperties;
 }) {
-  const managedCover = /^\/api\/insights\/[^/]+\/cover\?v=/.test(src);
+  const managedCover =
+    /^\/api\/insights\/[^/]+\/cover\?v=/.test(src) ||
+    /^\/api\/portfolio\/[a-z0-9-]+\/[a-f0-9-]{36}$/i.test(src);
   const manifestImage = getSiteImage(src);
   const accessibleAlt = alt || manifestImage?.alt || "Image unavailable";
   if (managedCover || manifestImage?.status === "approved") {

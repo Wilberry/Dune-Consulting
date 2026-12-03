@@ -27,7 +27,7 @@ import {
   testimonialDefaultItems,
   getTestimonialItems,
 } from "@/lib/testimonials";
-import { projects } from "@/data/portfolio";
+import { getPublicPortfolioProjects } from "@/lib/portfolio/public-media";
 import { services } from "@/data/services";
 import { statistics } from "@/data/statistics";
 
@@ -316,7 +316,8 @@ export function Impact() {
   );
 }
 
-export function FeaturedProjects() {
+export async function FeaturedProjects() {
+  const projects = await getPublicPortfolioProjects();
   return (
     <section className="bg-off-white py-20 sm:py-24">
       <Container>

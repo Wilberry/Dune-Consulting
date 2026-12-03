@@ -4,6 +4,7 @@ export type Project = {
   category: string;
   location: string;
   image: string;
+  imageAlt?: string;
   href: string;
 };
 export const projects: Project[] = [
