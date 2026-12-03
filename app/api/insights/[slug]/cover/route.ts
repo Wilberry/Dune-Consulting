@@ -2,7 +2,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export async function GET(_request: Request, { params }: Props) {
+export async function GET(request: Request, { params }: Props) {
   const { slug } = await params;
   const supabase = createAdminClient();
   const { data: article, error } = await supabase
@@ -17,6 +17,14 @@ export async function GET(_request: Request, { params }: Props) {
     return new Response("Not found", { status: 404 });
   }
 
+  const version = new URL(request.url).searchParams.get("v");
+  if (version !== null && version !== article.cover_image_url) {
+    return new Response("Not found", {
+      status: 404,
+      headers: { "Cache-Control": "private, no-store" },
+    });
+  }
+
   const { data: file, error: storageError } = await supabase.storage
     .from("insights")
     .download(article.cover_image_url);
@@ -29,9 +37,9 @@ export async function GET(_request: Request, { params }: Props) {
     status: 200,
     headers: {
       "Content-Type": file.type || "application/octet-stream",
-      "Cache-Control":
-        "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
+      "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",
+      "Content-Security-Policy": "default-src 'none'; sandbox",
     },
   });
 }

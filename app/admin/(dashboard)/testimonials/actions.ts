@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { prepareAdminImage } from "@/lib/admin/uploaded-image";
 import { requireStaffUser } from "@/lib/admin/auth";
 import type { AdminActionState } from "@/lib/admin/action-state";
 import { createClient } from "@/lib/supabase/server";
@@ -38,14 +39,6 @@ export type TestimonialActionState = {
 };
 
 const testimonialPhotoBucket = "testimonial-photos";
-const maxPhotoBytes = 5 * 1024 * 1024;
-const photoExtensions: Record<string, string> = {
-  "image/avif": "avif",
-  "image/jpeg": "jpg",
-  "image/png": "png",
-  "image/webp": "webp",
-};
-
 export async function saveTestimonial(
   _previousState: TestimonialActionState,
   formData: FormData,
@@ -67,17 +60,13 @@ export async function saveTestimonial(
   if (photoEntry && typeof photoEntry === "string" && photoEntry.length > 0) {
     return { status: "error", message: "Choose a valid profile photo." };
   }
-  if (photo && photo.size > maxPhotoBytes) {
-    return {
-      status: "error",
-      message: "Profile photos must be 5 MB or smaller.",
-    };
-  }
-  if (photo && !photoExtensions[photo.type]) {
-    return {
-      status: "error",
-      message: "Profile photos must be JPEG, PNG, WebP or AVIF.",
-    };
+  let imageBytes: Buffer | null = null;
+  if (photo) {
+    try {
+      imageBytes = await prepareAdminImage(photo);
+    } catch (error) {
+      return { status: "error", message: (error as Error).message };
+    }
   }
 
   if (!parsed.success) {
@@ -92,13 +81,13 @@ export async function saveTestimonial(
   let uploadedPath: string | null = null;
   try {
     let image = parsed.data.image ?? null;
-    if (photo) {
-      const photoPath = `avatars/${crypto.randomUUID()}.${photoExtensions[photo.type]}`;
+    if (imageBytes) {
+      const photoPath = `avatars/${crypto.randomUUID()}.webp`;
       const { error: uploadError } = await supabase.storage
         .from(testimonialPhotoBucket)
-        .upload(photoPath, new Uint8Array(await photo.arrayBuffer()), {
+        .upload(photoPath, imageBytes, {
           cacheControl: "3600",
-          contentType: photo.type,
+          contentType: "image/webp",
           upsert: false,
         });
 

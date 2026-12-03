@@ -469,6 +469,7 @@ export async function Testimonials() {
                   {testimonial.image ? (
                     <Image
                       src={testimonial.image}
+                      unoptimized={/^https?:\/\//i.test(testimonial.image)}
                       alt={testimonial.name}
                       fill
                       sizes="56px"

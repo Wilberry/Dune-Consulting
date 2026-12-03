@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import Image from "next/image";
+import { ImageUploadField } from "@/components/admin/image-upload-field";
 import {
   deleteTestimonial,
   saveTestimonial,
@@ -110,15 +111,14 @@ export function TestimonialManager({ items }: { items: Testimonial[] }) {
             >
               Upload profile photo
             </label>
-            <input
+            <ImageUploadField
               id="testimonial-image-file"
+              label="Upload profile photo"
               name="imageFile"
-              type="file"
-              accept="image/jpeg,image/png,image/webp,image/avif"
               className="border-line text-ink mt-2 w-full rounded-lg border bg-white px-4 py-3"
             />
             <p className="text-muted mt-2 text-xs">
-              Upload a JPEG, PNG, WebP or AVIF image up to 5 MB. A new upload
+              Upload a JPEG, PNG, WebP or AVIF image up to 3 MiB. A new upload
               replaces the photo URL above.
             </p>
             {draftItem?.image && (

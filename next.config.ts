@@ -17,6 +17,9 @@ function getSupabaseConnectSources() {
   }
 }
 
+const supabaseOrigin = getSupabaseConnectSources()[0];
+const publicTestimonialPhotos = "/storage/v1/object/public/testimonial-photos/";
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   experimental: { serverActions: { bodySizeLimit: "4mb" } },
@@ -48,7 +51,12 @@ const nextConfig: NextConfig = {
       "default-src 'self'",
       `script-src 'self' 'unsafe-inline'${isProduction ? "" : " 'unsafe-eval'"}`,
       "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data: blob:",
+      [
+        "img-src 'self' data: blob:",
+        ...(supabaseOrigin
+          ? [`${supabaseOrigin}${publicTestimonialPhotos}`]
+          : []),
+      ].join(" "),
       "font-src 'self' data:",
       `connect-src ${connectSources}`,
       "frame-src 'none'",
