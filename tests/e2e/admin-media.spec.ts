@@ -245,6 +245,7 @@ test.describe("admin media with disposable Supabase Storage", () => {
       });
 
       await page.goto(adminUrl);
+      await expect(page.getByLabel("Add project photos")).toBeEnabled();
       await page
         .getByLabel("Add project photos")
         .setInputFiles([

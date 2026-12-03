@@ -8,6 +8,8 @@ The [Codex verification record](membership-platform-codex-verification.md) lists
 
 The [admin media acceptance record](membership-platform-media-acceptance.md) tracks the upload fixes, asset scope and remaining browser evidence.
 
+Portfolio covers and galleries now have a private Storage and draft-to-publication workflow. Migration `20261203130000_portfolio_media.sql` is the twelfth pending shared migration and remains approval-gated.
+
 ## Stage checklist
 
 | Stage                | Implementation and verification                                                                                                                                                                                                                                                                                                      | Remaining work                                                                                                                                      |
