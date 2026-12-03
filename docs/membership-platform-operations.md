@@ -1,5 +1,7 @@
 # Membership platform operations
 
+See the [shared hosted preflight](membership-platform-hosted-preflight.md) for the current target, exact callbacks and recovery gates.
+
 ## Preview and Supabase
 
 1. Reuse the existing Dune Consulting Supabase project and Vercel feature-branch Preview. Confirm the stable HTTPS alias and protected access. Identify the database project reference and revision used by each dependent deployment. Scope Vercel configuration changes to the feature branch Preview.
