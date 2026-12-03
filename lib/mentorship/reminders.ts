@@ -11,11 +11,11 @@ type EmailJob = {
   payload: { title: string; starts_at: string; timezone: string; link: string };
 };
 
-export async function runNotificationJobs() {
+export async function runNotificationJobs(testRun: string | null = null) {
   const db = createAdminClient();
   const { data: notifications, error } = await db.rpc(
     "expand_mentorship_notification_jobs",
-    { batch_size: 30 },
+    { batch_size: 30, test_run: testRun },
   );
   if (error) throw new Error("Notification queue unavailable");
 
@@ -33,7 +33,7 @@ export async function runNotificationJobs() {
 
   const { data, error: claimError } = await db.rpc(
     "claim_mentorship_email_jobs",
-    { batch_size: 10 },
+    { batch_size: 10, test_run: testRun },
   );
   if (claimError) throw new Error("Reminder queue unavailable");
 
@@ -48,6 +48,7 @@ export async function runNotificationJobs() {
           {
             job_id: job.id,
             lease: job.lease_token,
+            test_run: testRun,
           },
         );
         if (recipientError) throw new Error("recipient_unavailable");

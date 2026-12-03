@@ -92,5 +92,41 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub','41000000-0000-4000-8000-000000000001',true);
 select extensions.ok(public.mentorship_join_url('44000000-0000-4000-8000-000000000001') is null,'cancelled class hides the join URL immediately');
 
+
+reset role;
+insert into public.mentorship_classes (id,title,facilitator,starts_at,ends_at,timezone,status,cohort_id,online)
+values
+ ('44000000-0000-4000-8000-000000000002','Test fixture','Programme Team',now()+interval '2 hours',now()+interval '3 hours','Africa/Lagos','published','42000000-0000-4000-8000-000000000001',true),
+ ('44000000-0000-4000-8000-000000000003','Business class','Programme Team',now()+interval '2 hours',now()+interval '3 hours','Africa/Lagos','published','42000000-0000-4000-8000-000000000001',true);
+insert into public.mentorship_worker_test_classes values
+ ('44000000-0000-4000-8000-000000000002','46000000-0000-4000-8000-000000000001',now()+interval '1 hour');
+insert into public.mentorship_worker_test_recipients values
+ ('44000000-0000-4000-8000-000000000002','43000000-0000-4000-8000-000000000001');
+set local role authenticated;
+select extensions.throws_ok($$select * from public.claim_mentorship_meeting_jobs(5,'46000000-0000-4000-8000-000000000001')$$,'42501',null,'member cannot claim fixture jobs');
+reset role;
+set local role service_role;
+select extensions.is((select array_agg(class_id) from public.claim_mentorship_meeting_jobs(5,'46000000-0000-4000-8000-000000000001') j),array['44000000-0000-4000-8000-000000000002'::uuid],'scoped worker leases only its fixture class');
+select extensions.is((select count(*) from public.claim_mentorship_meeting_jobs(5,'46000000-0000-4000-8000-000000000099')),0::bigint,'unknown scope cannot lease jobs');
+select extensions.ok(not exists (select 1 from public.claim_mentorship_meeting_jobs(5) j where class_id='44000000-0000-4000-8000-000000000002'),'normal worker excludes reservations');
+reset role;
+update public.mentorship_meetings set state='ready',join_url='https://example.test/meeting'
+where class_id in ('44000000-0000-4000-8000-000000000002','44000000-0000-4000-8000-000000000003');
+update public.mentorship_delivery_jobs set due_at=now()
+where kind='reminder' and entity_id in ('44000000-0000-4000-8000-000000000002','44000000-0000-4000-8000-000000000003');
+set local role service_role;
+select public.expand_mentorship_notification_jobs(30,'46000000-0000-4000-8000-000000000001');
+select extensions.is((select count(*) from public.mentorship_delivery_jobs where entity_id='44000000-0000-4000-8000-000000000003' and state <> 'pending'),0::bigint,'scoped fanout leaves business jobs untouched');
+select extensions.ok(exists (select 1 from public.mentorship_delivery_jobs where entity_id='44000000-0000-4000-8000-000000000002' and kind='email'),'scoped fanout creates a fixture email');
+select extensions.is((select count(*) from public.claim_mentorship_email_jobs(25,'46000000-0000-4000-8000-000000000099')),0::bigint,'unknown scope cannot claim emails');
+select extensions.ok((select count(*) from public.claim_mentorship_email_jobs(25,'46000000-0000-4000-8000-000000000001')) > 0,'scoped worker leases fixture emails');
+select extensions.ok(exists (select 1 from public.mentorship_delivery_jobs j where j.entity_id='44000000-0000-4000-8000-000000000002' and j.kind='email' and public.mentorship_email_recipient(j.id,j.lease_token,'46000000-0000-4000-8000-000000000001')='student@example.test'),'scoped dispatch revalidates its allowed recipient');
+select extensions.ok(not exists (select 1 from public.mentorship_delivery_jobs j where j.entity_id='44000000-0000-4000-8000-000000000002' and j.kind='email' and public.mentorship_email_recipient(j.id,j.lease_token) is not null),'normal dispatch cannot use a fixture lease');
+reset role;
+update public.mentorship_worker_test_classes set expires_at=now()-interval '1 minute';
+set local role service_role;
+select extensions.ok(not public.mentorship_worker_class_allowed('44000000-0000-4000-8000-000000000002','46000000-0000-4000-8000-000000000001'),'expired scope cannot act');
+select extensions.ok(not public.mentorship_worker_class_allowed('44000000-0000-4000-8000-000000000002',null),'expired scope stays excluded from business claims');
+
 select * from extensions.finish();
 rollback;

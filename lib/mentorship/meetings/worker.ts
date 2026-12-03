@@ -4,10 +4,11 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getMeetingSession } from "./connection";
 import { cancelMeeting, createGraphProvider, MeetingError } from "./graph";
 
-export async function runMeetingJobs() {
+export async function runMeetingJobs(testRun: string | null = null) {
   const db = createAdminClient();
   const { data: jobs, error } = await db.rpc("claim_mentorship_meeting_jobs", {
     job_limit: 3,
+    test_run: testRun,
   });
   if (error) throw new MeetingError("meeting_queue_unavailable");
 
@@ -37,12 +38,19 @@ export async function runMeetingJobs() {
             meeting.online &&
             ["published", "rescheduled"].includes(meeting.status);
           if (published || job.organiser_id) {
+            const { data: allowed, error: scopeError } = await db.rpc(
+              "mentorship_worker_class_allowed",
+              { target_class: job.class_id, test_run: testRun },
+            );
+            if (scopeError || !allowed)
+              throw new MeetingError("meeting_scope_unavailable");
             const session = await getMeetingSession();
             const { data: bound, error: bindError } = await db.rpc(
               "bind_mentorship_meeting_job",
               {
                 target: job.class_id,
                 lease: job.lease_token,
+                test_run: testRun,
                 organiser: session.organiserId,
               },
             );
