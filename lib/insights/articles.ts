@@ -77,8 +77,8 @@ export function getArticleCoverUrl(
   article: Pick<PublishedArticle, "slug" | "coverImagePath">,
 ) {
   return article.coverImagePath
-    ? `/api/insights/${encodeURIComponent(article.slug)}/cover`
-    : "/images/insights/insights-hero.jpg";
+    ? `/api/insights/${encodeURIComponent(article.slug)}/cover?v=${encodeURIComponent(article.coverImagePath)}`
+    : "/images/insight.jpeg";
 }
 
 export function formatArticleDate(value: string) {

@@ -75,8 +75,10 @@ test("membership navigation switches between registration and login", async ({
   await expect(
     accessGroup.getByRole("link", { name: "Register" }),
   ).toHaveAttribute("href", "/dashboard/login?mode=signup");
-  await expect(accessGroup).toHaveClass(/bg-amber/);
-  await expect(accessGroup).not.toHaveClass(/bg-\[#7028d8\]/);
+  await expect(accessGroup.getByRole("switch")).toHaveAttribute(
+    "aria-checked",
+    "false",
+  );
 
   await accessGroup.getByRole("switch", { name: "Switch to login" }).click();
   await expect(accessGroup.getByRole("switch")).toHaveAttribute(
@@ -180,6 +182,7 @@ test("contact validation and stored delivery are honest", async ({ page }) => {
 });
 
 test("pending contact submission cannot be duplicated", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   let requests = 0;
   let releaseResponse!: () => void;
   const responsePending = new Promise<void>((resolve) => {
@@ -216,6 +219,7 @@ test("pending contact submission cannot be duplicated", async ({ page }) => {
       name: "Sending enquiry…",
     });
     await expect(pendingSubmit).toBeDisabled();
+    await expect.poll(() => requests).toBe(1);
     await pendingSubmit.click({ force: true });
     expect(requests).toBe(1);
   } finally {
@@ -330,7 +334,7 @@ test("mentorship application can be submitted without depending on live services
     });
   });
 
-  await page.goto("/mentorship");
+  await page.goto("/mentorship/apply");
   await page.getByLabel("Preferred package *").selectOption("Foundation");
   await page.getByLabel("Full name *").fill("Ada Example");
   await page.getByLabel("Email address *").fill("ada@example.org");

@@ -18,6 +18,21 @@ for (const [name, path] of pages)
       await page.setViewportSize(viewport);
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto(path);
+      await expect(page.locator("main:not([aria-busy='true'])")).toBeVisible();
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        for (const video of document.querySelectorAll("video")) {
+          video.autoplay = false;
+          video.pause();
+          if (video.currentTime > 0) video.currentTime = 0;
+        }
+        await Promise.all(
+          Array.from(document.images, async (image) => {
+            image.loading = "eager";
+            await image.decode().catch(() => {});
+          }),
+        );
+      });
       expect(
         await page.evaluate(
           () => document.documentElement.scrollWidth > window.innerWidth,
@@ -26,6 +41,6 @@ for (const [name, path] of pages)
       ).toBe(false);
       await expect(page).toHaveScreenshot(`${name}-${viewport.name}.png`, {
         fullPage: true,
-        animations: "allow",
+        animations: "disabled",
       });
     });

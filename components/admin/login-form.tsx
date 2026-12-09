@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
 import { Brand } from "@/components/layout/brand";
+import { useHydrated } from "@/lib/auth/use-hydrated";
 import { createClient } from "@/lib/supabase/client";
 
 const loginSchema = z.object({
@@ -14,6 +15,7 @@ const loginSchema = z.object({
 
 export function AdminLoginForm() {
   const router = useRouter();
+  const hydrated = useHydrated();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -93,7 +95,12 @@ export function AdminLoginForm() {
             Sign in with an approved Dune Consulting staff account.
           </p>
 
-          <form className="mt-7 space-y-5" onSubmit={handleSubmit} noValidate>
+          <form
+            className="mt-7 space-y-5"
+            method="post"
+            onSubmit={handleSubmit}
+            noValidate
+          >
             <div>
               <label htmlFor="email" className="text-navy text-sm font-bold">
                 Email address
@@ -184,7 +191,7 @@ export function AdminLoginForm() {
 
             <button
               type="submit"
-              disabled={loading}
+              disabled={!hydrated || loading}
               className="bg-amber text-deep-navy hover:bg-amber-hover w-full rounded-lg px-5 py-3.5 font-bold disabled:cursor-wait disabled:opacity-60"
             >
               {loading ? "Signing in…" : "Sign in"}

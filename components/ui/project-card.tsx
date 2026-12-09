@@ -7,7 +7,7 @@ export function ProjectCard({ project }: { project: Project }) {
       <div className="bg-off-white h-[220px] w-full overflow-hidden sm:h-[240px] lg:h-[280px]">
         <ImagePlaceholder
           src={project.image}
-          alt={`${project.title} event artwork`}
+          alt={project.imageAlt ?? `${project.title} event artwork`}
           className="h-full min-h-0 transition-transform duration-700 group-hover:scale-105"
           fit="cover"
         />

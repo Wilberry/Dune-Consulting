@@ -2,7 +2,7 @@ export default function Loading() {
   return (
     <main
       id="main-content"
-      className="bg-off-white min-h-[65vh] py-16"
+      className="bg-off-white min-h-screen py-16"
       aria-busy="true"
       aria-label="Loading page"
     >

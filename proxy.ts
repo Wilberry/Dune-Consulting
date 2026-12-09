@@ -2,7 +2,11 @@ import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/proxy";
 
 export async function proxy(request: NextRequest) {
-  if (request.nextUrl.pathname.startsWith("/api/webhooks/")) {
+  if (
+    request.nextUrl.pathname.startsWith("/api/webhooks/") ||
+    request.nextUrl.pathname === "/auth/callback" ||
+    request.nextUrl.pathname === "/api/mentorship/jobs"
+  ) {
     return NextResponse.next({ request });
   }
   return updateSession(request);

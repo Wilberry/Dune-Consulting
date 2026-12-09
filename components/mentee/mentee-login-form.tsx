@@ -3,16 +3,24 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useHydrated } from "@/lib/auth/use-hydrated";
 import { createClient } from "@/lib/supabase/client";
 
 export function MenteeLoginForm({
   initialMode = "signin",
+  verificationFailed = false,
 }: {
   initialMode?: "signin" | "signup";
+  verificationFailed?: boolean;
 }) {
   const router = useRouter();
+  const hydrated = useHydrated();
   const [mode, setMode] = useState<"signin" | "signup">(initialMode);
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(
+    verificationFailed
+      ? "The verification link could not be used. Open the email in the browser you registered with or request a new link."
+      : null,
+  );
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -21,16 +29,19 @@ export function MenteeLoginForm({
     setMessage(null);
 
     const formData = new FormData(event.currentTarget);
+    const resend =
+      (event.nativeEvent as SubmitEvent).submitter?.getAttribute("value") ===
+      "resend";
     const email = String(formData.get("email") ?? "")
       .trim()
       .toLowerCase();
     const password = String(formData.get("password") ?? "");
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !password) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || (!resend && !password)) {
       setMessage("Enter a valid email and password to continue.");
       return;
     }
-    if (mode === "signup" && password.length < 8) {
+    if (!resend && mode === "signup" && password.length < 8) {
       setMessage("Choose a password with at least eight characters.");
       return;
     }
@@ -38,7 +49,20 @@ export function MenteeLoginForm({
     setLoading(true);
     try {
       const supabase = createClient();
-      if (mode === "signup") {
+      if (resend) {
+        const { error } = await supabase.auth.resend({
+          type: "signup",
+          email,
+          options: {
+            emailRedirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
+          },
+        });
+        setMessage(
+          error?.status === 429
+            ? "Too many verification requests. Try again later."
+            : "If this account needs verification, check your inbox for a new link.",
+        );
+      } else if (mode === "signup") {
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
@@ -100,7 +124,12 @@ export function MenteeLoginForm({
               : "Register using the email on your application. Staff approval and a private invitation are still required for enrolment."}
           </p>
 
-          <form className="mt-7 space-y-5" onSubmit={handleSubmit} noValidate>
+          <form
+            className="mt-7 space-y-5"
+            method="post"
+            onSubmit={handleSubmit}
+            noValidate
+          >
             <div>
               <label
                 htmlFor="mentee-email"
@@ -160,7 +189,7 @@ export function MenteeLoginForm({
 
             <button
               type="submit"
-              disabled={loading}
+              disabled={!hydrated || loading}
               className="bg-amber text-deep-navy hover:bg-amber-hover w-full rounded-lg px-5 py-3.5 font-bold disabled:opacity-60"
             >
               {loading
@@ -169,7 +198,25 @@ export function MenteeLoginForm({
                   ? "Sign in to dashboard"
                   : "Create account"}
             </button>
+            {mode === "signin" && (
+              <button
+                disabled={!hydrated || loading}
+                type="submit"
+                value="resend"
+                className="text-navy text-sm font-semibold underline"
+              >
+                Resend verification email
+              </button>
+            )}
           </form>
+          {mode === "signin" && (
+            <Link
+              href="/dashboard/forgot-password"
+              className="text-navy mt-5 block text-sm font-semibold underline"
+            >
+              Forgot your password?
+            </Link>
+          )}
           <button
             type="button"
             onClick={() => {

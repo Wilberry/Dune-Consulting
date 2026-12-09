@@ -1,5 +1,7 @@
+/* eslint-disable @next/next/no-img-element -- Authenticated image requests must bypass optimization. */
 "use client";
 
+import { ImageUploadField } from "@/components/admin/image-upload-field";
 import { useActionState, useState } from "react";
 import Link from "next/link";
 import {
@@ -215,14 +217,26 @@ export function ArticleEditorForm({ article }: { article?: AdminArticle }) {
 
           <div className="border-line rounded-xl border bg-white p-5 shadow-sm">
             <h2 className="text-navy font-extrabold">Cover image</h2>
-            <input
-              type="file"
+            {article?.coverImagePath && (
+              <img
+                src={`/api/admin/insights/${article.id}/cover?v=${encodeURIComponent(article.coverImagePath)}`}
+                alt={`Current cover for ${article.title}`}
+                className="mt-3 h-32 w-auto rounded object-contain"
+              />
+            )}
+            <ImageUploadField
+              label="Upload cover image"
               name="cover"
-              accept="image/jpeg,image/png,image/webp,image/avif"
               className="text-ink file:bg-off-white mt-4 block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:px-3 file:py-2 file:font-semibold"
             />
+            {article?.coverImagePath && (
+              <label className="mt-3 flex items-center gap-2 text-sm">
+                <input type="checkbox" name="removeCover" />
+                Remove current cover
+              </label>
+            )}
             <p className="text-muted mt-2 text-xs leading-5">
-              JPEG, PNG, WebP or AVIF. Maximum 5 MB.
+              JPEG, PNG, WebP or AVIF. Maximum 3 MiB.
               {article?.coverImagePath
                 ? " Uploading a new file replaces the current cover."
                 : " A default Insights image is used until a cover is uploaded."}

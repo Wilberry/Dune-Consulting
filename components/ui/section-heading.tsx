@@ -20,7 +20,11 @@ export function SectionHeading({
         align === "center-all" && "mx-auto text-center",
       )}
     >
-      {eyebrow && <p className="eyebrow mb-3">{eyebrow}</p>}
+      {eyebrow && (
+        <p className={cn("eyebrow mb-3", !inverse && "text-amber-text")}>
+          {eyebrow}
+        </p>
+      )}
       <h2 className={cn("section-title", inverse ? "text-white" : "text-navy")}>
         {title}
       </h2>

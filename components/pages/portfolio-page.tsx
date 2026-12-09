@@ -8,9 +8,11 @@ import { PageHero } from "@/components/ui/page-hero";
 import { ProjectCard } from "@/components/ui/project-card";
 import { Section } from "@/components/ui/section";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { projects } from "@/data/portfolio";
+import { getPublicPortfolioProjects } from "@/lib/portfolio/public-media";
+import { portfolioPhotoUrl } from "@/lib/portfolio/media";
 
-export function PortfolioPage() {
+export async function PortfolioPage() {
+  const projects = await getPublicPortfolioProjects();
   const featured = projects[0];
   return (
     <main id="main-content">
@@ -19,16 +21,13 @@ export function PortfolioPage() {
         title="Selected Events and Organisations We Have Supported"
         copy="Our event safety portfolio includes corporate gatherings, conferences, launches, festivals and large audience experiences supported through practical planning, coordination and on site safety management."
         image={featured.image}
-        imageAlt={`${featured.title} event artwork`}
+        imageAlt={featured.imageAlt}
       />
       <Section>
         <SectionHeading eyebrow="Featured Project" title={featured.title} />
         <div className="border-line mt-10 grid overflow-hidden rounded-2xl border bg-white shadow-lg lg:grid-cols-[1.15fr_.85fr]">
           <div className="aspect-[4/3] lg:aspect-auto">
-            <ImagePlaceholder
-              src={featured.image}
-              alt={`Event image for ${featured.title}`}
-            />
+            <ImagePlaceholder src={featured.image} alt={featured.imageAlt} />
           </div>
           <div className="flex flex-col justify-center p-8 sm:p-10">
             <Tag>{featured.category}</Tag>
@@ -89,7 +88,7 @@ export function PortfolioPage() {
                     >
                       <ImagePlaceholder
                         src={project.image}
-                        alt={`${project.title} event artwork`}
+                        alt={project.imageAlt}
                         className="absolute inset-0 min-h-0 transition-transform duration-700 group-hover:scale-105"
                         fit="cover"
                       />
@@ -99,7 +98,7 @@ export function PortfolioPage() {
                         isReversed ? "md:order-1" : ""
                       }`}
                     >
-                      <p className="eyebrow text-[0.6rem]">
+                      <p className="eyebrow text-amber-text text-[0.6rem]">
                         {project.category}
                       </p>
                       <h3 className="font-heading text-navy mt-2 text-xl leading-tight font-extrabold sm:text-2xl">
@@ -128,7 +127,8 @@ export function PortfolioPage() {
   );
 }
 
-export function ProjectDetailPage({ slug }: { slug: string }) {
+export async function ProjectDetailPage({ slug }: { slug: string }) {
+  const projects = await getPublicPortfolioProjects();
   const project = projects.find((item) => item.slug === slug)!;
   const related = projects.filter((item) => item.slug !== slug).slice(0, 3);
   return (
@@ -138,6 +138,7 @@ export function ProjectDetailPage({ slug }: { slug: string }) {
         title={project.title}
         copy={`Dune Consulting provided event safety support for ${project.title}. This portfolio entry uses approved event naming while preserving neutral project detail.`}
         image={project.image}
+        imageAlt={project.imageAlt}
       />
       <Section>
         <div className="grid gap-10 lg:grid-cols-[1.2fr_.8fr]">
@@ -231,6 +232,31 @@ export function ProjectDetailPage({ slug }: { slug: string }) {
           ))}
         </div>
       </Section>
+      {project.gallery.length > 0 && (
+        <Section>
+          <SectionHeading eyebrow="Portfolio" title="Project gallery" />
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {project.gallery.map((photo) => (
+              <figure
+                key={photo.id}
+                className="border-line overflow-hidden rounded-xl border bg-white"
+              >
+                <div className="aspect-[4/3]">
+                  <ImagePlaceholder
+                    src={portfolioPhotoUrl(slug, photo.id)}
+                    alt={photo.alt}
+                  />
+                </div>
+                {photo.caption && (
+                  <figcaption className="p-3 text-sm">
+                    {photo.caption}
+                  </figcaption>
+                )}
+              </figure>
+            ))}
+          </div>
+        </Section>
+      )}
       <Section>
         <div className="flex items-end justify-between gap-5">
           <SectionHeading

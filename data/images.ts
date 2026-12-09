@@ -74,17 +74,6 @@ export const siteImages: SiteImage[] = [
     "1130×1392px",
     "1130:1392",
   ),
-  image(
-    "/images/hero-event-safety.jpg",
-    "Safety personnel supporting a live event",
-    "Homepage",
-    "1600×1200px",
-  ),
-  image(
-    "/images/hse-training-session.jpg",
-    "Facilitator leading a practical HSE training session",
-    "Homepage",
-  ),
   approvedImage(
     "/images/first_aid_training.webp",
     "First aid and mentorship training in progress",
@@ -103,15 +92,15 @@ export const siteImages: SiteImage[] = [
     "/images/conference_event.webp",
     "Conference and event safety management operations",
     "Event Safety Management",
-    "1600×1200px",
+    "1536×1152px",
     "4:3",
   ),
   approvedImage(
     "/images/contact_office.webp",
     "Contact office environment where Dune Consulting receives client enquiries",
     "Contact",
-    "1600×1200px",
-    "4:3",
+    "1536×1024px",
+    "3:2",
   ),
   approvedImage(
     "/images/about.jpeg",
@@ -160,7 +149,7 @@ export const siteImages: SiteImage[] = [
     "Trainees applying safety procedures during practical training",
     "HSE Training",
     "1440×1245px",
-    "16:13",
+    "1440:1245",
   ),
   approvedImage(
     "/images/IMG-20261121-WA0019.jpg.jpeg",
@@ -192,14 +181,9 @@ export const siteImages: SiteImage[] = [
       `/images/slide1/${filename}`,
       alt,
       "About",
-      "2560×1440px",
-      "16:9",
+      filename === "ambulance_paramedic.webp" ? "1448×1086px" : "2560×1440px",
+      filename === "ambulance_paramedic.webp" ? "4:3" : "16:9",
     ),
-  ),
-  image(
-    "/images/services/event-safety-management.jpg",
-    "Event safety personnel coordinating on site",
-    "Event Safety Management",
   ),
   approvedImage(
     "/images/dune_training_outdoor_high_quality.webp",
@@ -214,21 +198,6 @@ export const siteImages: SiteImage[] = [
     "Personnel Outsourcing",
     "1448×1086px",
     "4:3",
-  ),
-  image(
-    "/images/mentorship/mentorship-hero.jpg",
-    "Emerging HSE practitioners learning together",
-    "Mentorship",
-  ),
-  image(
-    "/images/mentorship/who-should-apply.jpg",
-    "Early career safety professionals in discussion",
-    "Mentorship",
-  ),
-  image(
-    "/images/portfolio/portfolio-hero.jpg",
-    "Dune Consulting event safety project",
-    "Portfolio",
   ),
   approvedImage(
     "/images/portfolio/jameson-distillery-tour.jpg",
@@ -273,7 +242,7 @@ export const siteImages: SiteImage[] = [
     "4:5",
   ),
   approvedImage(
-    "/images/portfolio/file_0000000026d882108ac29ed08e3a40ac.png",
+    "/images/portfolio/file_0000000026d882108ac29ed08e3a40ac.webp",
     "CFG Africa Workplace Leadership Bootcamp training session",
     "Portfolio",
     "1671×941px",

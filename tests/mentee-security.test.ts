@@ -22,6 +22,10 @@ test("secure invitation codes are random, hashed and strictly validated", () => 
 test("auth callbacks accept only the two intentional internal destinations", () => {
   assert.equal(callbackDestination("/dashboard"), "/dashboard");
   assert.equal(
+    callbackDestination("/dashboard/update-password"),
+    "/dashboard/update-password",
+  );
+  assert.equal(
     callbackDestination("/admin/update-password"),
     "/admin/update-password",
   );
