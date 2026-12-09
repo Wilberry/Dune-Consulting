@@ -12,6 +12,8 @@ Portfolio covers and galleries now have a private Storage and draft-to-publicati
 
 The [development release sequence](membership-platform-release-sequence.md) records the owner-approved release gates and deployment order.
 
+**Production released on 9 December 2026.** PR #10 merged as `544565c3` and Vercel deployed the matching SHA. The migration ledger and public/access-control smoke passed. Signed-in Production flows and recovery completion still need an authorized test identity and inbox. See the release sequence for the recorded results.
+
 ## Stage checklist
 
 | Stage                | Implementation and verification                                                                                                                                                                                                                                                                                                      | Remaining work                                                                                                                                      |
