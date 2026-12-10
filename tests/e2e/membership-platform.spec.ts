@@ -20,6 +20,13 @@ test.describe("local membership platform", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
   });
 
+  async function openMemberNavigation(page: Page) {
+    const menu = page.getByRole("button", { name: "Open mentee navigation" });
+    await page.waitForLoadState("networkidle");
+    if (await menu.isVisible()) await menu.click();
+    return page.getByRole("navigation", { name: "Member dashboard" });
+  }
+
   async function signIn(page: Page, email: string, password: string) {
     await page.goto("/dashboard/login");
     await page.getByLabel("Email address").fill(email);
@@ -84,7 +91,7 @@ test.describe("local membership platform", () => {
     }
   });
 
-  test("verifies email, claims an invitation, persists a session and recovers a password", async ({
+  test("claims a legacy invitation, persists a session and recovers a password", async ({
     page,
   }, info) => {
     const staff = createClient(
@@ -122,27 +129,42 @@ test.describe("local membership platform", () => {
     expect(unauthorized.status()).toBe(401);
     await page.goto("/dashboard/programme/classes");
     await expect(page).toHaveURL(/\/dashboard\/login/);
-    await page.goto("/dashboard/login?mode=signup");
-    await page.getByLabel("Email address").fill(email);
-    await page.getByLabel("Password", { exact: true }).fill(memberPassword);
-    await page.getByRole("button", { name: "Create account" }).click();
-    await expect(page.getByRole("status")).toContainText("verification link");
-    await openEmailLink(page, email, "signup");
+    const legacyAccount = await service.auth.admin.createUser({
+      email,
+      password: memberPassword,
+      email_confirm: true,
+    });
+    expect(legacyAccount.error).toBeNull();
+    await signIn(page, email, memberPassword);
     await expect(
       page.getByRole("heading", { name: "No linked enrolment yet" }),
     ).toBeVisible();
     await page.goto("/dashboard/programme/classes");
     await expect(page).toHaveURL(/\/dashboard$/);
 
+    await page.getByText("I already have an invitation code").click();
     await page.getByLabel(/invitation code/i).fill(code);
     await page
       .getByRole("button", { name: /link accepted application/i })
       .click();
     await expect(page).toHaveURL(/membership=activated/);
-    await expect(page.getByRole("link", { name: "My classes" })).toBeVisible();
+    await expect(
+      (await openMemberNavigation(page)).getByRole("link", {
+        name: "My classes",
+        exact: true,
+      }),
+    ).toBeVisible();
     await page.reload();
-    await expect(page.getByRole("link", { name: "My classes" })).toBeVisible();
-    await page.getByRole("link", { name: "Calendar", exact: true }).click();
+    await expect(
+      (await openMemberNavigation(page)).getByRole("link", {
+        name: "My classes",
+        exact: true,
+      }),
+    ).toBeVisible();
+    await page
+      .getByRole("navigation", { name: "Member dashboard" })
+      .getByRole("link", { name: "Calendar", exact: true })
+      .click();
     await expect(
       page.getByRole("heading", { name: "Calendar", exact: true }),
     ).toBeVisible();
@@ -162,7 +184,8 @@ test.describe("local membership platform", () => {
     ).toEqual([]);
 
     await page.goto("/dashboard");
-    await page.getByRole("button", { name: "Logout" }).click();
+    await openMemberNavigation(page);
+    await page.getByRole("button", { name: "Sign out" }).click();
     await expect(page).toHaveURL(/\/dashboard\/login/);
     await page.getByRole("link", { name: "Forgot your password?" }).click();
     await expect(
@@ -200,7 +223,12 @@ test.describe("local membership platform", () => {
     expect(suspension.error).toBeNull();
     await page.goto("/dashboard/programme/classes");
     await expect(page).toHaveURL(/\/dashboard$/);
-    await expect(page.getByRole("link", { name: "My classes" })).toHaveCount(0);
+    await expect(
+      (await openMemberNavigation(page)).getByRole("link", {
+        name: "My classes",
+        exact: true,
+      }),
+    ).toHaveCount(0);
     info.annotations.push({
       type: "provider",
       description:
@@ -217,7 +245,7 @@ test.describe("local membership platform", () => {
     await signIn(page, adminEmail, staffPassword);
     await page.goto("/admin/mentorship/programme");
     await expect(
-      page.getByRole("heading", { name: "Manage programme content" }),
+      page.getByRole("heading", { name: "Cohorts", level: 1 }),
     ).toBeVisible();
     const marker = randomBytes(4).toString("hex");
     const cohort = `Field safety ${marker}`;
@@ -301,6 +329,21 @@ test.describe("local membership platform", () => {
       timeout: 15000,
     });
 
+    await page.goto(
+      `/admin/mentorship/programme?section=calendar&date=${starts.toISOString().slice(0, 10)}`,
+    );
+    const adminCalendar = page.getByRole("region", { name: "Class schedule" });
+    await expect(
+      adminCalendar.getByRole("link", { name: classTitle }),
+    ).toHaveAttribute("href", /section=classes&edit=/);
+    await adminCalendar.getByRole("link", { name: /^day$/i }).click();
+    await expect(
+      adminCalendar.getByRole("link", { name: classTitle }),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));
+
     const jobSecret = process.env.MENTORSHIP_JOB_SECRET;
     if (jobSecret) {
       const tick = await page.request.post("/api/mentorship/jobs", {
@@ -315,6 +358,21 @@ test.describe("local membership platform", () => {
     await expect(
       page.getByRole("heading", { name: classTitle, exact: true }),
     ).toBeVisible();
+    await page.goto(
+      `/dashboard/programme/calendar?date=${starts.toISOString().slice(0, 10)}`,
+    );
+    const memberCalendar = page.getByRole("region", { name: "Class schedule" });
+    await expect(
+      memberCalendar.getByRole("link", { name: classTitle }),
+    ).toHaveAttribute("href", /\/dashboard\/programme\/classes#class-/);
+    await memberCalendar.getByRole("link", { name: /^agenda$/i }).click();
+    await expect(
+      memberCalendar.getByRole("link", { name: classTitle }),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));
+
     if (jobSecret) {
       await page.goto("/dashboard/notifications");
       await expect(
@@ -322,6 +380,172 @@ test.describe("local membership platform", () => {
       ).toBeVisible({ timeout: 10000 });
       await page.getByRole("button", { name: "Mark all as read" }).click();
       await expect(page.getByText("0 unread", { exact: true })).toBeVisible();
+    }
+  });
+  test("direct registration, complimentary upgrades and downloadable verification", async ({
+    page,
+    browser,
+  }, info) => {
+    const marker = randomBytes(5).toString("hex");
+    const email = `direct-${marker}@example.com`;
+    const name = `Ṣadé Adebọ́lá ${marker}`;
+    const service = createClient(supabaseUrl, process.env.SUPABASE_SECRET_KEY!);
+    const legacy = await service
+      .from("mentorship_applications")
+      .insert({
+        name: "Prior application",
+        email,
+        phone: "+2348000000000",
+        selected_package: "Foundation",
+        status: "accepted",
+      })
+      .select("id")
+      .single();
+    expect(legacy.error).toBeNull();
+
+    await page.goto("/dashboard/login?mode=signup&plan=Foundation");
+    await page.getByLabel("Full name").fill(name);
+    await page.getByLabel("Phone number").fill("+2348000000001");
+    await page.getByLabel("Email address").fill(email);
+    await page.getByLabel("Password", { exact: true }).fill(memberPassword);
+    await page
+      .getByRole("button", { name: "Create account", exact: true })
+      .click();
+    await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(
+      page.getByRole("region", { name: "Your membership" }),
+    ).toContainText("Foundation");
+    await expect(
+      page.getByText("I already have an invitation code"),
+    ).toHaveCount(0);
+    const messages = await page.request.get(
+      `${mailUrl}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`,
+    );
+    expect((await messages.json()).messages ?? []).toHaveLength(0);
+    const retry = await page.request.post("/api/mentorship/register", {
+      headers: { Origin: new URL(page.url()).origin },
+      data: {
+        name,
+        email,
+        phone: "+2348000000001",
+        password: memberPassword,
+        plan: "Elevation",
+        website: "",
+      },
+    });
+    expect(retry.status()).toBe(409);
+
+    const application = await service
+      .from("mentorship_applications")
+      .select("id")
+      .eq("email", email)
+      .eq("registration_source", "direct")
+      .single();
+    expect(application.error).toBeNull();
+    expect(application.data?.id).not.toBe(legacy.data?.id);
+    const enrolment = await service
+      .from("mentorship_enrolments")
+      .select("id")
+      .eq("application_id", application.data!.id)
+      .single();
+    expect(enrolment.error).toBeNull();
+
+    await (
+      await openMemberNavigation(page)
+    )
+      .getByRole("link", { name: "My plan", exact: true })
+      .click();
+    await page.getByLabel("Upgrade to").selectOption("Momentum");
+    await page
+      .getByRole("button", { name: "Upgrade plan", exact: true })
+      .click();
+    await expect(
+      page.getByRole("heading", { name: "Momentum", exact: true }),
+    ).toBeVisible();
+
+    // A separate browser context keeps the mentee's session intact.
+    const adminContext = await browser.newContext({
+      baseURL: info.project.use.baseURL,
+    });
+    try {
+      const admin = await adminContext.newPage();
+      await signIn(admin, adminEmail, staffPassword);
+      await admin.goto(
+        `/admin/mentorship/members?member=${enrolment.data!.id}`,
+      );
+      await expect(
+        admin.getByRole("button", { name: "Issue certificate", exact: true }),
+      ).toHaveCount(0);
+      await admin.getByLabel("Upgrade to").selectOption("Elevation");
+      await admin
+        .getByRole("button", { name: "Upgrade without payment", exact: true })
+        .click();
+      await expect(
+        admin.getByText("This member is on the highest plan."),
+      ).toBeVisible();
+      await admin
+        .getByRole("combobox", { name: /^status$/i })
+        .selectOption("completed");
+      await admin.getByText("Review and confirm changes").click();
+      await saveAndOpenRecord(
+        admin,
+        "Save membership",
+        "/admin/mentorship/members",
+      );
+      await admin
+        .getByRole("button", { name: "Issue certificate", exact: true })
+        .click();
+      await expect(
+        admin.getByRole("button", { name: "Revoke certificate", exact: true }),
+      ).toBeVisible();
+
+      await page.goto("/dashboard/certificates");
+      await expect(page.getByText(name, { exact: false })).toBeVisible();
+      const download = await page
+        .getByRole("link", { name: "Download PDF" })
+        .getAttribute("href");
+      expect((await admin.request.get(download!)).status()).toBe(404);
+      const pdf = await page.request.get(download!);
+      expect(pdf.status()).toBe(200);
+      expect(pdf.headers()["content-type"]).toBe("application/pdf");
+      const pdfBody = await pdf.body();
+      expect(pdfBody.subarray(0, 5).toString()).toBe("%PDF-");
+      await info.attach("completion-certificate", {
+        body: pdfBody,
+        contentType: "application/pdf",
+      });
+      const verification = await page
+        .getByRole("link", { name: "Open verification page" })
+        .getAttribute("href");
+      const publicContext = await browser.newContext({
+        baseURL: info.project.use.baseURL,
+      });
+      try {
+        const visitor = await publicContext.newPage();
+        expect((await visitor.request.get(download!)).status()).toBe(401);
+        await visitor.goto(verification!);
+        await expect(
+          visitor.getByRole("heading", { name: "Certificate verified" }),
+        ).toBeVisible();
+        await expect(visitor.getByText(name, { exact: true })).toBeVisible();
+        await expect(visitor.getByText(email, { exact: true })).toHaveCount(0);
+
+        await admin
+          .getByRole("button", { name: "Revoke certificate", exact: true })
+          .click();
+        await expect(
+          admin.getByRole("button", { name: "Issue certificate", exact: true }),
+        ).toBeVisible();
+        await visitor.reload();
+        await expect(
+          visitor.getByRole("heading", { name: "Certificate revoked" }),
+        ).toBeVisible();
+        expect((await page.request.get(download!)).status()).toBe(404);
+      } finally {
+        await publicContext.close();
+      }
+    } finally {
+      await adminContext.close();
     }
   });
 });

@@ -5,7 +5,6 @@ import {
   BookOpen,
   FileText,
   Inbox,
-  LockKeyhole,
   Mail,
   MessageSquareText,
   Newspaper,
@@ -74,28 +73,46 @@ export default async function AdminDashboardPage({
   const firstName = user.fullName?.trim().split(/\s+/)[0] || "there";
   const quickActions = [
     {
-      label: "Create Insight",
-      href: "/admin/insights/new",
-      icon: Plus,
-      adminOnly: false,
+      label: "Review applications",
+      href: "/admin/mentorship",
+      icon: Users,
+      adminOnly: true,
     },
     {
-      label: "Review Enquiries",
+      label: "Find a member",
+      href: "/admin/mentorship/members",
+      icon: Users,
+      adminOnly: true,
+    },
+    {
+      label: "Manage classes",
+      href: "/admin/mentorship/programme?section=classes",
+      icon: BookOpen,
+      adminOnly: true,
+    },
+    {
+      label: "Review enquiries",
       href: "/admin/enquiries",
       icon: MessageSquareText,
       adminOnly: true,
     },
     {
-      label: "Newsletter",
-      href: "/admin/newsletter",
-      icon: Mail,
-      adminOnly: true,
+      label: "Create an Insight",
+      href: "/admin/insights/new",
+      icon: Plus,
+      adminOnly: false,
     },
   ].filter((action) => !action.adminOnly || user.role === "admin");
+  const primaryAction = quickActions[0];
+  const stats = dashboard?.stats.filter((stat) => !stat.restricted);
+  const visibleStats = [
+    ...(stats?.filter((stat) => stat.href === "/admin/mentorship") ?? []),
+    ...(stats?.filter((stat) => stat.href !== "/admin/mentorship") ?? []),
+  ];
 
   return (
     <div className="mx-auto max-w-7xl space-y-8">
-      <section className="bg-deep-navy relative overflow-hidden rounded-2xl border border-white/10 p-6 text-white shadow-xl sm:p-8 lg:p-10">
+      <section className="bg-deep-navy relative overflow-hidden rounded-2xl border border-white/10 p-6 text-white shadow-sm sm:p-8">
         <div
           className="bg-amber/10 pointer-events-none absolute -top-24 -right-16 h-72 w-72 rounded-full blur-3xl"
           aria-hidden="true"
@@ -114,34 +131,23 @@ export default async function AdminDashboardPage({
                 {user.role}
               </span>
             </div>
-            <h1 className="mt-4 max-w-3xl text-3xl leading-tight font-extrabold sm:text-4xl lg:text-5xl">
+            <h1 className="mt-4 max-w-3xl text-3xl leading-tight font-extrabold sm:text-4xl">
               Welcome back, {firstName}.
             </h1>
             <p className="mt-4 max-w-2xl text-sm leading-7 text-white/65 sm:text-base">
-              Monitor enquiries, manage content and keep Dune Consulting&apos;s
-              digital operations moving from one workspace.
+              {user.role === "admin"
+                ? "Review applications, manage the programme and respond to enquiries."
+                : "Manage website content and review recent publishing activity."}
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2 lg:max-w-sm lg:justify-end">
-            {quickActions.map((action, index) => {
-              const Icon = action.icon;
-              return (
-                <Link
-                  key={action.href}
-                  href={action.href}
-                  className={
-                    index === 0
-                      ? "bg-amber text-deep-navy hover:bg-amber-hover inline-flex min-h-11 items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-extrabold transition"
-                      : "inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/15 bg-white/10 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/15"
-                  }
-                >
-                  <Icon size={17} aria-hidden="true" />
-                  {action.label}
-                </Link>
-              );
-            })}
-          </div>
+          <Link
+            href={primaryAction.href}
+            className="bg-amber text-deep-navy hover:bg-amber-hover inline-flex min-h-11 w-fit items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold"
+          >
+            {primaryAction.label}
+            <ArrowRight size={17} aria-hidden="true" />
+          </Link>
         </div>
       </section>
 
@@ -180,43 +186,29 @@ export default async function AdminDashboardPage({
                   What needs your attention
                 </h2>
               </div>
-              <p className="text-muted hidden text-sm sm:block">
-                Current Supabase records
-              </p>
             </div>
 
             <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {dashboard?.stats.map((stat) => {
+              {visibleStats.map((stat) => {
                 const Icon = statIcon(stat.label);
                 return (
                   <Link
                     key={stat.label}
-                    href={stat.restricted ? "/admin" : stat.href}
-                    className={`border-line group relative overflow-hidden rounded-2xl border bg-white p-5 shadow-sm transition duration-200 ${
-                      stat.restricted
-                        ? "cursor-default opacity-70"
-                        : "hover:border-amber/60 hover:-translate-y-0.5 hover:shadow-lg"
-                    }`}
-                    aria-disabled={stat.restricted}
+                    href={stat.href}
+                    className="border-line group hover:border-amber/60 relative overflow-hidden rounded-2xl border bg-white p-5 shadow-sm transition hover:shadow-md"
                   >
                     <div className="flex items-start justify-between gap-5">
                       <div className="bg-off-white text-navy border-line flex size-11 items-center justify-center rounded-xl border">
-                        {stat.restricted ? (
-                          <LockKeyhole size={19} aria-hidden="true" />
-                        ) : (
-                          <Icon size={19} aria-hidden="true" />
-                        )}
+                        <Icon size={19} aria-hidden="true" />
                       </div>
-                      {!stat.restricted && (
-                        <ArrowRight
-                          className="text-muted group-hover:text-amber-hover transition group-hover:translate-x-1"
-                          size={18}
-                          aria-hidden="true"
-                        />
-                      )}
+                      <ArrowRight
+                        className="text-muted group-hover:text-amber-hover transition group-hover:translate-x-1"
+                        size={18}
+                        aria-hidden="true"
+                      />
                     </div>
                     <p className="text-navy mt-6 text-3xl font-extrabold tracking-tight">
-                      {stat.restricted ? "Restricted" : (stat.value ?? 0)}
+                      {stat.value ?? 0}
                     </p>
                     <p className="text-muted mt-1 text-sm font-semibold">
                       {stat.label}
@@ -293,7 +285,7 @@ export default async function AdminDashboardPage({
               )}
             </div>
 
-            <aside className="border-line h-fit rounded-2xl border bg-white p-5 shadow-sm sm:p-6">
+            <aside className="border-line order-first h-fit rounded-2xl border bg-white p-5 shadow-sm sm:p-6 xl:order-last">
               <p className="text-amber-text text-xs font-extrabold tracking-[0.14em] uppercase">
                 Workspace
               </p>
@@ -301,7 +293,7 @@ export default async function AdminDashboardPage({
                 Common tasks
               </h2>
               <p className="text-muted mt-2 text-sm leading-6">
-                Jump straight to the areas you use most often.
+                Open the tools for your role.
               </p>
               <div className="mt-5 space-y-2">
                 {quickActions.map((action) => {

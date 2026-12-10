@@ -2,11 +2,16 @@ import { formatClassTime } from "@/lib/mentorship/class-time";
 import { getProgrammeContent } from "@/lib/mentorship/programme";
 import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
-import { MemberNavigation } from "@/components/mentee/member-navigation";
+import { MemberWorkspace } from "@/components/mentee/member-workspace";
 import type { Metadata } from "next";
-import { logoutMentee } from "@/app/dashboard/actions";
 import { MenteeClaimForm } from "@/components/mentee/mentee-claim-form";
-import { MenteeProfileForm } from "@/components/mentee/mentee-profile-form";
+import {
+  ArrowRight,
+  Bell,
+  BookOpen,
+  CalendarDays,
+  GraduationCap,
+} from "lucide-react";
 import {
   getMenteeDashboardData,
   isActiveMentee,
@@ -24,8 +29,7 @@ export default async function DashboardPage({
   searchParams: Promise<{ membership?: string }>;
 }) {
   const dashboard = await getMenteeDashboardData();
-  const displayName =
-    dashboard.user?.fullName || dashboard.user?.email || "Mentee";
+  const displayName = dashboard.user?.fullName?.trim().split(/\s+/)[0];
   const currentStatus = dashboard.enrolment?.status || "Not enrolled";
 
   const active = isActiveMentee(dashboard);
@@ -59,204 +63,256 @@ export default async function DashboardPage({
           };
         })()
       : null;
+  const nextClass = summary?.classes[0];
   return (
-    <main
-      id="main-content"
-      className="bg-off-white min-h-screen px-4 py-8 sm:px-6 lg:px-8"
+    <MemberWorkspace
+      current="/dashboard"
+      active={active}
+      unread={summary?.unread}
     >
-      <div className="mx-auto max-w-6xl">
-        <div className="mb-8 flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="text-amber-text text-xs font-extrabold tracking-[0.16em] uppercase">
-              Mentee dashboard
-            </p>
-            <h1 className="text-navy mt-2 text-3xl font-extrabold">
-              Welcome back, {displayName}
-            </h1>
-          </div>
-          <div className="flex items-center gap-4">
-            <form action={logoutMentee}>
-              <button
-                type="submit"
-                className="bg-navy hover:bg-deep-navy rounded-lg px-4 py-2.5 text-sm font-bold text-white"
-              >
-                Logout
-              </button>
-            </form>
-          </div>
-        </div>
-
-        <div className="mb-6">
-          <MemberNavigation
-            current="/dashboard"
-            active={active}
-            unread={summary?.unread}
-          />
-        </div>
-
-        {justActivated && (
-          <p
-            role="status"
-            className="mb-6 rounded-lg border border-green-200 bg-green-50 p-4 text-green-800"
-          >
-            Your enrolment is linked and programme access is active.
+      <header className="bg-deep-navy relative overflow-hidden rounded-2xl p-6 text-white sm:p-9">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-32 -right-16 size-80 rounded-full border-[48px] border-white/5"
+        />
+        <div className="relative">
+          <p className="text-amber text-sm font-semibold">
+            Mentorship programme
           </p>
-        )}
+          <h1 className="mt-2 text-3xl font-extrabold tracking-tight break-words sm:text-4xl">
+            {displayName ? `Welcome back, ${displayName}` : "Welcome back"}
+          </h1>
+          <p className="mt-3 max-w-lg text-sm leading-6 text-white/75">
+            {active
+              ? "Find your upcoming classes, programme updates and learning resources."
+              : "Check your membership status and view your account details."}
+          </p>
+          {active && (
+            <Link
+              href="/dashboard/programme/calendar"
+              className="bg-amber text-deep-navy hover:bg-amber-hover mt-5 inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-bold"
+            >
+              <CalendarDays size={17} aria-hidden="true" /> View calendar
+            </Link>
+          )}
+        </div>
+      </header>
 
-        {!dashboard.linkedApplication ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 shadow-sm">
-            <h2 className="text-navy text-xl font-bold">
-              No linked enrolment yet
-            </h2>
-            <p className="text-muted mt-3 max-w-2xl text-sm leading-6">
-              Your account does not have a linked enrolment. Once the team
-              accepts your application, a staff member can provide you with a
-              private invitation code to link it securely. Matching an email
-              address alone never grants access.
+      {justActivated && (
+        <p
+          role="status"
+          className="mb-6 rounded-lg border border-green-200 bg-green-50 p-4 text-green-800"
+        >
+          Your enrolment is linked and programme access is active.
+        </p>
+      )}
+
+      {!dashboard.linkedApplication ? (
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 shadow-sm">
+          <h2 className="text-navy text-xl font-bold">
+            No linked enrolment yet
+          </h2>
+          <p className="text-muted mt-3 max-w-2xl text-sm leading-6">
+            Your account does not have a linked enrolment. Contact Dune
+            Consulting if you need help with an existing account.
+          </p>
+          <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
+            <p className="font-semibold text-slate-900">Current account</p>
+            <p className="mt-2">
+              {dashboard.user?.email || "No email on file"}
             </p>
-            <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
-              <p className="font-semibold text-slate-900">Current account</p>
-              <p className="mt-2">
-                {dashboard.user?.email || "No email on file"}
-              </p>
-            </div>
-            <MenteeClaimForm />
           </div>
-        ) : !dashboard.enrolment ? (
-          <section className="rounded-2xl border border-slate-300 bg-white p-8 shadow-sm">
-            <h2 className="text-navy text-xl font-bold">Application status</h2>
-            <p className="text-muted mt-3 text-sm leading-6">
-              Your linked application is currently{" "}
-              <strong className="capitalize">
-                {dashboard.linkedApplication.status ?? "under review"}
-              </strong>
-              . Programme access is unavailable until the team confirms an
-              active enrolment. Please contact Dune Consulting if you need help.
-            </p>
-            <p className="text-muted mt-4 text-sm">
-              Package:{" "}
-              {dashboard.linkedApplication.selectedPackage ?? "Not recorded"}
-            </p>
-          </section>
-        ) : (
-          <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
-            <div className="space-y-6">
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                  <p className="text-muted text-xs font-bold tracking-[0.12em] uppercase">
-                    Package
-                  </p>
-                  <p className="text-navy mt-3 text-xl font-extrabold">
-                    {dashboard.linkedApplication.selectedPackage ||
-                      "Package not recorded"}
-                  </p>
+          <details className="mt-5">
+            <summary className="text-navy cursor-pointer text-sm font-semibold">
+              I already have an invitation code
+            </summary>
+            <MenteeClaimForm />
+          </details>
+        </div>
+      ) : !dashboard.enrolment ? (
+        <section className="rounded-2xl border border-slate-300 bg-white p-8 shadow-sm">
+          <h2 className="text-navy text-xl font-bold">Application status</h2>
+          <p className="text-muted mt-3 text-sm leading-6">
+            Your linked application is currently{" "}
+            <strong className="capitalize">
+              {dashboard.linkedApplication.status ?? "under review"}
+            </strong>
+            . Programme access is unavailable until the team confirms an active
+            enrolment. Please contact Dune Consulting if you need help.
+          </p>
+          <p className="text-muted mt-4 text-sm">
+            Package:{" "}
+            {dashboard.linkedApplication.selectedPackage ?? "Not recorded"}
+          </p>
+        </section>
+      ) : (
+        <div className="grid gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
+          <div className="min-w-0 space-y-5">
+            {summary && (
+              <section
+                className="border-line rounded-2xl border bg-white p-5 shadow-sm sm:p-6"
+                aria-labelledby="upcoming-classes"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h2
+                    id="upcoming-classes"
+                    className="text-navy text-xl font-bold"
+                  >
+                    Upcoming classes
+                  </h2>
+                  <Link
+                    href="/dashboard/programme/classes"
+                    className="text-navy inline-flex min-h-9 items-center gap-1 text-sm font-semibold hover:underline"
+                  >
+                    My classes <ArrowRight size={15} aria-hidden="true" />
+                  </Link>
                 </div>
-                <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                  <p className="text-muted text-xs font-bold tracking-[0.12em] uppercase">
-                    Status
+                {nextClass ? (
+                  <>
+                    <Link
+                      href={`/dashboard/programme/classes#class-${nextClass.id}`}
+                      className="border-amber/35 bg-amber/10 hover:border-amber mt-3 flex items-start gap-4 rounded-xl border p-4"
+                    >
+                      <span className="text-navy rounded-lg bg-white p-2">
+                        <GraduationCap size={21} aria-hidden="true" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="text-amber-text block text-xs font-bold">
+                          Next class
+                        </span>
+                        <span className="text-navy mt-1 block text-lg font-extrabold break-words">
+                          {nextClass.title}
+                        </span>
+                        <span className="text-muted mt-1 block text-sm">
+                          {formatClassTime(
+                            nextClass.starts_at,
+                            nextClass.timezone,
+                          )}{" "}
+                          ({nextClass.timezone})
+                        </span>
+                      </span>
+                    </Link>
+                    {summary.classes.length > 1 && (
+                      <ul className="divide-line mt-2 divide-y">
+                        {summary.classes.slice(1).map((item) => (
+                          <li key={item.id} className="py-3">
+                            <Link
+                              className="text-navy font-semibold hover:underline"
+                              href={`/dashboard/programme/classes#class-${item.id}`}
+                            >
+                              {item.title}
+                            </Link>
+                            <p className="text-muted mt-1 text-sm">
+                              {formatClassTime(item.starts_at, item.timezone)} (
+                              {item.timezone})
+                            </p>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </>
+                ) : (
+                  <p className="text-muted bg-off-white mt-4 rounded-xl p-4 text-sm">
+                    No upcoming classes are scheduled for you.
                   </p>
-                  <p className="text-navy mt-3 text-xl font-extrabold capitalize">
-                    {currentStatus}
-                  </p>
-                </div>
-                <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                  <p className="text-muted text-xs font-bold tracking-[0.12em] uppercase">
-                    Cohort
-                  </p>
-                  <p className="text-navy mt-3 text-base font-extrabold">
-                    {dashboard.enrolment.cohortName || "Not assigned"}
-                  </p>
-                </div>
+                )}
+              </section>
+            )}
+            <section
+              className="border-line rounded-2xl border bg-white p-5 shadow-sm sm:p-6"
+              aria-labelledby="membership-summary"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2
+                  id="membership-summary"
+                  className="text-navy text-xl font-bold"
+                >
+                  Your membership
+                </h2>
+                <span
+                  className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${active ? "bg-green-50 text-green-800" : "bg-off-white text-navy"}`}
+                >
+                  {currentStatus}
+                </span>
               </div>
-
+              <dl className="border-line mt-4 grid gap-4 border-t pt-4 sm:grid-cols-2">
+                <div>
+                  <dt className="text-muted text-sm">Package</dt>
+                  <dd className="text-navy mt-1 font-semibold">
+                    {enrolment?.package ??
+                      dashboard.linkedApplication.selectedPackage ??
+                      "Not recorded"}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-muted text-sm">Cohort</dt>
+                  <dd className="text-navy mt-1 font-semibold">
+                    {enrolment?.cohortName || "Not assigned"}
+                  </dd>
+                </div>
+              </dl>
               {!active && (
-                <p className="text-muted text-sm">
+                <p className="text-muted mt-4 text-sm">
                   Programme content is available to verified members with an
                   active enrolment.
                 </p>
               )}
-              {summary && (
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                    <h2 className="text-navy text-lg font-bold">
-                      Upcoming classes
-                    </h2>
-                    {!summary.classes.length && (
-                      <p className="text-muted mt-2">No upcoming classes.</p>
-                    )}
-                    <ul className="mt-2 space-y-2">
-                      {summary.classes.map((item) => (
-                        <li key={item.id}>
-                          <Link
-                            className="text-navy font-semibold underline"
-                            href={`/dashboard/programme/classes#class-${item.id}`}
-                          >
-                            {item.title}
-                          </Link>
-                          <p className="text-muted text-sm">
-                            {formatClassTime(item.starts_at, item.timezone)} (
-                            {item.timezone})
-                          </p>
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                  <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                    <h2 className="text-navy text-lg font-bold">
-                      Recent announcements
-                    </h2>
-                    {!summary.announcements.length && (
-                      <p className="text-muted mt-2">No announcements yet.</p>
-                    )}
-                    <ul className="mt-2 space-y-2">
-                      {summary.announcements.map((item) => (
-                        <li key={item.id}>
-                          <Link
-                            className="text-navy font-semibold underline"
-                            href={`/dashboard/programme/announcements#announcement-${item.id}`}
-                          >
-                            {item.title}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                </div>
-              )}
-            </div>
-
-            <aside className="space-y-6">
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <h2 className="text-navy text-lg font-extrabold">Profile</h2>
-                <dl className="mt-4 space-y-3 text-sm">
-                  <div>
-                    <dt className="text-muted font-semibold">Name</dt>
-                    <dd className="text-navy mt-1 font-medium">
-                      {displayName}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-muted font-semibold">Account email</dt>
-                    <dd className="text-navy mt-1 font-medium">
-                      {dashboard.user?.email || "Not available"}
-                      {dashboard.user?.emailVerified
-                        ? " (verified)"
-                        : " (not verified)"}
-                    </dd>
-                  </div>
-                </dl>
-                <Link
-                  className="text-navy mt-4 inline-block text-sm font-semibold underline"
-                  href="/dashboard/update-password"
-                >
-                  Change password
-                </Link>
-                <MenteeProfileForm name={dashboard.user?.fullName ?? null} />
-              </div>
-            </aside>
+            </section>
           </div>
-        )}
-      </div>
-    </main>
+          {summary && (
+            <div className="min-w-0 space-y-5">
+              <section
+                className="border-line rounded-2xl border bg-white p-5 shadow-sm"
+                aria-labelledby="announcements"
+              >
+                <div className="flex items-center gap-2">
+                  <Bell
+                    size={18}
+                    className="text-amber-text"
+                    aria-hidden="true"
+                  />
+                  <h2
+                    id="announcements"
+                    className="text-navy text-lg font-bold"
+                  >
+                    Recent announcements
+                  </h2>
+                </div>
+                {!summary.announcements.length ? (
+                  <p className="text-muted mt-3 text-sm">
+                    No announcements yet.
+                  </p>
+                ) : (
+                  <ul className="divide-line mt-2 divide-y">
+                    {summary.announcements.map((item) => (
+                      <li key={item.id} className="py-3">
+                        <Link
+                          className="text-navy text-sm font-semibold hover:underline"
+                          href={`/dashboard/programme/announcements#announcement-${item.id}`}
+                        >
+                          {item.title}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+              <Link
+                href="/dashboard/programme/resources"
+                className="border-line text-navy hover:border-amber flex min-h-14 items-center gap-3 rounded-2xl border bg-white px-5 py-3 text-sm font-bold shadow-sm"
+              >
+                <BookOpen
+                  size={18}
+                  className="text-amber-text"
+                  aria-hidden="true"
+                />
+                Learning resources
+                <ArrowRight size={16} className="ml-auto" aria-hidden="true" />
+              </Link>
+            </div>
+          )}
+        </div>
+      )}
+    </MemberWorkspace>
   );
 }

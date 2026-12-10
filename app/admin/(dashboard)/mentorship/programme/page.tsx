@@ -14,32 +14,38 @@ import {
   type ProgrammeKind,
 } from "./actions";
 
-const fields = {
-  cohorts: ["name", "description", "package", "starts_on", "ends_on"],
+const fieldGroups = {
+  cohorts: [
+    { label: "Cohort details", fields: ["name", "description", "package"] },
+    { label: "Dates", fields: ["starts_on", "ends_on"] },
+  ],
   classes: [
-    "title",
-    "description",
-    "facilitator",
-    "online",
-    "reminder_minutes",
-    "reminder_email",
-    "reminder_in_app",
-    "starts_at",
-    "ends_at",
-    "timezone",
-    "status",
-    "cohort_id",
+    { label: "Class details", fields: ["title", "description", "facilitator"] },
+    {
+      label: "Schedule and meeting",
+      fields: ["starts_at", "ends_at", "timezone", "online"],
+    },
+    { label: "Audience and publication", fields: ["status", "cohort_id"] },
+    {
+      label: "Reminders",
+      fields: ["reminder_minutes", "reminder_email", "reminder_in_app"],
+    },
   ],
   resources: [
-    "title",
-    "description",
-    "category",
-    "external_url",
-    "cohort_id",
-    "enrolment_id",
-    "published_at",
+    { label: "Resource details", fields: ["title", "description", "category"] },
+    {
+      label: "Access and publication",
+      fields: ["cohort_id", "enrolment_id", "published_at"],
+    },
+    { label: "File or link", fields: ["external_url"] },
   ],
-  announcements: ["title", "body", "cohort_id", "published_at"],
+  announcements: [
+    { label: "Announcement", fields: ["title", "body"] },
+    {
+      label: "Audience and publication",
+      fields: ["cohort_id", "published_at"],
+    },
+  ],
 } as const;
 
 const tables = {
@@ -48,6 +54,38 @@ const tables = {
   resources: "mentorship_resources",
   announcements: "mentorship_announcements",
 } as const;
+
+const sectionLabels = {
+  cohorts: "Cohorts",
+  classes: "Classes",
+  calendar: "Calendar",
+  resources: "Resources",
+  announcements: "Announcements",
+} as const;
+
+function ProgrammeSections({
+  current,
+}: {
+  current: keyof typeof sectionLabels;
+}) {
+  return (
+    <nav
+      aria-label="Programme administration"
+      className="border-line flex flex-wrap gap-1.5 rounded-xl border bg-white p-2"
+    >
+      {Object.entries(sectionLabels).map(([value, label]) => (
+        <Link
+          key={value}
+          href={`?section=${value}`}
+          aria-current={value === current ? "page" : undefined}
+          className="text-navy hover:bg-off-white aria-[current=page]:bg-amber/20 inline-flex min-h-10 items-center rounded-lg px-3 text-sm font-semibold"
+        >
+          {label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
 
 export default async function ProgrammeAdminPage({
   searchParams,
@@ -90,12 +128,7 @@ export default async function ProgrammeAdminPage({
     return (
       <div className="space-y-5">
         <h1 className="text-navy text-3xl font-extrabold">Class calendar</h1>
-        <Link
-          className="text-navy font-semibold underline"
-          href="?section=classes"
-        >
-          Manage classes
-        </Link>
+        <ProgrammeSections current="calendar" />
         <form className="flex flex-wrap items-end gap-3">
           <input type="hidden" name="section" value="calendar" />
           <input type="hidden" name="view" value={view ?? ""} />
@@ -250,21 +283,17 @@ export default async function ProgrammeAdminPage({
       : null;
   if (delivery?.error)
     throw new Error("Class reminder status could not be loaded.");
+  const itemLabel = kind === "classes" ? "class" : kind.slice(0, -1);
   const input =
     "border-line w-full rounded-lg border bg-white px-3 py-2 font-normal";
   const button = "bg-navy rounded-lg px-4 py-2 text-sm font-bold text-white";
 
   return (
     <div className="space-y-6">
-      <Link
-        href="/admin/mentorship"
-        className="text-navy text-sm font-semibold underline"
-      >
-        Mentorship applications
-      </Link>
       <h1 className="text-navy text-3xl font-extrabold">
-        Manage programme content
+        {sectionLabels[kind]}
       </h1>
+      <ProgrammeSections current={kind} />
       {saved === "1" && (
         <p
           role="status"
@@ -273,51 +302,47 @@ export default async function ProgrammeAdminPage({
           Programme item saved.
         </p>
       )}
-      <nav
-        aria-label="Programme administration"
-        className="flex flex-wrap gap-4"
-      >
-        <Link
-          href="?section=calendar"
-          className="text-navy font-semibold underline"
-        >
-          Calendar
-        </Link>
-        {Object.keys(fields).map((slug) => (
-          <Link
-            key={slug}
-            href={`?section=${slug}`}
-            aria-current={slug === kind ? "page" : undefined}
-            className="text-navy font-semibold capitalize underline"
-          >
-            {slug}
-          </Link>
-        ))}
-      </nav>
-      <div className="grid gap-6 lg:grid-cols-2">
-        <ul className="space-y-2">
-          {items.data.length === 0 && <li>No {kind} yet.</li>}
-          {items.data.map((row) => (
-            <li
-              key={row.id}
-              className="border-line rounded-lg border bg-white p-4"
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)]">
+        <section aria-labelledby="programme-records">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <h2 id="programme-records" className="text-navy font-bold">
+              Existing {kind}
+            </h2>
+            <Link
+              href={`?section=${kind}#programme-editor`}
+              className="text-navy border-line hover:border-amber rounded-lg border bg-white px-3 py-2 text-sm font-semibold"
             >
-              <Link
-                href={`?section=${kind}&edit=${row.id}`}
-                prefetch={false}
-                className="text-navy font-semibold underline"
+              New {itemLabel}
+            </Link>
+          </div>
+          <ul className="space-y-2">
+            {items.data.length === 0 && <li>No {kind} yet.</li>}
+            {items.data.map((row) => (
+              <li
+                key={row.id}
+                className="border-line rounded-lg border bg-white p-4"
               >
-                {row.title ?? row.name}
-              </Link>
-              {(row.archived_at || row.status === "archived") && (
-                <span className="ml-2 text-sm">Archived</span>
-              )}
-            </li>
-          ))}
-        </ul>
-        <div className="border-line space-y-4 rounded-xl border bg-white p-5">
+                <Link
+                  href={`?section=${kind}&edit=${row.id}#programme-editor`}
+                  prefetch={false}
+                  aria-current={item?.id === row.id ? "true" : undefined}
+                  className="text-navy font-semibold underline"
+                >
+                  {row.title ?? row.name}
+                </Link>
+                {(row.archived_at || row.status === "archived") && (
+                  <span className="ml-2 text-sm">Archived</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+        <div
+          id="programme-editor"
+          className="border-line min-w-0 scroll-mt-24 space-y-4 rounded-xl border bg-white p-5"
+        >
           <h2 className="text-navy text-xl font-bold">
-            {item ? "Edit item" : "Create item"}
+            {item ? "Edit" : "Create"} {itemLabel}
           </h2>
           {synchronization?.data && (
             <p role="status">
@@ -339,128 +364,150 @@ export default async function ProgrammeAdminPage({
             className="space-y-4"
           >
             <input type="hidden" name="id" value={item?.id ?? ""} />
-            {fields[kind].map((field) => {
-              const value =
-                item?.[field] ??
-                (field === "timezone"
-                  ? timezone
-                  : field === "reminder_minutes"
-                    ? "1440, 60, 15"
-                    : field === "reminder_email" || field === "reminder_in_app"
-                      ? true
-                      : classDate && field === "starts_at"
-                        ? calendarClassTime(classDate, "09", timezone)
-                        : classDate && field === "ends_at"
-                          ? calendarClassTime(classDate, "10", timezone)
-                          : "");
-              const options =
-                field === "package"
-                  ? ["Foundation", "Momentum", "Elevation"]
-                  : field === "status"
-                    ? [
-                        "draft",
-                        "published",
-                        "rescheduled",
-                        "cancelled",
-                        "archived",
-                      ]
-                    : null;
-              return (
-                <label
-                  key={field}
-                  className="text-navy block text-sm font-semibold"
-                >
-                  <span className="mb-1 block capitalize">
-                    {field.replaceAll("_", " ").replace("cohort id", "cohort")}
-                  </span>
-                  {field === "cohort_id" ? (
-                    <select name={field} defaultValue={value} className={input}>
-                      <option value="">No cohort</option>
-                      {cohorts.data.map((cohort) => (
-                        <option key={cohort.id} value={cohort.id}>
-                          {cohort.name}
-                        </option>
-                      ))}
-                      {value &&
-                        !cohorts.data.some((cohort) => cohort.id === value) && (
-                          <option value={value}>Archived cohort</option>
-                        )}
-                    </select>
-                  ) : field === "online" ||
-                    field === "reminder_email" ||
-                    field === "reminder_in_app" ? (
-                    <select
-                      name={field}
-                      defaultValue={value === true ? "yes" : "no"}
-                      className={input}
+            {fieldGroups[kind].map((group) => (
+              <fieldset
+                key={group.label}
+                className="border-line grid min-w-0 gap-4 rounded-xl border bg-white px-4 pt-2 pb-4"
+              >
+                <legend className="text-navy px-1 text-sm font-bold">
+                  {group.label}
+                </legend>
+                {group.fields.map((field) => {
+                  const value =
+                    item?.[field] ??
+                    (field === "timezone"
+                      ? timezone
+                      : field === "reminder_minutes"
+                        ? "1440, 60, 15"
+                        : field === "reminder_email" ||
+                            field === "reminder_in_app"
+                          ? true
+                          : classDate && field === "starts_at"
+                            ? calendarClassTime(classDate, "09", timezone)
+                            : classDate && field === "ends_at"
+                              ? calendarClassTime(classDate, "10", timezone)
+                              : "");
+                  const options =
+                    field === "package"
+                      ? ["Foundation", "Momentum", "Elevation"]
+                      : field === "status"
+                        ? [
+                            "draft",
+                            "published",
+                            "rescheduled",
+                            "cancelled",
+                            "archived",
+                          ]
+                        : null;
+                  return (
+                    <label
+                      key={field}
+                      className="text-navy block text-sm font-semibold"
                     >
-                      <option value="no">No</option>
-                      <option value="yes">
-                        {field === "online"
-                          ? "Yes, create a Teams meeting"
-                          : "Yes"}
-                      </option>
-                    </select>
-                  ) : field === "enrolment_id" ? (
-                    <select name={field} defaultValue={value} className={input}>
-                      <option value="">No individual member</option>
-                      {members.map((member) => (
-                        <option key={member.id} value={member.id}>
-                          {member.label}
-                        </option>
-                      ))}
-                    </select>
-                  ) : options ? (
-                    <select
-                      name={field}
-                      defaultValue={value || options[0]}
-                      className={input}
-                    >
-                      {options.map((option) => (
-                        <option key={option}>{option}</option>
-                      ))}
-                    </select>
-                  ) : field === "description" || field === "body" ? (
-                    <textarea
-                      name={field}
-                      defaultValue={value}
-                      rows={4}
-                      className={input}
-                    />
-                  ) : (
-                    <input
-                      name={field}
-                      defaultValue={value}
-                      className={input}
-                      type={
-                        field.endsWith("_on")
-                          ? "date"
-                          : field === "external_url"
-                            ? "url"
-                            : "text"
-                      }
-                      placeholder={
-                        field.endsWith("_at")
-                          ? "2026-12-10T09:00:00+01:00"
-                          : undefined
-                      }
-                    />
-                  )}
-                  {field === "reminder_minutes" && (
-                    <span className="text-muted mt-1 block font-normal">
-                      Enter comma-separated minutes: 10080, 2880, 1440, 720,
-                      360, 180, 120, 60, 30, 15 or 5. Leave blank to disable.
-                    </span>
-                  )}
-                  {field.endsWith("_at") && (
-                    <span className="text-muted mt-1 block font-normal">
-                      Enter a date and time with a UTC offset, including
-                      seconds.
-                    </span>
-                  )}
-                </label>
-              );
-            })}
+                      <span className="mb-1 block capitalize">
+                        {field
+                          .replaceAll("_", " ")
+                          .replace("cohort id", "cohort")}
+                      </span>
+                      {field === "cohort_id" ? (
+                        <select
+                          name={field}
+                          defaultValue={value}
+                          className={input}
+                        >
+                          <option value="">No cohort</option>
+                          {cohorts.data.map((cohort) => (
+                            <option key={cohort.id} value={cohort.id}>
+                              {cohort.name}
+                            </option>
+                          ))}
+                          {value &&
+                            !cohorts.data.some(
+                              (cohort) => cohort.id === value,
+                            ) && <option value={value}>Archived cohort</option>}
+                        </select>
+                      ) : field === "online" ||
+                        field === "reminder_email" ||
+                        field === "reminder_in_app" ? (
+                        <select
+                          name={field}
+                          defaultValue={value === true ? "yes" : "no"}
+                          className={input}
+                        >
+                          <option value="no">No</option>
+                          <option value="yes">
+                            {field === "online"
+                              ? "Yes, create a Teams meeting"
+                              : "Yes"}
+                          </option>
+                        </select>
+                      ) : field === "enrolment_id" ? (
+                        <select
+                          name={field}
+                          defaultValue={value}
+                          className={input}
+                        >
+                          <option value="">No individual member</option>
+                          {members.map((member) => (
+                            <option key={member.id} value={member.id}>
+                              {member.label}
+                            </option>
+                          ))}
+                        </select>
+                      ) : options ? (
+                        <select
+                          name={field}
+                          defaultValue={value || options[0]}
+                          className={input}
+                        >
+                          {options.map((option) => (
+                            <option key={option}>{option}</option>
+                          ))}
+                        </select>
+                      ) : field === "description" || field === "body" ? (
+                        <textarea
+                          name={field}
+                          defaultValue={value}
+                          rows={4}
+                          className={input}
+                        />
+                      ) : (
+                        <input
+                          name={field}
+                          defaultValue={value}
+                          className={input}
+                          type={
+                            field.endsWith("_on")
+                              ? "date"
+                              : field === "external_url"
+                                ? "url"
+                                : "text"
+                          }
+                          placeholder={
+                            field.endsWith("_at")
+                              ? "2026-12-10T09:00:00+01:00"
+                              : undefined
+                          }
+                        />
+                      )}
+                      {field === "reminder_minutes" && (
+                        <span className="text-muted mt-1 block font-normal">
+                          Enter comma-separated minutes: 10080, 2880, 1440, 720,
+                          360, 180, 120, 60, 30, 15 or 5. Leave blank to
+                          disable.
+                        </span>
+                      )}
+                      {field.endsWith("_at") && (
+                        <span className="text-muted mt-1 block font-normal">
+                          Enter a date and time with a UTC offset, including
+                          seconds.
+                        </span>
+                      )}
+                    </label>
+                  );
+                })}
+              </fieldset>
+            ))}
             {kind === "resources" && (
               <label className="text-navy block text-sm font-semibold">
                 Private PDF

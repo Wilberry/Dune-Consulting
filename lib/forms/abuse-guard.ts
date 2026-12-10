@@ -29,9 +29,11 @@ function denied(status: number, message: string) {
 export async function checkPublicFormAbuse(
   request: Request,
   action: FormAction,
+  { protectPreview = false } = {},
 ): Promise<{ ok: true } | { ok: false; response: NextResponse }> {
   if (
     process.env.VERCEL_ENV !== "production" &&
+    !(protectPreview && process.env.VERCEL_ENV === "preview") &&
     process.env.REQUIRE_FORM_ABUSE_LIMIT !== "true"
   ) {
     return { ok: true };

@@ -53,7 +53,7 @@ const navigation = [
     adminOnly: true,
   },
   {
-    label: "Mentorship Applications",
+    label: "Mentorship",
     href: "/admin/mentorship",
     icon: Users,
     adminOnly: true,
@@ -82,6 +82,22 @@ const navigation = [
     icon: Settings,
     adminOnly: false,
   },
+];
+
+const navigationGroups = [
+  { label: "Workspace", paths: ["/admin", "/admin/mentorship"] },
+  { label: "Enquiries", paths: ["/admin/enquiries", "/admin/quotes"] },
+  {
+    label: "Website content",
+    paths: [
+      "/admin/insights",
+      "/admin/portfolio",
+      "/admin/testimonials",
+      "/admin/faq",
+    ],
+  },
+  { label: "Communications", paths: ["/admin/newsletter"] },
+  { label: "Administration", paths: ["/admin/settings"] },
 ];
 
 function isActivePath(pathname: string, href: string) {
@@ -118,38 +134,57 @@ export function AdminShell({
   }
 
   const navigationList = (
-    <nav className="mt-6 space-y-1.5" aria-label="Admin navigation">
-      {visibleNavigation.map((item) => {
-        const Icon = item.icon;
-        const active = isActivePath(pathname, item.href);
+    <nav
+      className="mt-6 min-h-0 flex-1 space-y-4 overflow-y-auto pr-1"
+      aria-label="Admin navigation"
+    >
+      {navigationGroups.map(({ label, paths }) => {
+        const group = paths.flatMap((path) =>
+          visibleNavigation.filter((item) => item.href === path),
+        );
+        if (!group.length) return null;
         return (
-          <Link
-            key={item.href}
-            href={item.href}
-            onClick={() => setOpen(false)}
-            className={`group flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-semibold transition-all ${
-              active
-                ? "bg-amber text-deep-navy shadow-sm"
-                : "text-white/70 hover:bg-white/8 hover:text-white"
-            }`}
-          >
-            <span
-              className={`flex size-8 items-center justify-center rounded-lg transition ${
-                active ? "bg-white/25" : "bg-white/5 group-hover:bg-white/10"
-              }`}
-            >
-              <Icon size={17} aria-hidden="true" />
-            </span>
-            <span className="min-w-0 flex-1">{item.label}</span>
-          </Link>
+          <div key={label} className="space-y-0.5">
+            <p className="px-2 pb-1 text-[10px] font-extrabold tracking-[0.15em] text-white/60 uppercase">
+              {label}
+            </p>
+            {group.map((item) => {
+              const Icon = item.icon;
+              const active = isActivePath(pathname, item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  onClick={() => setOpen(false)}
+                  className={`group flex items-center gap-3 rounded-xl px-3 py-1.5 text-sm font-semibold transition-all ${
+                    active
+                      ? "bg-amber text-deep-navy shadow-sm"
+                      : "text-white/70 hover:bg-white/8 hover:text-white"
+                  }`}
+                >
+                  <span
+                    className={`flex size-8 items-center justify-center rounded-lg transition ${
+                      active
+                        ? "bg-white/25"
+                        : "bg-white/5 group-hover:bg-white/10"
+                    }`}
+                  >
+                    <Icon size={17} aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0 flex-1">{item.label}</span>
+                </Link>
+              );
+            })}
+          </div>
         );
       })}
     </nav>
   );
 
   return (
-    <div className="bg-off-white min-h-screen lg:grid lg:grid-cols-[288px_1fr]">
-      <aside className="bg-deep-navy sticky top-0 hidden h-screen flex-col border-r border-white/5 px-5 py-6 lg:flex">
+    <div className="bg-off-white min-h-screen lg:grid lg:grid-cols-[288px_minmax(0,1fr)]">
+      <aside className="bg-deep-navy sticky top-0 hidden h-dvh flex-col border-r border-white/5 px-5 py-6 lg:flex">
         <div className="px-1">
           <Brand
             variant="footer"
@@ -158,14 +193,9 @@ export function AdminShell({
           />
         </div>
 
-        <div className="mt-9 px-2">
-          <p className="text-[10px] font-extrabold tracking-[0.18em] text-white/35 uppercase">
-            Workspace
-          </p>
-        </div>
         {navigationList}
 
-        <div className="mt-auto rounded-2xl border border-white/10 bg-white/5 p-4">
+        <div className="mt-4 shrink-0 rounded-2xl border border-white/10 bg-white/5 p-4">
           <div className="flex min-w-0 items-center gap-3">
             <div className="relative size-10 shrink-0 overflow-hidden rounded-xl border border-white/15 bg-white/10">
               <Image
@@ -256,11 +286,12 @@ export function AdminShell({
         aria-hidden="true"
       />
       <aside
-        className={`bg-deep-navy fixed inset-y-0 left-0 z-[60] w-[min(88vw,330px)] border-r border-white/10 p-5 shadow-2xl transition-transform lg:hidden ${
+        className={`bg-deep-navy fixed inset-y-0 left-0 z-[60] flex w-[min(88vw,330px)] flex-col border-r border-white/10 p-5 shadow-2xl transition-transform lg:hidden ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
         aria-label="Mobile admin navigation"
         aria-hidden={!open}
+        inert={!open}
       >
         <div className="flex items-center justify-between">
           <Brand
@@ -277,17 +308,12 @@ export function AdminShell({
             <X size={20} />
           </button>
         </div>
-        <div className="mt-8 px-2">
-          <p className="text-[10px] font-extrabold tracking-[0.18em] text-white/35 uppercase">
-            Workspace
-          </p>
-        </div>
         {navigationList}
         <button
           type="button"
           disabled={loggingOut}
           onClick={logout}
-          className="mt-8 flex w-full items-center justify-center gap-3 rounded-xl border border-white/10 bg-white/5 px-3 py-3 text-sm font-semibold text-white/80 transition hover:bg-white/10 disabled:opacity-50"
+          className="mt-4 flex w-full shrink-0 items-center justify-center gap-3 rounded-xl border border-white/10 bg-white/5 px-3 py-3 text-sm font-semibold text-white/80 transition hover:bg-white/10 disabled:opacity-50"
         >
           <LogOut size={18} aria-hidden="true" />
           {loggingOut ? "Signing out…" : "Logout"}

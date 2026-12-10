@@ -1,5 +1,4 @@
 import { ConnectTeamsButton } from "./connect-button";
-import Link from "next/link";
 import { requireAdminUser } from "@/lib/admin/auth";
 import { getConnection } from "@/lib/mentorship/meetings/connection";
 import {
@@ -52,12 +51,6 @@ export default async function TeamsSettingsPage({
     "bg-navy rounded-lg px-4 py-2 text-sm font-semibold text-white";
   return (
     <div className="max-w-3xl space-y-5">
-      <Link
-        href="/admin/mentorship"
-        className="text-navy font-semibold underline"
-      >
-        Mentorship applications
-      </Link>
       <h1 className="text-navy text-3xl font-extrabold">Microsoft Teams</h1>
       {unavailable && (
         <p role="alert">
