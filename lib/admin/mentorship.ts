@@ -23,15 +23,19 @@ export type MentorshipApplication = {
   updatedAt: string;
 };
 
-export async function getMentorshipApplications() {
+export async function getMentorshipApplications(
+  status?: MentorshipApplicationStatus,
+) {
   const supabase = await createClient();
-  const { data, error } = await supabase
+  let query = supabase
     .from("mentorship_applications")
     .select(
       "id,name,email,phone,professional_role,selected_package,linked_user_id,experience_level,education,reason_for_applying,career_goals,additional_information,status,created_at,updated_at",
     )
     .order("created_at", { ascending: false })
     .limit(100);
+  if (status) query = query.eq("status", status);
+  const { data, error } = await query;
 
   if (error) throw new Error(error.message);
 

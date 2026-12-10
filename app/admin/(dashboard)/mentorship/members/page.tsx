@@ -93,12 +93,6 @@ export default async function MembersPage({
 
   return (
     <div className="space-y-5">
-      <Link
-        href="/admin/mentorship"
-        className="text-navy font-semibold underline"
-      >
-        Mentorship applications
-      </Link>
       <h1 className="text-navy text-3xl font-extrabold">Member directory</h1>
       <form className="flex flex-wrap items-end gap-3">
         <label className="grid gap-1">
@@ -124,141 +118,160 @@ export default async function MembersPage({
         </label>
         <button className="bg-navy rounded px-4 py-2 text-white">Search</button>
       </form>
-      <ul className="space-y-2">
-        {!members.data.length && <li>No members match your search.</li>}
-        {members.data.map((row) => {
-          const application = Array.isArray(row.application)
-            ? row.application[0]
-            : row.application;
-          return (
-            <li
-              key={row.id}
-              className="border-line rounded border bg-white p-3"
-            >
-              <Link
-                href={url(page, row.id)}
-                prefetch={false}
-                className="text-navy font-semibold underline"
-              >
-                {application?.name ?? application?.email ?? row.id}
-              </Link>
-              {application?.email && (
-                <span className="ml-3">{application.email}</span>
-              )}
-              <span className="ml-3 capitalize">{row.status}</span>
-            </li>
-          );
-        })}
-      </ul>
-      <nav aria-label="Member directory pages" className="flex gap-4">
-        {page > 1 && (
-          <Link href={url(page - 1)} className="underline">
-            Previous page
-          </Link>
-        )}
-        {(members.count ?? 0) > page * pageSize && (
-          <Link href={url(page + 1)} className="underline">
-            Next page
-          </Link>
-        )}
-      </nav>
-      {member && (
-        <section className="border-line space-y-4 rounded-xl border bg-white p-5">
-          <h2 className="text-navy text-xl font-bold">
-            {memberApplication?.name || memberApplication?.email}
-          </h2>
-          <p>{memberApplication?.email}</p>
-          <p>
-            {member.package} programme. Application {memberApplication?.status}.
-          </p>
-          <p>
-            Enrolled{" "}
-            {new Date(member.enrolled_at).toLocaleDateString("en-GB", {
-              timeZone: "Africa/Lagos",
-            })}
-          </p>
-          {filters.saved === "1" && (
-            <p role="status" className="text-green-800">
-              Membership saved.
-            </p>
-          )}
-          <form action={updateMembership} className="space-y-3">
-            <input type="hidden" name="id" value={member.id} />
-            <input type="hidden" name="filterQuery" value={q} />
-            <input type="hidden" name="filterStatus" value={status} />
-            <input type="hidden" name="filterPage" value={page} />
-            <label className="grid gap-1">
-              Status{" "}
-              <select
-                name="status"
-                defaultValue={member.status}
-                className="border-line rounded border p-2"
-              >
-                {statuses.map((value) => (
-                  <option key={value}>{value}</option>
-                ))}
-              </select>
-            </label>
-            <label className="grid gap-1">
-              Cohort{" "}
-              <select
-                name="cohort"
-                defaultValue={member.cohort_id ?? ""}
-                className="border-line rounded border p-2"
-              >
-                <option value="">No cohort</option>
-                {cohorts.data
-                  .filter(
-                    (row) =>
-                      row.id === member.cohort_id ||
-                      (!row.archived_at && row.package === member.package),
-                  )
-                  .map((row) => (
-                    <option key={row.id} value={row.id}>
-                      {row.name}
-                    </option>
-                  ))}
-              </select>
-            </label>
-            <details>
-              <summary className="cursor-pointer font-semibold">
-                Review and confirm changes
-              </summary>
-              <p className="my-2">
-                Pausing or withdrawing a membership immediately removes
-                programme access.
-              </p>
-              <button className="bg-navy rounded px-4 py-2 text-white">
-                Save membership
-              </button>
-            </details>
-          </form>
-          <h3 className="text-navy font-bold">
-            Application and membership history
-          </h3>
-          {!audit?.data?.length && <p>No recent membership changes.</p>}
+      <div
+        className={
+          member
+            ? "grid items-start gap-5 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]"
+            : "space-y-5"
+        }
+      >
+        <div className="min-w-0 space-y-4">
           <ul className="space-y-2">
-            {audit?.data?.map((change) => (
-              <li key={change.id}>
-                <time dateTime={change.changed_at}>
-                  {new Date(change.changed_at).toLocaleString("en-GB", {
-                    timeZone: "Africa/Lagos",
-                  })}
-                </time>
-                {" · "}
-                {change.entity === "mentorship_claim_invitations"
-                  ? (invitationActions[change.operation] ??
-                    "Invitation changed")
-                  : `${change.entity === "mentorship_applications" ? "Application" : "Membership"} · ${change.before_state?.status ?? "Created"} → ${change.after_state?.status ?? "Removed"}`}
-                {change.entity === "mentorship_enrolments" &&
-                  (change.before_state?.cohort_id ?? null) !==
-                    (change.after_state?.cohort_id ?? null) &&
-                  " · Cohort changed"}
-              </li>
-            ))}
+            {!members.data.length && <li>No members match your search.</li>}
+            {members.data.map((row) => {
+              const application = Array.isArray(row.application)
+                ? row.application[0]
+                : row.application;
+              return (
+                <li
+                  key={row.id}
+                  className="border-line rounded border bg-white p-3"
+                >
+                  <Link
+                    href={`${url(page, row.id)}#member-details`}
+                    prefetch={false}
+                    aria-current={member?.id === row.id ? "true" : undefined}
+                    className="text-navy font-semibold underline"
+                  >
+                    {application?.name ?? application?.email ?? row.id}
+                  </Link>
+                  {application?.email && (
+                    <p className="text-muted mt-1 text-sm break-all">
+                      {application.email}
+                    </p>
+                  )}
+                  <span className="text-navy bg-off-white mt-2 inline-flex rounded-full px-2 py-1 text-xs font-semibold capitalize">
+                    {row.status}
+                  </span>
+                </li>
+              );
+            })}
           </ul>
-        </section>
-      )}
+          <nav aria-label="Member directory pages" className="flex gap-4">
+            {page > 1 && (
+              <Link href={url(page - 1)} className="underline">
+                Previous page
+              </Link>
+            )}
+            {(members.count ?? 0) > page * pageSize && (
+              <Link href={url(page + 1)} className="underline">
+                Next page
+              </Link>
+            )}
+          </nav>
+        </div>
+        {member && (
+          <section
+            id="member-details"
+            className="border-line min-w-0 scroll-mt-4 space-y-4 rounded-xl border bg-white p-5"
+          >
+            <h2 className="text-navy text-xl font-bold">
+              {memberApplication?.name || memberApplication?.email}
+            </h2>
+            <p>{memberApplication?.email}</p>
+            <p>
+              {member.package} programme. Application{" "}
+              {memberApplication?.status}.
+            </p>
+            <p>
+              Enrolled{" "}
+              {new Date(member.enrolled_at).toLocaleDateString("en-GB", {
+                timeZone: "Africa/Lagos",
+              })}
+            </p>
+            {filters.saved === "1" && (
+              <p role="status" className="text-green-800">
+                Membership saved.
+              </p>
+            )}
+            <form action={updateMembership} className="space-y-3">
+              <input type="hidden" name="id" value={member.id} />
+              <input type="hidden" name="filterQuery" value={q} />
+              <input type="hidden" name="filterStatus" value={status} />
+              <input type="hidden" name="filterPage" value={page} />
+              <label className="grid gap-1">
+                Status{" "}
+                <select
+                  name="status"
+                  defaultValue={member.status}
+                  className="border-line rounded border p-2"
+                >
+                  {statuses.map((value) => (
+                    <option key={value}>{value}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="grid gap-1">
+                Cohort{" "}
+                <select
+                  name="cohort"
+                  defaultValue={member.cohort_id ?? ""}
+                  className="border-line rounded border p-2"
+                >
+                  <option value="">No cohort</option>
+                  {cohorts.data
+                    .filter(
+                      (row) =>
+                        row.id === member.cohort_id ||
+                        (!row.archived_at && row.package === member.package),
+                    )
+                    .map((row) => (
+                      <option key={row.id} value={row.id}>
+                        {row.name}
+                      </option>
+                    ))}
+                </select>
+              </label>
+              <details>
+                <summary className="cursor-pointer font-semibold">
+                  Review and confirm changes
+                </summary>
+                <p className="my-2">
+                  Pausing or withdrawing a membership immediately removes
+                  programme access.
+                </p>
+                <button className="bg-navy rounded px-4 py-2 text-white">
+                  Save membership
+                </button>
+              </details>
+            </form>
+            <h3 className="text-navy font-bold">
+              Application and membership history
+            </h3>
+            {!audit?.data?.length && <p>No recent membership changes.</p>}
+            <ul className="space-y-2">
+              {audit?.data?.map((change) => (
+                <li key={change.id}>
+                  <time dateTime={change.changed_at}>
+                    {new Date(change.changed_at).toLocaleString("en-GB", {
+                      timeZone: "Africa/Lagos",
+                    })}
+                  </time>
+                  {" · "}
+                  {change.entity === "mentorship_claim_invitations"
+                    ? (invitationActions[change.operation] ??
+                      "Invitation changed")
+                    : `${change.entity === "mentorship_applications" ? "Application" : "Membership"} · ${change.before_state?.status ?? "Created"} → ${change.after_state?.status ?? "Removed"}`}
+                  {change.entity === "mentorship_enrolments" &&
+                    (change.before_state?.cohort_id ?? null) !==
+                      (change.after_state?.cohort_id ?? null) &&
+                    " · Cohort changed"}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
     </div>
   );
 }

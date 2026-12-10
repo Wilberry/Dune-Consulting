@@ -21,14 +21,20 @@ function formatDate(value: string) {
   }).format(new Date(value));
 }
 
-export default async function AdminMentorshipPage() {
+export default async function AdminMentorshipPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ status?: string }>;
+}) {
   await requireAdminUser();
+  const { status } = await searchParams;
+  const filter = statuses.find((item) => item.value === status)?.value;
 
   let applications: Awaited<ReturnType<typeof getMentorshipApplications>> = [];
   let loadError = false;
 
   try {
-    applications = await getMentorshipApplications();
+    applications = await getMentorshipApplications(filter);
   } catch {
     loadError = true;
   }
@@ -37,9 +43,6 @@ export default async function AdminMentorshipPage() {
     <div className="mx-auto max-w-7xl">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-amber-text text-xs font-extrabold tracking-[0.16em] uppercase">
-            Programme Applications
-          </p>
           <h1 className="text-navy mt-2 text-3xl font-extrabold">
             Mentorship Applications
           </h1>
@@ -48,29 +51,29 @@ export default async function AdminMentorshipPage() {
             candidate&apos;s progress status current.
           </p>
         </div>
-        <Link
-          href="/admin/mentorship/members"
-          className="text-navy text-sm font-semibold underline"
-        >
-          Member directory
-        </Link>
-        <Link
-          href="/admin/mentorship/programme"
-          className="text-navy text-sm font-semibold underline"
-        >
-          Manage programme content
-        </Link>
-        <Link
-          href="/admin/mentorship/teams"
-          className="text-navy text-sm font-semibold underline"
-        >
-          Microsoft Teams
-        </Link>
         <div className="border-line rounded-lg border bg-white px-4 py-3 text-sm">
-          <span className="text-muted">Stored applications</span>{" "}
+          <span className="text-muted">Applications shown</span>{" "}
           <strong className="text-navy">{applications.length}</strong>
         </div>
       </div>
+
+      <nav
+        aria-label="Application status filter"
+        className="border-line mt-5 flex flex-wrap gap-1.5 rounded-xl border bg-white p-2"
+      >
+        {[{ value: "", label: "All applications" }, ...statuses].map(
+          ({ value, label }) => (
+            <Link
+              key={value}
+              href={value ? `?status=${value}` : "/admin/mentorship"}
+              aria-current={(filter ?? "") === value ? "page" : undefined}
+              className="text-navy hover:bg-off-white aria-[current=page]:bg-amber/20 inline-flex min-h-10 items-center rounded-lg px-3 text-sm font-semibold"
+            >
+              {label}
+            </Link>
+          ),
+        )}
+      </nav>
 
       {loadError ? (
         <div
@@ -82,7 +85,11 @@ export default async function AdminMentorshipPage() {
         </div>
       ) : applications.length === 0 ? (
         <div className="border-line mt-8 rounded-xl border bg-white p-8 text-center">
-          <h2 className="text-navy text-lg font-bold">No applications yet</h2>
+          <h2 className="text-navy text-lg font-bold">
+            {filter
+              ? "No applications match this status"
+              : "No applications yet"}
+          </h2>
           <p className="text-muted mt-2 text-sm">
             New mentorship applications will appear here after they are recorded
             from the public programme page.
@@ -165,24 +172,29 @@ export default async function AdminMentorshipPage() {
                     </div>
                   </dl>
 
-                  <div className="bg-off-white mt-5 rounded-lg p-4">
-                    <h3 className="text-navy text-sm font-bold">
-                      Reason for applying
-                    </h3>
-                    <p className="text-ink mt-2 text-sm leading-6 whitespace-pre-wrap">
-                      {application.reasonForApplying || "Not provided"}
-                    </p>
-                  </div>
-
-                  <div className="border-line mt-4 rounded-lg border p-4">
-                    <h3 className="text-navy text-sm font-bold">
-                      Career goals
-                    </h3>
-                    <p className="text-ink mt-2 text-sm leading-6 whitespace-pre-wrap">
-                      {application.careerGoals || "Not provided"}
-                    </p>
-                  </div>
-
+                  <details className="border-line bg-off-white mt-4 rounded-lg border p-3">
+                    <summary className="text-navy cursor-pointer text-sm font-semibold">
+                      Application statements
+                    </summary>
+                    <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                      <div>
+                        <h3 className="text-navy text-sm font-bold">
+                          Reason for applying
+                        </h3>
+                        <p className="text-ink mt-2 text-sm leading-6 whitespace-pre-wrap">
+                          {application.reasonForApplying || "Not provided"}
+                        </p>
+                      </div>
+                      <div>
+                        <h3 className="text-navy text-sm font-bold">
+                          Career goals
+                        </h3>
+                        <p className="text-ink mt-2 text-sm leading-6 whitespace-pre-wrap">
+                          {application.careerGoals || "Not provided"}
+                        </p>
+                      </div>
+                    </div>
+                  </details>
                   {application.additionalInformation && (
                     <div className="border-line mt-4 rounded-lg border p-4">
                       <h3 className="text-navy text-sm font-bold">

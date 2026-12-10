@@ -139,9 +139,17 @@ test.describe("local membership platform", () => {
       .getByRole("button", { name: /link accepted application/i })
       .click();
     await expect(page).toHaveURL(/membership=activated/);
-    await expect(page.getByRole("link", { name: "My classes" })).toBeVisible();
+    await expect(
+      page
+        .getByRole("navigation", { name: "Member dashboard" })
+        .getByRole("link", { name: "My classes", exact: true }),
+    ).toBeVisible();
     await page.reload();
-    await expect(page.getByRole("link", { name: "My classes" })).toBeVisible();
+    await expect(
+      page
+        .getByRole("navigation", { name: "Member dashboard" })
+        .getByRole("link", { name: "My classes", exact: true }),
+    ).toBeVisible();
     await page.getByRole("link", { name: "Calendar", exact: true }).click();
     await expect(
       page.getByRole("heading", { name: "Calendar", exact: true }),
@@ -162,7 +170,7 @@ test.describe("local membership platform", () => {
     ).toEqual([]);
 
     await page.goto("/dashboard");
-    await page.getByRole("button", { name: "Logout" }).click();
+    await page.getByRole("button", { name: "Sign out" }).click();
     await expect(page).toHaveURL(/\/dashboard\/login/);
     await page.getByRole("link", { name: "Forgot your password?" }).click();
     await expect(
@@ -200,7 +208,11 @@ test.describe("local membership platform", () => {
     expect(suspension.error).toBeNull();
     await page.goto("/dashboard/programme/classes");
     await expect(page).toHaveURL(/\/dashboard$/);
-    await expect(page.getByRole("link", { name: "My classes" })).toHaveCount(0);
+    await expect(
+      page
+        .getByRole("navigation", { name: "Member dashboard" })
+        .getByRole("link", { name: "My classes", exact: true }),
+    ).toHaveCount(0);
     info.annotations.push({
       type: "provider",
       description:
@@ -217,7 +229,7 @@ test.describe("local membership platform", () => {
     await signIn(page, adminEmail, staffPassword);
     await page.goto("/admin/mentorship/programme");
     await expect(
-      page.getByRole("heading", { name: "Manage programme content" }),
+      page.getByRole("heading", { name: "Cohorts", level: 1 }),
     ).toBeVisible();
     const marker = randomBytes(4).toString("hex");
     const cohort = `Field safety ${marker}`;
