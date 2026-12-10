@@ -89,7 +89,7 @@ export default async function ProgrammePage({
                   <article
                     key={item.id}
                     id={`class-${item.id}`}
-                    className="space-y-2 rounded-xl border border-slate-200 bg-white p-5"
+                    className="scroll-mt-24 space-y-2 rounded-xl border border-slate-200 bg-white p-5"
                   >
                     <h3 className="text-navy text-lg font-bold">
                       {item.title}

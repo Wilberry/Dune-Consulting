@@ -183,8 +183,8 @@ export function AdminShell({
   );
 
   return (
-    <div className="bg-off-white min-h-screen lg:grid lg:grid-cols-[288px_1fr]">
-      <aside className="bg-deep-navy sticky top-0 hidden h-screen flex-col border-r border-white/5 px-5 py-6 lg:flex">
+    <div className="bg-off-white min-h-screen lg:grid lg:grid-cols-[288px_minmax(0,1fr)]">
+      <aside className="bg-deep-navy sticky top-0 hidden h-dvh flex-col border-r border-white/5 px-5 py-6 lg:flex">
         <div className="px-1">
           <Brand
             variant="footer"

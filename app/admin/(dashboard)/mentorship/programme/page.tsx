@@ -339,7 +339,7 @@ export default async function ProgrammeAdminPage({
         </section>
         <div
           id="programme-editor"
-          className="border-line min-w-0 scroll-mt-4 space-y-4 rounded-xl border bg-white p-5"
+          className="border-line min-w-0 scroll-mt-24 space-y-4 rounded-xl border bg-white p-5"
         >
           <h2 className="text-navy text-xl font-bold">
             {item ? "Edit" : "Create"} {itemLabel}

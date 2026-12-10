@@ -186,9 +186,6 @@ export default async function AdminDashboardPage({
                   What needs your attention
                 </h2>
               </div>
-              <p className="text-muted hidden text-sm sm:block">
-                Current Supabase records
-              </p>
             </div>
 
             <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

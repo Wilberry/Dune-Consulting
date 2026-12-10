@@ -62,7 +62,7 @@ export function TestimonialManager({ items }: { items: Testimonial[] }) {
                 id="testimonial-name"
                 name="name"
                 defaultValue={draftItem?.name ?? ""}
-                placeholder="Amina Yusuf"
+
                 required
                 maxLength={120}
                 className="border-line text-ink mt-2 w-full rounded-lg border bg-white px-4 py-3"
@@ -79,7 +79,7 @@ export function TestimonialManager({ items }: { items: Testimonial[] }) {
                 id="testimonial-role"
                 name="role"
                 defaultValue={draftItem?.role ?? ""}
-                placeholder="HSE Graduate"
+
                 required
                 maxLength={120}
                 className="border-line text-ink mt-2 w-full rounded-lg border bg-white px-4 py-3"
@@ -98,7 +98,7 @@ export function TestimonialManager({ items }: { items: Testimonial[] }) {
               id="testimonial-image"
               name="image"
               defaultValue={draftItem?.image ?? ""}
-              placeholder="https://example.com/clientphoto.jpg"
+
               maxLength={500}
               className="border-line text-ink mt-2 w-full rounded-lg border bg-white px-4 py-3"
             />

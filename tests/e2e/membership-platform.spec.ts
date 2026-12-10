@@ -20,6 +20,13 @@ test.describe("local membership platform", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
   });
 
+  async function openMemberNavigation(page: Page) {
+    const menu = page.getByRole("button", { name: "Open mentee navigation" });
+    await page.waitForLoadState("networkidle");
+    if (await menu.isVisible()) await menu.click();
+    return page.getByRole("navigation", { name: "Member dashboard" });
+  }
+
   async function signIn(page: Page, email: string, password: string) {
     await page.goto("/dashboard/login");
     await page.getByLabel("Email address").fill(email);
@@ -140,17 +147,22 @@ test.describe("local membership platform", () => {
       .click();
     await expect(page).toHaveURL(/membership=activated/);
     await expect(
-      page
-        .getByRole("navigation", { name: "Member dashboard" })
-        .getByRole("link", { name: "My classes", exact: true }),
+      (await openMemberNavigation(page)).getByRole("link", {
+        name: "My classes",
+        exact: true,
+      }),
     ).toBeVisible();
     await page.reload();
     await expect(
-      page
-        .getByRole("navigation", { name: "Member dashboard" })
-        .getByRole("link", { name: "My classes", exact: true }),
+      (await openMemberNavigation(page)).getByRole("link", {
+        name: "My classes",
+        exact: true,
+      }),
     ).toBeVisible();
-    await page.getByRole("link", { name: "Calendar", exact: true }).click();
+    await page
+      .getByRole("navigation", { name: "Member dashboard" })
+      .getByRole("link", { name: "Calendar", exact: true })
+      .click();
     await expect(
       page.getByRole("heading", { name: "Calendar", exact: true }),
     ).toBeVisible();
@@ -170,6 +182,7 @@ test.describe("local membership platform", () => {
     ).toEqual([]);
 
     await page.goto("/dashboard");
+    await openMemberNavigation(page);
     await page.getByRole("button", { name: "Sign out" }).click();
     await expect(page).toHaveURL(/\/dashboard\/login/);
     await page.getByRole("link", { name: "Forgot your password?" }).click();
@@ -209,9 +222,10 @@ test.describe("local membership platform", () => {
     await page.goto("/dashboard/programme/classes");
     await expect(page).toHaveURL(/\/dashboard$/);
     await expect(
-      page
-        .getByRole("navigation", { name: "Member dashboard" })
-        .getByRole("link", { name: "My classes", exact: true }),
+      (await openMemberNavigation(page)).getByRole("link", {
+        name: "My classes",
+        exact: true,
+      }),
     ).toHaveCount(0);
     info.annotations.push({
       type: "provider",
@@ -313,6 +327,21 @@ test.describe("local membership platform", () => {
       timeout: 15000,
     });
 
+    await page.goto(
+      `/admin/mentorship/programme?section=calendar&date=${starts.toISOString().slice(0, 10)}`,
+    );
+    const adminCalendar = page.getByRole("region", { name: "Class schedule" });
+    await expect(
+      adminCalendar.getByRole("link", { name: classTitle }),
+    ).toHaveAttribute("href", /section=classes&edit=/);
+    await adminCalendar.getByRole("link", { name: /^day$/i }).click();
+    await expect(
+      adminCalendar.getByRole("link", { name: classTitle }),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));
+
     const jobSecret = process.env.MENTORSHIP_JOB_SECRET;
     if (jobSecret) {
       const tick = await page.request.post("/api/mentorship/jobs", {
@@ -327,6 +356,21 @@ test.describe("local membership platform", () => {
     await expect(
       page.getByRole("heading", { name: classTitle, exact: true }),
     ).toBeVisible();
+    await page.goto(
+      `/dashboard/programme/calendar?date=${starts.toISOString().slice(0, 10)}`,
+    );
+    const memberCalendar = page.getByRole("region", { name: "Class schedule" });
+    await expect(
+      memberCalendar.getByRole("link", { name: classTitle }),
+    ).toHaveAttribute("href", /\/dashboard\/programme\/classes#class-/);
+    await memberCalendar.getByRole("link", { name: /^agenda$/i }).click();
+    await expect(
+      memberCalendar.getByRole("link", { name: classTitle }),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));
+
     if (jobSecret) {
       await page.goto("/dashboard/notifications");
       await expect(

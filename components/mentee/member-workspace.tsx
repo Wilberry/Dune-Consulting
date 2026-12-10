@@ -1,8 +1,26 @@
-import type { ReactNode } from "react";
-import { LogOut } from "lucide-react";
+"use client";
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { GraduationCap, LogOut, Menu, X } from "lucide-react";
 import { logoutMentee } from "@/app/dashboard/actions";
 import { Brand } from "@/components/layout/brand";
 import { MemberNavigation } from "./member-navigation";
+
+function SignOut() {
+  return (
+    <form
+      action={logoutMentee}
+      className="shrink-0 border-t border-white/15 pt-3"
+    >
+      <button
+        type="submit"
+        className="focus-visible:outline-amber flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-white/80 hover:bg-white/10 focus-visible:outline-2"
+      >
+        <LogOut size={17} aria-hidden="true" /> Sign out
+      </button>
+    </form>
+  );
+}
 
 export function MemberWorkspace({
   current,
@@ -15,43 +33,85 @@ export function MemberWorkspace({
   unread?: number;
   children: ReactNode;
 }) {
+  const drawer = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const closeOnDesktop = (event: MediaQueryListEvent) => {
+      if (event.matches) drawer.current?.close();
+    };
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, []);
+  const navigation = { current, active, unread };
+  const close = () => drawer.current?.close();
+
   return (
-    <div className="bg-off-white min-h-screen lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
-      <aside className="bg-deep-navy px-3 py-3 text-white sm:px-6 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:gap-7 lg:overflow-y-auto lg:p-5">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 lg:mb-0">
-          <Brand
-            variant="footer"
-            logoClassName="h-8 w-auto lg:h-10"
-            textClassName="text-sm"
-          />
-          <form action={logoutMentee} className="lg:hidden">
-            <button
-              type="submit"
-              className="flex min-h-10 items-center gap-2 rounded-lg px-2 text-xs font-semibold text-white/85 hover:bg-white/10"
-            >
-              <LogOut size={15} aria-hidden="true" /> Sign out
-            </button>
-          </form>
-        </div>
-        <MemberNavigation current={current} active={active} unread={unread} />
-        <form
-          action={logoutMentee}
-          className="mt-auto hidden border-t border-white/15 pt-4 lg:block"
-        >
-          <button
-            type="submit"
-            className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-sm font-semibold text-white/85 hover:bg-white/10"
-          >
-            <LogOut size={16} aria-hidden="true" /> Sign out
-          </button>
-        </form>
+    <div className="bg-off-white min-h-screen lg:grid lg:grid-cols-[288px_minmax(0,1fr)]">
+      <aside className="bg-deep-navy sticky top-0 hidden h-dvh flex-col gap-5 border-r border-white/5 px-5 py-6 text-white lg:flex">
+        <Brand
+          variant="footer"
+          logoClassName="h-10 w-auto"
+          textClassName="text-base"
+        />
+        <MemberNavigation {...navigation} />
+        <SignOut />
       </aside>
-      <main
-        id="main-content"
-        className="min-w-0 px-4 py-6 sm:px-8 sm:py-8 xl:px-12"
+
+      <div className="min-w-0">
+        <header className="border-line sticky top-0 z-40 flex min-h-16 items-center gap-3 border-b bg-white/95 px-4 backdrop-blur sm:px-6 lg:hidden">
+          <button
+            type="button"
+            aria-label="Open mentee navigation"
+            aria-controls="mentee-navigation"
+            aria-expanded={open}
+            className="border-line text-navy hover:bg-off-white grid size-11 shrink-0 place-items-center rounded-xl border"
+            onClick={() => {
+              drawer.current?.showModal();
+              setOpen(true);
+            }}
+          >
+            <Menu size={21} aria-hidden="true" />
+          </button>
+          <span className="text-navy flex items-center gap-2 text-sm font-bold">
+            <GraduationCap size={18} aria-hidden="true" /> Mentee workspace
+          </span>
+        </header>
+        <main
+          id="main-content"
+          className="min-w-0 px-4 py-6 sm:px-8 sm:py-8 xl:px-12"
+        >
+          <div className="mx-auto max-w-6xl space-y-6">{children}</div>
+        </main>
+      </div>
+
+      <dialog
+        ref={drawer}
+        id="mentee-navigation"
+        aria-label="Mentee navigation"
+        onClose={() => setOpen(false)}
+        className="bg-deep-navy m-0 h-dvh max-h-none w-[min(88vw,330px)] max-w-none p-0 text-white shadow-2xl backdrop:bg-slate-950/60"
       >
-        <div className="mx-auto max-w-6xl space-y-6">{children}</div>
-      </main>
+        <div className="flex h-full flex-col gap-5 p-5">
+          <div className="flex items-center justify-between gap-2">
+            <Brand
+              variant="footer"
+              logoClassName="h-9 w-auto"
+              textClassName="text-sm"
+            />
+            <button
+              type="button"
+              onClick={close}
+              aria-label="Close mentee navigation"
+              className="grid size-11 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/5"
+            >
+              <X size={20} aria-hidden="true" />
+            </button>
+          </div>
+          <MemberNavigation {...navigation} onNavigate={close} />
+          <SignOut />
+        </div>
+      </dialog>
     </div>
   );
 }

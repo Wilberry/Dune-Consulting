@@ -21,3 +21,10 @@ No data contract or deployment change is required for the redesign.
 - Four Chromium membership cases passed against disposable local Supabase services at desktop and mobile widths. They cover email verification, invitation activation, session persistence, password recovery, suspension, editor access restrictions, cohort assignment, class publication and member visibility. The member calendar also passed the suite's serious and critical WCAG checks.
 - The dashboard regression run used the existing browser suite with the optional reminder-worker exercise disabled. The suite first returned HTTP 503 from that worker in the local fixture environment. Worker execution and live providers were outside this dashboard change.
 - Signed-in browser checks covered 12 routes at 1440 px and 390 px. Each view rendered without document overflow. The mentee routes exposed one active navigation link, and the staff mentorship menu remained visible on its checked pages.
+
+## Sidebar and calendar follow-up
+
+- The mentee sidebar follows the admin navigation pattern with Workspace, Learning, Updates, and Account groups. On smaller screens it opens from a compact header as a modal drawer. Escape closes the drawer and focus returns to its trigger.
+- Both calendars share a seven-column layout where the calendar has sufficient space and a chronological list on narrower screens. Date controls, class status, and timezone remain visible. Staff can open a specific date, create a class, and navigate to its editor. Mentees retain access to assigned class details and authorised Teams links.
+- Removed the sample testimonial name, role, and photo URL from the admin interface, and removed the database implementation label from the admin overview. Signed-in and sign-in screens in the responsive sweep contained no visible demo labels.
+- A production-mode build was reviewed at 320, 390, 768, 1024, and 1440 px. The browser sweep used disposable local accounts and records. Its calendar checks reported zero serious or critical WCAG 2 A/AA violations. The current live production routes redirected unauthenticated visitors to their respective sign-in pages.
