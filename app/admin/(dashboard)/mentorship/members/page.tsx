@@ -2,7 +2,13 @@ import Link from "next/link";
 import { z } from "zod";
 import { requireAdminUser } from "@/lib/admin/auth";
 import { createClient } from "@/lib/supabase/server";
-import { updateMembership } from "./actions";
+import {
+  changeMemberCertificate,
+  updateMembership,
+  upgradeMemberPlan,
+} from "./actions";
+import { PlanUpgradeForm } from "@/components/mentee/plan-upgrade-form";
+import { MemberCertificateForm } from "@/components/admin/member-certificate-form";
 
 const statuses = [
   "pending",
@@ -74,15 +80,27 @@ export default async function MembersPage({
   if (members.error || cohorts.error || selected?.error)
     throw new Error("Members could not be loaded.");
   const member = selected?.data;
-  const audit = member
-    ? await supabase
-        .from("mentorship_audit")
-        .select("id,entity,changed_at,operation,before_state,after_state")
-        .in("entity_id", [member.id, member.application_id])
-        .order("changed_at", { ascending: false })
-        .limit(50)
-    : null;
-  if (audit?.error) throw new Error("Member history could not be loaded.");
+  const [audit, certificate] = member
+    ? await Promise.all([
+        supabase
+          .from("mentorship_audit")
+          .select("id,entity,changed_at,operation,before_state,after_state")
+          .in("entity_id", [member.id, member.application_id])
+          .order("changed_at", { ascending: false })
+          .limit(50),
+        supabase
+          .from("mentorship_certificates")
+          .select("id,recipient_name")
+          .eq("enrolment_id", member.id)
+          .is("revoked_at", null)
+          .maybeSingle(),
+      ])
+    : [null, null];
+  const certificateSchemaMissing =
+    certificate?.error?.code === "PGRST205" ||
+    certificate?.error?.code === "42P01";
+  if (audit?.error || (certificate?.error && !certificateSchemaMissing))
+    throw new Error("Member history could not be loaded.");
   const memberApplication =
     member &&
     (Array.isArray(member.application)
@@ -245,6 +263,68 @@ export default async function MembersPage({
                 </button>
               </details>
             </form>
+            {member.status === "active" && !certificateSchemaMissing && (
+              <section
+                className="border-line space-y-3 border-t pt-4"
+                aria-labelledby="member-plan"
+              >
+                <h3 id="member-plan" className="text-navy font-bold">
+                  Mentorship plan
+                </h3>
+                <p className="text-muted text-sm">
+                  Upgrades take effect immediately and keep the current cohort
+                  assignment.
+                </p>
+                <PlanUpgradeForm
+                  key={member.id}
+                  current={member.package}
+                  action={upgradeMemberPlan.bind(null, member.id)}
+                  staff
+                />
+              </section>
+            )}
+            <section
+              className="border-line space-y-3 border-t pt-4"
+              aria-labelledby="member-certificate"
+            >
+              <h3 id="member-certificate" className="text-navy font-bold">
+                Completion certificate
+              </h3>
+              {certificateSchemaMissing ? (
+                <p className="text-muted text-sm">
+                  Certificate issuance will be available after the database
+                  update.
+                </p>
+              ) : member.status !== "completed" ? (
+                <p className="text-muted text-sm">
+                  Mark the membership as completed once the mentee has fulfilled
+                  the programme requirements.
+                </p>
+              ) : (
+                <>
+                  <p>
+                    Recipient:{" "}
+                    <strong>
+                      {certificate?.data?.recipient_name ??
+                        memberApplication?.name}
+                    </strong>
+                  </p>
+                  {certificate?.data && (
+                    <Link
+                      href={`/certificates/verify/${certificate.data.id}`}
+                      className="text-navy font-semibold underline"
+                    >
+                      Open verification page
+                    </Link>
+                  )}
+                  <MemberCertificateForm
+                    key={member.id}
+                    issued={Boolean(certificate?.data)}
+                    action={changeMemberCertificate.bind(null, member.id)}
+                  />
+                </>
+              )}
+            </section>
             <h3 className="text-navy font-bold">
               Application and membership history
             </h3>
@@ -266,6 +346,11 @@ export default async function MembersPage({
                     (change.before_state?.cohort_id ?? null) !==
                       (change.after_state?.cohort_id ?? null) &&
                     " · Cohort changed"}
+                  {change.entity === "mentorship_enrolments" &&
+                    change.before_state?.package &&
+                    change.before_state.package !==
+                      change.after_state?.package &&
+                    ` · Plan upgraded to ${change.after_state?.package}`}
                 </li>
               ))}
             </ul>

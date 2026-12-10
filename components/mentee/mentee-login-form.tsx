@@ -4,14 +4,18 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useHydrated } from "@/lib/auth/use-hydrated";
+import { mentorshipPlans, type mentorshipPlan } from "@/lib/mentorship/plans";
+import type { z } from "zod";
 import { createClient } from "@/lib/supabase/client";
 
 export function MenteeLoginForm({
   initialMode = "signin",
   verificationFailed = false,
+  initialPlan = "Foundation",
 }: {
   initialMode?: "signin" | "signup";
   verificationFailed?: boolean;
+  initialPlan?: z.infer<typeof mentorshipPlan>;
 }) {
   const router = useRouter();
   const hydrated = useHydrated();
@@ -22,6 +26,8 @@ export function MenteeLoginForm({
       : null,
   );
   const [loading, setLoading] = useState(false);
+  const [legacyVerification, setLegacyVerification] =
+    useState(verificationFailed);
   const [showPassword, setShowPassword] = useState(false);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -63,25 +69,31 @@ export function MenteeLoginForm({
             : "If this account needs verification, check your inbox for a new link.",
         );
       } else if (mode === "signup") {
-        const { data, error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: {
-            emailRedirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
-          },
+        const response = await fetch("/api/mentorship/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email,
+            password,
+            name: formData.get("name"),
+            phone: formData.get("phone"),
+            plan: formData.get("plan"),
+            website: formData.get("website"),
+          }),
         });
-
-        if (error) {
+        const result = await response.json();
+        if (!response.ok) {
           setMessage(
-            "Account registration is unavailable. Check your details or try again later.",
+            result.message ?? "Registration is temporarily unavailable.",
           );
-        } else if (!data.session) {
-          setMessage(
-            "If registration is available for this email, check your inbox for a verification link. An account alone does not grant enrolment.",
-          );
-        } else {
+        } else if (result.status === "signed-in") {
           router.replace("/dashboard");
           router.refresh();
+        } else {
+          setMode("signin");
+          setMessage(
+            "Your account and enrolment are ready. Sign in to open your dashboard.",
+          );
         }
       } else {
         const { error } = await supabase.auth.signInWithPassword({
@@ -90,8 +102,12 @@ export function MenteeLoginForm({
         });
 
         if (error) {
+          const needsVerification = error.code === "email_not_confirmed";
+          setLegacyVerification(needsVerification);
           setMessage(
-            "Your credentials are incorrect or the account is not verified.",
+            needsVerification
+              ? "This older account still needs email verification. Request a new link or contact Dune Consulting."
+              : "The email or password is incorrect. Try again or use password recovery.",
           );
         } else {
           router.replace("/dashboard");
@@ -121,7 +137,7 @@ export function MenteeLoginForm({
           <p className="text-muted mt-3 text-sm leading-6">
             {mode === "signin"
               ? "Sign in with your existing Dune Consulting account."
-              : "Register using the email on your application. Staff approval and a private invitation are still required for enrolment."}
+              : "Choose your plan and start using your dashboard as soon as you register. No payment is collected during registration."}
           </p>
 
           <form
@@ -130,6 +146,49 @@ export function MenteeLoginForm({
             onSubmit={handleSubmit}
             noValidate
           >
+            {mode === "signup" && (
+              <>
+                <label className="text-navy block text-sm font-bold">
+                  Full name
+                  <input
+                    name="name"
+                    autoComplete="name"
+                    maxLength={120}
+                    required
+                    className="border-line text-ink mt-2 w-full rounded-lg border px-4 py-3"
+                  />
+                </label>
+                <label className="text-navy block text-sm font-bold">
+                  Phone number
+                  <input
+                    name="phone"
+                    type="tel"
+                    autoComplete="tel"
+                    maxLength={32}
+                    required
+                    className="border-line text-ink mt-2 w-full rounded-lg border px-4 py-3"
+                  />
+                </label>
+                <label className="text-navy block text-sm font-bold">
+                  Mentorship plan
+                  <select
+                    name="plan"
+                    defaultValue={initialPlan}
+                    className="border-line text-ink mt-2 w-full rounded-lg border bg-white px-4 py-3"
+                  >
+                    {mentorshipPlans.map((plan) => (
+                      <option key={plan}>{plan}</option>
+                    ))}
+                  </select>
+                </label>
+                <div hidden>
+                  <label>
+                    Website
+                    <input name="website" tabIndex={-1} autoComplete="off" />
+                  </label>
+                </div>
+              </>
+            )}
             <div>
               <label
                 htmlFor="mentee-email"
@@ -198,7 +257,7 @@ export function MenteeLoginForm({
                   ? "Sign in to dashboard"
                   : "Create account"}
             </button>
-            {mode === "signin" && (
+            {mode === "signin" && legacyVerification && (
               <button
                 disabled={!hydrated || loading}
                 type="submit"

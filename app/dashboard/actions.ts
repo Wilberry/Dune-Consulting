@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { mentorshipPlan } from "@/lib/mentorship/plans";
 import { requireActiveMentee } from "@/lib/mentorship/dashboard";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -123,4 +124,32 @@ export async function markMenteeNotificationsRead(formData: FormData) {
   const { error } = await update;
   if (error) throw new Error("Notifications could not be updated.");
   revalidatePath("/dashboard", "layout");
+}
+
+export async function upgradeMyMentorshipPlan(
+  _previous: ClaimState,
+  formData: FormData,
+): Promise<ClaimState> {
+  const plan = mentorshipPlan.safeParse(formData.get("plan"));
+  if (!plan.success)
+    return { status: "error", message: "Choose a valid plan." };
+
+  const { enrolment } = await requireActiveMentee();
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("upgrade_mentorship_plan", {
+    target_enrolment: enrolment.id,
+    target_plan: plan.data,
+  });
+  if (error || (data !== "upgraded" && data !== "unchanged")) {
+    return {
+      status: "error",
+      message:
+        "This upgrade is unavailable. Check your current plan and try again.",
+    };
+  }
+  revalidatePath("/dashboard", "layout");
+  return {
+    status: "success",
+    message: `Your ${plan.data} plan is active. No payment was collected.`,
+  };
 }

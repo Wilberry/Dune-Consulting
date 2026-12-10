@@ -113,7 +113,10 @@ export default async function AdminMentorshipPage({
                     </span>
                   </div>
                   <p className="text-muted mt-1 text-sm">
-                    Received {formatDate(application.createdAt)}
+                    {application.directRegistration
+                      ? "Registered directly"
+                      : "Application received"}{" "}
+                    · {formatDate(application.createdAt)}
                   </p>
 
                   <dl className="mt-5 grid gap-x-8 gap-y-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
@@ -208,44 +211,66 @@ export default async function AdminMentorshipPage({
                 </div>
 
                 <div className="w-full shrink-0 xl:w-60">
-                  <form
-                    action={updateMentorshipStatus}
-                    className="border-line bg-off-white w-full rounded-lg border p-4"
-                  >
-                    <input type="hidden" name="id" value={application.id} />
-                    <label
-                      htmlFor={`mentorship-status-${application.id}`}
-                      className="text-navy text-sm font-bold"
-                    >
-                      Application status
-                    </label>
-                    <select
-                      id={`mentorship-status-${application.id}`}
-                      name="status"
-                      defaultValue={application.status}
-                      className="border-line text-ink mt-2 w-full rounded-md border bg-white px-3 py-2.5 text-sm"
-                    >
-                      {statuses.map((status) => (
-                        <option key={status.value} value={status.value}>
-                          {status.label}
-                        </option>
-                      ))}
-                    </select>
-                    <button
-                      type="submit"
-                      className="bg-navy hover:bg-deep-navy mt-3 w-full rounded-md px-4 py-2.5 text-sm font-bold text-white"
-                    >
-                      Save status
-                    </button>
-                  </form>
-                  {application.status === "accepted" &&
-                    (application.linkedUserId ? (
-                      <p className="text-muted mt-3 text-xs" role="status">
-                        Linked to a verified mentee account.
+                  {application.directRegistration ? (
+                    <div className="border-line bg-off-white space-y-2 rounded-lg border p-4">
+                      <p className="text-navy text-sm font-bold">
+                        Direct registration
                       </p>
-                    ) : (
-                      <MentorshipInvitation applicationId={application.id} />
-                    ))}
+                      <p className="text-muted text-sm">
+                        Enrolment was created at registration. Use the member
+                        directory to manage access and plans.
+                      </p>
+                      <Link
+                        href={`/admin/mentorship/members?${new URLSearchParams({ q: application.email })}`}
+                        className="text-navy inline-block text-sm font-semibold underline"
+                      >
+                        Find member
+                      </Link>
+                    </div>
+                  ) : (
+                    <>
+                      <form
+                        action={updateMentorshipStatus}
+                        className="border-line bg-off-white w-full rounded-lg border p-4"
+                      >
+                        <input type="hidden" name="id" value={application.id} />
+                        <label
+                          htmlFor={`mentorship-status-${application.id}`}
+                          className="text-navy text-sm font-bold"
+                        >
+                          Application status
+                        </label>
+                        <select
+                          id={`mentorship-status-${application.id}`}
+                          name="status"
+                          defaultValue={application.status}
+                          className="border-line text-ink mt-2 w-full rounded-md border bg-white px-3 py-2.5 text-sm"
+                        >
+                          {statuses.map((status) => (
+                            <option key={status.value} value={status.value}>
+                              {status.label}
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          type="submit"
+                          className="bg-navy hover:bg-deep-navy mt-3 w-full rounded-md px-4 py-2.5 text-sm font-bold text-white"
+                        >
+                          Save status
+                        </button>
+                      </form>
+                      {application.status === "accepted" &&
+                        (application.linkedUserId ? (
+                          <p className="text-muted mt-3 text-xs" role="status">
+                            Linked to a verified mentee account.
+                          </p>
+                        ) : (
+                          <MentorshipInvitation
+                            applicationId={application.id}
+                          />
+                        ))}
+                    </>
+                  )}
                 </div>
               </div>
             </article>

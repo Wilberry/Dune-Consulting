@@ -1,5 +1,7 @@
 import Link from "next/link";
 import {
+  Award,
+  BadgeCheck,
   Bell,
   BookOpen,
   CalendarDays,
@@ -57,6 +59,13 @@ const groups = [
   {
     title: "Account",
     links: [
+      {
+        href: "/dashboard/plan",
+        label: "My plan",
+        icon: BadgeCheck,
+        protected: true,
+      },
+      { href: "/dashboard/certificates", label: "Certificates", icon: Award },
       { href: "/dashboard/profile", label: "My profile", icon: UserRound },
     ],
   },

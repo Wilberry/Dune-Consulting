@@ -85,7 +85,7 @@ export default async function DashboardPage({
           <p className="mt-3 max-w-lg text-sm leading-6 text-white/75">
             {active
               ? "Find your upcoming classes, programme updates and learning resources."
-              : "Check your membership status and link your invitation when it arrives."}
+              : "Check your membership status and view your account details."}
           </p>
           {active && (
             <Link
@@ -113,10 +113,8 @@ export default async function DashboardPage({
             No linked enrolment yet
           </h2>
           <p className="text-muted mt-3 max-w-2xl text-sm leading-6">
-            Your account does not have a linked enrolment. Once the team accepts
-            your application, a staff member can provide you with a private
-            invitation code to link it securely. Matching an email address alone
-            never grants access.
+            Your account does not have a linked enrolment. Contact Dune
+            Consulting if you need help with an existing account.
           </p>
           <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
             <p className="font-semibold text-slate-900">Current account</p>
@@ -124,7 +122,12 @@ export default async function DashboardPage({
               {dashboard.user?.email || "No email on file"}
             </p>
           </div>
-          <MenteeClaimForm />
+          <details className="mt-5">
+            <summary className="text-navy cursor-pointer text-sm font-semibold">
+              I already have an invitation code
+            </summary>
+            <MenteeClaimForm />
+          </details>
         </div>
       ) : !dashboard.enrolment ? (
         <section className="rounded-2xl border border-slate-300 bg-white p-8 shadow-sm">

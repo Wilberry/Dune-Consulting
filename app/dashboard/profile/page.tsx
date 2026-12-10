@@ -31,10 +31,7 @@ export default async function MemberProfilePage() {
           </div>
           <div>
             <dt className="font-semibold">Email</dt>
-            <dd>
-              {user?.email ?? "Unavailable"}{" "}
-              {user?.emailVerified ? "(verified)" : "(unverified)"}
-            </dd>
+            <dd>{user?.email ?? "Unavailable"}</dd>
           </div>
           <div>
             <dt className="font-semibold">Membership status</dt>

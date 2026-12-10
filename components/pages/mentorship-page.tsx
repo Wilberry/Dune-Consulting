@@ -62,9 +62,9 @@ const mentorshipPackages = [
       "Group Q&A with the mentor",
       "Weekly assignments",
       "Eligibility for HSE training scholarships",
-      "Certificate of participation",
+      "Certificate of completion",
     ],
-    href: "/mentorship/apply?package=Foundation#apply",
+    href: "/dashboard/login?mode=signup&plan=Foundation",
     highlighted: false,
   },
   {
@@ -79,7 +79,7 @@ const mentorshipPackages = [
       "Access to a private coaching community",
       "Interactive coaching sessions and between session support",
     ],
-    href: "/mentorship/apply?package=Momentum#apply",
+    href: "/dashboard/login?mode=signup&plan=Momentum",
     highlighted: true,
   },
   {
@@ -96,7 +96,7 @@ const mentorshipPackages = [
       "First access to secure a spot when the next cohort opens",
       "A dedicated one to one Microsoft Teams follow up session 30 days after the programme",
     ],
-    href: "/mentorship/apply?package=Elevation#apply",
+    href: "/dashboard/login?mode=signup&plan=Elevation",
     highlighted: false,
   },
 ] as const;
@@ -200,6 +200,9 @@ export function MentorshipPage() {
           eyebrow="Choose Your Package"
           title="Select the level of support that matches your goals"
         />
+        <p className="text-muted mt-4 text-center text-sm">
+          No payment is collected during registration.
+        </p>
         <div className="mt-10 grid gap-6 xl:grid-cols-3">
           {mentorshipPackages.map((plan) => (
             <article
@@ -445,15 +448,15 @@ export function MentorshipPage() {
               Ready to take the next step in your HSE journey?
             </h2>
             <p className="text-deep-navy/70 mt-3">
-              Apply for the programme with the support, structure and guidance
-              you need to keep moving forward.
+              Register for the programme with the support, structure and
+              guidance you need to keep moving forward.
             </p>
           </div>
           <Button
-            href="/mentorship/apply?package=Foundation#apply"
+            href="/dashboard/login?mode=signup&plan=Foundation"
             variant="secondary"
           >
-            Apply for mentorship <ArrowRight size={17} />
+            Register for mentorship <ArrowRight size={17} />
           </Button>
         </div>
       </section>
