@@ -7,15 +7,22 @@ export function VideoShowcase({
   src,
   title,
   autoPlay = false,
+  orientation = "landscape",
 }: {
   src: string;
   title: string;
   autoPlay?: boolean;
+  orientation?: "landscape" | "portrait";
 }) {
   const [muted, setMuted] = useState(true);
+  const portrait = orientation === "portrait";
 
   return (
-    <div className="group bg-deep-navy relative isolate overflow-hidden rounded-2xl border border-white/15 shadow-[0_24px_70px_rgba(8,23,43,0.28)] ring-1 ring-black/5">
+    <div
+      className={`group bg-deep-navy relative isolate overflow-hidden rounded-2xl border border-white/15 shadow-[0_24px_70px_rgba(8,23,43,0.28)] ring-1 ring-black/5 ${
+        portrait ? "mx-auto aspect-[9/16] w-full max-w-sm" : ""
+      }`}
+    >
       <video
         aria-label={title}
         autoPlay={autoPlay}
@@ -24,7 +31,11 @@ export function VideoShowcase({
         muted={muted}
         playsInline
         preload="metadata"
-        className="aspect-video w-full object-cover"
+        className={
+          portrait
+            ? "absolute inset-0 h-full w-full object-cover"
+            : "aspect-video w-full object-cover"
+        }
       >
         <source src={src} type="video/mp4" />
         Your browser does not support the video element.

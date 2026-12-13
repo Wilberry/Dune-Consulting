@@ -3,18 +3,21 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   BookOpen,
+  CalendarDays,
   FileText,
   LayoutDashboard,
   LogOut,
   Mail,
   Menu,
+  Megaphone,
   MessageSquareText,
   Settings,
   Star,
   Users,
+  Video,
   X,
 } from "lucide-react";
 import { Brand } from "@/components/layout/brand";
@@ -27,82 +30,117 @@ const navigation = [
     href: "/admin",
     icon: LayoutDashboard,
     adminOnly: false,
+    group: "Workspace",
   },
   {
-    label: "Portfolio images",
-    href: "/admin/portfolio",
+    label: "Calendar",
+    href: "/admin/mentorship/programme?section=calendar",
+    icon: CalendarDays,
+    adminOnly: true,
+    group: "Workspace",
+  },
+  {
+    label: "Programme",
+    href: "/admin/mentorship/programme?section=cohorts",
     icon: BookOpen,
     adminOnly: true,
+    group: "Workspace",
   },
   {
     label: "Insights",
     href: "/admin/insights",
     icon: BookOpen,
     adminOnly: false,
+    group: "Communication",
   },
   {
     label: "Contact Enquiries",
     href: "/admin/enquiries",
     icon: Mail,
     adminOnly: true,
+    group: "Communication",
   },
   {
     label: "Quote Requests",
     href: "/admin/quotes",
     icon: FileText,
     adminOnly: true,
+    group: "Communication",
   },
   {
-    label: "Mentorship",
-    href: "/admin/mentorship",
+    label: "Members",
+    href: "/admin/mentorship/members",
     icon: Users,
     adminOnly: true,
+    group: "Administration",
+  },
+  {
+    label: "Announcements",
+    href: "/admin/mentorship/programme?section=announcements",
+    icon: Megaphone,
+    adminOnly: true,
+    group: "Communication",
+  },
+  {
+    label: "Microsoft Teams",
+    href: "/admin/mentorship/teams",
+    icon: Video,
+    adminOnly: true,
+    group: "Administration",
+  },
+  {
+    label: "Portfolio images",
+    href: "/admin/portfolio",
+    icon: BookOpen,
+    adminOnly: true,
+    group: "Administration",
   },
   {
     label: "Newsletter",
     href: "/admin/newsletter",
     icon: Mail,
     adminOnly: true,
+    group: "Communication",
   },
   {
     label: "Client Feedback",
     href: "/admin/testimonials",
     icon: Star,
     adminOnly: false,
+    group: "Communication",
   },
   {
     label: "FAQ",
     href: "/admin/faq",
     icon: MessageSquareText,
     adminOnly: false,
+    group: "Communication",
   },
   {
     label: "Settings",
     href: "/admin/settings",
     icon: Settings,
     adminOnly: false,
+    group: "Administration",
   },
 ];
 
-const navigationGroups = [
-  { label: "Workspace", paths: ["/admin", "/admin/mentorship"] },
-  { label: "Enquiries", paths: ["/admin/enquiries", "/admin/quotes"] },
-  {
-    label: "Website content",
-    paths: [
-      "/admin/insights",
-      "/admin/portfolio",
-      "/admin/testimonials",
-      "/admin/faq",
-    ],
-  },
-  { label: "Communications", paths: ["/admin/newsletter"] },
-  { label: "Administration", paths: ["/admin/settings"] },
-];
+const navigationGroups = ["Workspace", "Communication", "Administration"];
 
-function isActivePath(pathname: string, href: string) {
-  if (href === "/admin") return pathname === href;
-  return pathname === href || pathname.startsWith(`${href}/`);
+function isActivePath(pathname: string, search: string, href: string) {
+  const [path, query] = href.split("?");
+  if (query) {
+    const requiredParams = new URLSearchParams(query);
+    const currentParams = new URLSearchParams(search);
+    return (
+      pathname === path &&
+      [...requiredParams].every(
+        ([key, value]) => currentParams.get(key) === value,
+      )
+    );
+  }
+  if (path === "/admin") return pathname === path;
+  return pathname === path || pathname.startsWith(`${path}/`);
 }
 
 export function AdminShell({
@@ -115,6 +153,7 @@ export function AdminShell({
   const [open, setOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const pathname = usePathname();
+  const search = useSearchParams().toString();
   const router = useRouter();
   const visibleNavigation = navigation.filter(
     (item) => !item.adminOnly || user.role === "admin",
@@ -138,10 +177,8 @@ export function AdminShell({
       className="mt-6 min-h-0 flex-1 space-y-4 overflow-y-auto pr-1"
       aria-label="Admin navigation"
     >
-      {navigationGroups.map(({ label, paths }) => {
-        const group = paths.flatMap((path) =>
-          visibleNavigation.filter((item) => item.href === path),
-        );
+      {navigationGroups.map((label) => {
+        const group = visibleNavigation.filter((item) => item.group === label);
         if (!group.length) return null;
         return (
           <div key={label} className="space-y-0.5">
@@ -150,7 +187,7 @@ export function AdminShell({
             </p>
             {group.map((item) => {
               const Icon = item.icon;
-              const active = isActivePath(pathname, item.href);
+              const active = isActivePath(pathname, search, item.href);
               return (
                 <Link
                   key={item.href}

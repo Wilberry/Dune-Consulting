@@ -181,6 +181,7 @@ export function MentorshipPage() {
             src="/video/HSE MENTORSHIP PROGRAM.mp4"
             title="Dune Consulting HSE Mentorship Programme"
             autoPlay
+            orientation="portrait"
           />
         </div>
       </Section>

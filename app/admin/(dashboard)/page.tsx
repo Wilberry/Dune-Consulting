@@ -27,14 +27,12 @@ function statIcon(label: string): LucideIcon {
   if (label.includes("Draft")) return PenLine;
   if (label.includes("Contact")) return MessageSquareText;
   if (label.includes("Quote")) return FileText;
-  if (label.includes("Mentorship")) return Users;
   return Mail;
 }
 
 function activityIcon(type: string): LucideIcon {
   if (type === "Insight") return BookOpen;
   if (type === "Quote") return FileText;
-  if (type === "Mentorship") return Users;
   return Inbox;
 }
 
@@ -73,12 +71,6 @@ export default async function AdminDashboardPage({
   const firstName = user.fullName?.trim().split(/\s+/)[0] || "there";
   const quickActions = [
     {
-      label: "Review applications",
-      href: "/admin/mentorship",
-      icon: Users,
-      adminOnly: true,
-    },
-    {
       label: "Find a member",
       href: "/admin/mentorship/members",
       icon: Users,
@@ -104,11 +96,8 @@ export default async function AdminDashboardPage({
     },
   ].filter((action) => !action.adminOnly || user.role === "admin");
   const primaryAction = quickActions[0];
-  const stats = dashboard?.stats.filter((stat) => !stat.restricted);
-  const visibleStats = [
-    ...(stats?.filter((stat) => stat.href === "/admin/mentorship") ?? []),
-    ...(stats?.filter((stat) => stat.href !== "/admin/mentorship") ?? []),
-  ];
+  const visibleStats =
+    dashboard?.stats.filter((stat) => !stat.restricted) ?? [];
 
   return (
     <div className="mx-auto max-w-7xl space-y-8">
@@ -136,7 +125,7 @@ export default async function AdminDashboardPage({
             </h1>
             <p className="mt-4 max-w-2xl text-sm leading-7 text-white/65 sm:text-base">
               {user.role === "admin"
-                ? "Review applications, manage the programme and respond to enquiries."
+                ? "Manage members, coordinate the programme and respond to enquiries."
                 : "Manage website content and review recent publishing activity."}
             </p>
           </div>

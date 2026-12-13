@@ -2,10 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ClipboardList, Layers3, UsersRound, Video } from "lucide-react";
+import { Layers3, UsersRound, Video } from "lucide-react";
 
 const destinations = [
-  { href: "/admin/mentorship", title: "Applications", icon: ClipboardList },
   { href: "/admin/mentorship/members", title: "Members", icon: UsersRound },
   { href: "/admin/mentorship/programme", title: "Programme", icon: Layers3 },
   { href: "/admin/mentorship/teams", title: "Microsoft Teams", icon: Video },
@@ -16,7 +15,7 @@ export function MentorshipNavigation() {
   return (
     <nav
       aria-label="Mentorship administration"
-      className="border-line grid grid-cols-2 gap-1 rounded-xl border bg-white p-1.5 shadow-sm sm:grid-cols-4"
+      className="border-line grid grid-cols-1 gap-1 rounded-xl border bg-white p-1.5 shadow-sm sm:grid-cols-3"
     >
       {destinations.map(({ href, title, icon: Icon }) => (
         <Link

@@ -224,9 +224,11 @@ export function AboutPreview() {
                 </li>
               ))}
             </ul>
-            <Button className="mx-auto mt-8 lg:mx-0" href="/about" arrow>
-              Learn About Dune Consulting
-            </Button>
+            <div className="mt-8 flex justify-center lg:justify-start">
+              <Button href="/about" arrow>
+                Learn About Dune Consulting
+              </Button>
+            </div>
           </div>
         </div>
       </Container>

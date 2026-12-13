@@ -260,6 +260,7 @@ export function Header() {
           onModeChange={setAuthMode}
           className="mx-auto mt-8 flex w-full max-w-[342px]"
           onNavigate={() => setOpen(false)}
+          variant="light"
         />
       </aside>
     </>
@@ -271,21 +272,26 @@ function MembershipAccess({
   onModeChange,
   className,
   onNavigate,
+  variant = "dark",
 }: {
   mode: "register" | "login";
   onModeChange: (mode: "register" | "login") => void;
   className?: string;
   onNavigate?: () => void;
+  variant?: "dark" | "light";
 }) {
   const isLogin = mode === "login";
   const label = isLogin ? "Login" : "Register";
+  const isLight = variant === "light";
 
   return (
     <div
       role="group"
       aria-label="Membership access"
       className={cn(
-        "to-amber/25 hover:to-amber/30 relative h-12 items-center rounded-full border border-white/35 bg-gradient-to-br from-white/25 via-white/10 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_8px_24px_rgba(3,12,25,0.2)] backdrop-blur-2xl transition-all hover:border-white/50 hover:from-white/30 hover:via-white/15",
+        isLight
+          ? "border-navy/15 to-amber/20 hover:border-navy/25 relative h-12 items-center rounded-full border bg-gradient-to-br from-white/95 via-white/80 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_8px_24px_rgba(15,35,68,0.14)] backdrop-blur-2xl transition-all"
+          : "to-amber/25 hover:to-amber/30 relative h-12 items-center rounded-full border border-white/35 bg-gradient-to-br from-white/25 via-white/10 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_8px_24px_rgba(3,12,25,0.2)] backdrop-blur-2xl transition-all hover:border-white/50 hover:from-white/30 hover:via-white/15",
         className,
       )}
     >
@@ -293,7 +299,12 @@ function MembershipAccess({
         prefetch={false}
         href={isLogin ? "/dashboard/login" : "/dashboard/login?mode=signup"}
         onClick={onNavigate}
-        className="hover:text-amber absolute inset-y-1 flex items-center justify-center rounded-full text-sm font-extrabold text-white transition-colors"
+        className={cn(
+          "absolute inset-y-1 flex items-center justify-center rounded-full text-sm font-extrabold transition-colors",
+          isLight
+            ? "bg-amber text-deep-navy hover:bg-amber-hover shadow-sm"
+            : "hover:text-amber text-white",
+        )}
         style={
           isLogin
             ? { left: "44px", right: "4px" }
@@ -308,7 +319,12 @@ function MembershipAccess({
         aria-label={`Switch to ${isLogin ? "register" : "login"}`}
         aria-checked={isLogin}
         onClick={() => onModeChange(isLogin ? "register" : "login")}
-        className="border-amber-hover absolute top-1 flex size-10 items-center justify-center rounded-full border-2 bg-white/90 shadow-[0_2px_8px_rgba(3,12,25,0.24)] backdrop-blur-md transition-[left,transform] duration-300 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        className={cn(
+          "border-amber-hover absolute top-1 flex size-10 items-center justify-center rounded-full border-2 shadow-[0_2px_8px_rgba(3,12,25,0.24)] backdrop-blur-md transition-[left,transform] duration-300 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2",
+          isLight
+            ? "focus-visible:outline-navy bg-white"
+            : "bg-white/90 focus-visible:outline-white",
+        )}
         style={{
           left: isLogin ? "4px" : "calc(100% - 44px)",
         }}

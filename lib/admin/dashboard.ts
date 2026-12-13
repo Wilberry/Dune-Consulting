@@ -50,11 +50,10 @@ export async function getDashboardData(user: StaffUser) {
 
   let newEnquiries: number | null = null;
   let newQuotes: number | null = null;
-  let newMentorship: number | null = null;
   let subscribers: number | null = null;
 
   if (user.role === "admin") {
-    [newEnquiries, newQuotes, newMentorship, subscribers] = await Promise.all([
+    [newEnquiries, newQuotes, subscribers] = await Promise.all([
       checkedCount(
         supabase
           .from("contact_enquiries")
@@ -64,12 +63,6 @@ export async function getDashboardData(user: StaffUser) {
       checkedCount(
         supabase
           .from("quote_requests")
-          .select("id", { count: "exact", head: true })
-          .eq("status", "new"),
-      ),
-      checkedCount(
-        supabase
-          .from("mentorship_applications")
           .select("id", { count: "exact", head: true })
           .eq("status", "new"),
       ),
@@ -106,12 +99,6 @@ export async function getDashboardData(user: StaffUser) {
       restricted: user.role !== "admin",
     },
     {
-      label: "New Mentorship Applications",
-      value: newMentorship,
-      href: "/admin/mentorship",
-      restricted: user.role !== "admin",
-    },
-    {
       label: "Newsletter Subscribers",
       value: subscribers,
       href: "/admin/newsletter",
@@ -141,29 +128,21 @@ export async function getDashboardData(user: StaffUser) {
   }
 
   if (user.role === "admin") {
-    const [enquiriesResult, quotesResult, mentorshipResult] = await Promise.all(
-      [
-        supabase
-          .from("contact_enquiries")
-          .select("id,name,service,status,created_at")
-          .order("created_at", { ascending: false })
-          .limit(3),
-        supabase
-          .from("quote_requests")
-          .select("id,reference_number,name,status,created_at")
-          .order("created_at", { ascending: false })
-          .limit(3),
-        supabase
-          .from("mentorship_applications")
-          .select("id,name,status,created_at")
-          .order("created_at", { ascending: false })
-          .limit(3),
-      ],
-    );
+    const [enquiriesResult, quotesResult] = await Promise.all([
+      supabase
+        .from("contact_enquiries")
+        .select("id,name,service,status,created_at")
+        .order("created_at", { ascending: false })
+        .limit(3),
+      supabase
+        .from("quote_requests")
+        .select("id,reference_number,name,status,created_at")
+        .order("created_at", { ascending: false })
+        .limit(3),
+    ]);
 
     if (enquiriesResult.error) throw new Error(enquiriesResult.error.message);
     if (quotesResult.error) throw new Error(quotesResult.error.message);
-    if (mentorshipResult.error) throw new Error(mentorshipResult.error.message);
 
     for (const enquiry of enquiriesResult.data ?? []) {
       activities.push({
@@ -186,17 +165,6 @@ export async function getDashboardData(user: StaffUser) {
         href: "/admin/quotes",
       });
     }
-
-    for (const application of mentorshipResult.data ?? []) {
-      activities.push({
-        id: `mentorship-${application.id}`,
-        type: "Mentorship",
-        title: application.name,
-        status: application.status,
-        createdAt: application.created_at,
-        href: "/admin/mentorship",
-      });
-    }
   }
 
   activities.sort(
@@ -211,7 +179,6 @@ export async function getSectionCount(
     | "articles"
     | "contact_enquiries"
     | "quote_requests"
-    | "mentorship_applications"
     | "newsletter_subscribers",
 ) {
   const supabase = await createClient();
