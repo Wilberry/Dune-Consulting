@@ -255,6 +255,24 @@ test("membership switch moves continuously in both directions at every breakpoin
     ).toHaveAttribute("href", "/dashboard/login?mode=signup");
     const before = await thumb.evaluate((el) => (el as HTMLElement).offsetLeft);
     const recordMovement = async (control: Locator) => {
+      // Wait for the selected side to settle, including responsive resize and
+      // hydration transitions, before measuring a new user-initiated switch.
+      await expect
+        .poll(() =>
+          control.evaluate((node) => {
+            const el = node as HTMLElement;
+            const track = el.parentElement!;
+            const inset = parseFloat(
+              getComputedStyle(track).getPropertyValue("--switch-inset"),
+            );
+            const target =
+              track.dataset.mode === "login"
+                ? inset
+                : track.clientWidth - el.offsetWidth - inset;
+            return Math.abs(el.offsetLeft - target);
+          }),
+        )
+        .toBeLessThan(2);
       await control.evaluate((node) => {
         const element = node as HTMLElement;
         delete element.dataset.motionEvidence;
@@ -267,6 +285,7 @@ test("membership switch moves continuously in both directions at every breakpoin
         };
         const end = (event: TransitionEvent) => {
           if (event.target !== element || event.propertyName !== "left") return;
+          if (Math.abs(element.offsetLeft - start) < 30) return;
           cancelAnimationFrame(frame);
           element.removeEventListener("transitionend", end);
           frames.push(element.offsetLeft);
