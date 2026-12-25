@@ -4,15 +4,15 @@ import { Container } from "@/components/ui/container";
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
 export function Hero() {
   return (
-    <section className="bg-deep-navy relative overflow-hidden text-white">
+    <section className="dune-hero-surface relative isolate overflow-hidden text-white">
       <div className="grid-pattern absolute inset-0" />
-      <Container className="relative grid items-center gap-12 pt-36 pb-20 lg:grid-cols-[1.1fr_.9fr] lg:items-start lg:gap-20 lg:pb-28">
+      <Container className="relative grid items-center gap-10 pt-32 pb-16 sm:pt-36 lg:grid-cols-[1.1fr_.9fr] lg:items-center lg:gap-14 lg:pb-24">
         <div className="flex flex-col items-center justify-center lg:items-start">
           <div className="mx-auto max-w-xl text-center lg:mx-0 lg:max-w-none lg:text-left">
             <p className="eyebrow hero-enter hero-enter-delay-1 mb-6 flex flex-col items-center justify-center gap-3 text-center sm:flex-row sm:items-center lg:justify-start lg:text-left">
               Health, Safety and Environment Consulting
             </p>
-            <h1 className="page-title mx-auto max-w-3xl text-white lg:mx-0">
+            <h1 className="page-title dune-home-title mx-auto max-w-3xl text-white lg:mx-0">
               <span className="hero-enter hero-enter-delay-2 block">
                 Safer Workplaces.
               </span>
@@ -50,8 +50,8 @@ export function Hero() {
             </ul>
           </div>
         </div>
-        <div className="hero-media-enter flex flex-col gap-0">
-          <div className="relative h-[400px] overflow-hidden rounded-t-2xl border border-white/10 shadow-2xl">
+        <div className="hero-media-enter dune-hero-media flex min-w-0 flex-col gap-0">
+          <div className="relative h-[clamp(250px,58vw,440px)] overflow-hidden rounded-t-[1.6rem] border border-white/15">
             <ImagePlaceholder
               src="/images/Hero.webp"
               alt="Dune Consulting safety personnel supporting a live event"
@@ -61,7 +61,7 @@ export function Hero() {
             <div className="from-deep-navy/55 pointer-events-none absolute inset-0 bg-gradient-to-t via-transparent to-transparent" />
           </div>
 
-          <div className="border-amber bg-deep-navy/90 w-full rounded-b-2xl border p-4 text-center shadow-2xl backdrop-blur">
+          <div className="dune-media-caption w-full rounded-b-[1.6rem] border border-white/15 p-5 text-center backdrop-blur">
             <p className="text-sm font-bold sm:text-base">
               Practical support, designed around your operation
             </p>

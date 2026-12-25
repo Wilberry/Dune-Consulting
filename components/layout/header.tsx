@@ -21,6 +21,8 @@ export function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
+  const [desktopServicesOpen, setDesktopServicesOpen] = useState(false);
+  const desktopServicesButton = useRef<HTMLButtonElement>(null);
   const [scrolled, setScrolled] = useState(false);
   const [authMode, setAuthMode] = useState<"register" | "login">("register");
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -33,14 +35,21 @@ export function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     return () => {
-      document.body.style.overflow = "";
+      document.body.style.overflow = previous;
     };
   }, [open]);
   useEffect(() => {
     if (!open) return;
-    closeButtonRef.current?.focus();
+    const focusDrawer = () => {
+      if (!mobileDialogRef.current?.contains(document.activeElement))
+        closeButtonRef.current?.focus();
+    };
+    focusDrawer();
+    const focusFrame = window.requestAnimationFrame(focusDrawer);
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setOpen(false);
@@ -64,21 +73,35 @@ export function Header() {
       }
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      window.cancelAnimationFrame(focusFrame);
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [open]);
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const reset = (event: MediaQueryListEvent) => {
+      if (event.matches) {
+        setOpen(false);
+        setServicesOpen(false);
+      } else {
+        setDesktopServicesOpen(false);
+      }
+    };
+    desktop.addEventListener("change", reset);
+    return () => desktop.removeEventListener("change", reset);
+  }, []);
   return (
     <>
       <header
         className={cn(
-          "site-header-enter sticky top-0 z-50 -mb-[80px] px-3 pt-4 sm:-mb-[92px] sm:px-5 sm:pt-5",
-          scrolled && "pt-2",
+          "site-header-enter dune-header sticky top-0 z-50 -mb-[80px] px-3 pt-4 sm:-mb-[92px] sm:px-5 sm:pt-5",
+          scrolled && "dune-header-scrolled",
         )}
       >
         <Container
           className={cn(
-            "mx-auto flex h-16 max-w-[1280px] items-center justify-between rounded-xl border border-white/20 bg-gradient-to-r from-[#29445f]/95 via-[#1b3551]/95 to-[#28435e]/95 px-4 shadow-[0_12px_36px_rgba(3,12,25,0.28)] ring-1 ring-white/10 backdrop-blur-2xl transition-all duration-300 sm:h-[4.5rem] sm:rounded-xl sm:px-6",
-            scrolled &&
-              "from-[#1e3854]/96 via-[#142d49]/96 to-[#233f5b]/96 shadow-[0_8px_28px_rgba(3,12,25,0.34)]",
+            "dune-header-glass mx-auto flex h-16 max-w-[1280px] items-center justify-between rounded-2xl border border-white/25 px-3 sm:h-[4.5rem] sm:px-5",
           )}
         >
           <Brand
@@ -93,26 +116,61 @@ export function Header() {
             {navigation.map((item) => {
               const active = isNavigationItemActive(pathname, item.href);
               return item.label === "Services" ? (
-                <div key={item.href} className="group relative">
+                <div
+                  key={item.href}
+                  className="relative"
+                  onMouseEnter={() => setDesktopServicesOpen(true)}
+                  onMouseLeave={(event) => {
+                    if (!event.currentTarget.contains(document.activeElement))
+                      setDesktopServicesOpen(false);
+                  }}
+                  onBlur={(event) => {
+                    if (!event.currentTarget.contains(event.relatedTarget))
+                      setDesktopServicesOpen(false);
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape") {
+                      event.stopPropagation();
+                      desktopServicesButton.current?.focus();
+                      setDesktopServicesOpen(false);
+                    }
+                  }}
+                >
                   <button
                     type="button"
                     className={cn(
-                      "flex items-center gap-1 rounded-md border px-3 py-3 text-sm font-semibold text-white/90 transition-colors hover:text-white",
+                      "flex items-center gap-1 rounded-full border px-2.5 py-2.5 text-sm font-semibold text-white/90 transition-colors hover:bg-white/10 hover:text-white",
                       active
-                        ? "border-amber bg-amber/10 text-navy"
+                        ? "border-amber bg-amber/15 text-amber"
                         : "border-transparent",
                     )}
+                    ref={desktopServicesButton}
+                    onFocus={() => setDesktopServicesOpen(true)}
+                    onClick={() => setDesktopServicesOpen(true)}
+                    aria-expanded={desktopServicesOpen}
+                    aria-controls="desktop-services-menu"
                     aria-label="Services menu"
                     aria-current={active ? "page" : undefined}
                   >
                     Services
                     <ChevronDown size={14} aria-hidden="true" />
                   </button>
-                  <div className="border-line invisible absolute top-full left-0 w-72 translate-y-2 rounded-lg border bg-white p-2 opacity-0 shadow-xl transition-all group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
+                  <div
+                    id="desktop-services-menu"
+                    aria-hidden={!desktopServicesOpen}
+                    inert={!desktopServicesOpen}
+                    className={cn(
+                      "border-line absolute top-full left-0 w-72 rounded-2xl border bg-white p-2 shadow-xl transition-[opacity,transform,visibility] duration-200",
+                      desktopServicesOpen
+                        ? "visible translate-y-0 opacity-100"
+                        : "invisible translate-y-2 opacity-0",
+                    )}
+                  >
                     {serviceNavigation.map((sub) => (
                       <Link
                         prefetch={false}
                         key={sub.href}
+                        onClick={() => setDesktopServicesOpen(false)}
                         className="hover:bg-off-white hover:text-navy block rounded px-4 py-3 text-sm font-semibold"
                         href={sub.href}
                       >
@@ -126,9 +184,9 @@ export function Header() {
                   prefetch={false}
                   key={item.href}
                   className={cn(
-                    "rounded-md border px-3 py-3 text-sm font-semibold text-white/90 transition-colors hover:text-white",
+                    "rounded-full border px-2.5 py-2.5 text-sm font-semibold text-white/90 transition-colors hover:bg-white/10 hover:text-white",
                     active
-                      ? "border-amber bg-amber/10 text-navy"
+                      ? "border-amber bg-amber/15 text-amber"
                       : "border-transparent",
                   )}
                   href={item.href}
@@ -150,6 +208,7 @@ export function Header() {
             onClick={() => setOpen(true)}
             aria-label="Open navigation menu"
             aria-expanded={open}
+            aria-controls="dune-mobile-navigation"
           >
             <Menu size={24} />
           </button>
@@ -160,15 +219,19 @@ export function Header() {
           "bg-deep-navy/50 fixed inset-0 z-[60] transition-opacity lg:hidden",
           open ? "visible opacity-100" : "invisible opacity-0",
         )}
-        onClick={() => setOpen(false)}
+        onClick={() => {
+          setOpen(false);
+          menuButtonRef.current?.focus();
+        }}
         aria-hidden="true"
       />
       <aside
         ref={mobileDialogRef}
         className={cn(
-          "fixed inset-y-0 right-0 z-[70] w-[min(90vw,390px)] border border-white/20 bg-white/75 p-6 shadow-[0_8px_30px_rgba(15,35,68,0.08)] backdrop-blur-xl transition-transform lg:hidden",
-          open ? "translate-x-0" : "translate-x-full",
+          "dune-mobile-drawer fixed inset-y-2 right-2 z-[70] flex w-[min(calc(100vw-1rem),390px)] flex-col overflow-y-auto overscroll-contain rounded-3xl border border-white/75 p-5 lg:hidden",
+          open ? "visible translate-x-0" : "invisible translate-x-[110%]",
         )}
+        id="dune-mobile-navigation"
         aria-label="Mobile navigation"
         aria-hidden={!open}
         role="dialog"
@@ -193,7 +256,7 @@ export function Header() {
           </button>
         </div>
         <nav
-          className="mt-10 flex flex-col"
+          className="mt-7 flex flex-col gap-1"
           aria-label="Mobile main navigation"
         >
           {navigation.map((item) => {
@@ -258,7 +321,7 @@ export function Header() {
         <MembershipAccess
           mode={authMode}
           onModeChange={setAuthMode}
-          className="mx-auto mt-8 flex w-full max-w-[342px]"
+          className="mx-auto mt-7 flex w-full max-w-[342px] shrink-0"
           onNavigate={() => setOpen(false)}
           variant="light"
         />
@@ -320,7 +383,7 @@ function MembershipAccess({
         aria-checked={isLogin}
         onClick={() => onModeChange(isLogin ? "register" : "login")}
         className={cn(
-          "border-amber-hover absolute top-1 flex size-10 items-center justify-center rounded-full border-2 shadow-[0_2px_8px_rgba(3,12,25,0.24)] backdrop-blur-md transition-[left,transform] duration-300 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2",
+          "border-amber-hover absolute top-1 flex size-10 items-center justify-center rounded-full border-2 shadow-[0_2px_8px_rgba(3,12,25,0.24)] backdrop-blur-md transition-[left] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] focus-visible:outline-2 focus-visible:outline-offset-2",
           isLight
             ? "focus-visible:outline-navy bg-white"
             : "bg-white/90 focus-visible:outline-white",

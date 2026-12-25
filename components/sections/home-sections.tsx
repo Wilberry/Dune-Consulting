@@ -113,31 +113,27 @@ export function Clients() {
         <div
           className="partner-marquee mt-10"
           aria-label="Partner organisations"
+          role="region"
+          tabIndex={0}
         >
           <div className="partner-track">
-            {[0, 1].map((copy) => (
-              <div
-                key={copy}
-                className="partner-copy"
-                aria-hidden={copy === 1 ? "true" : undefined}
-              >
-                {partnerLogos.map((partner) => (
-                  <div
-                    key={`${copy}-${partner.name}`}
-                    className="border-line bg-off-white flex h-20 min-w-44 items-center justify-center rounded-xl border px-4 sm:min-w-52"
-                  >
-                    <Image
-                      src={partner.image}
-                      sizes="(min-width: 640px) 144px, 128px"
-                      alt={`${partner.name} logo`}
-                      width={220}
-                      height={80}
-                      className="h-11 w-32 object-contain sm:h-12 sm:w-36"
-                    />
-                  </div>
-                ))}
-              </div>
-            ))}
+            <div className="partner-copy">
+              {partnerLogos.map((partner) => (
+                <div
+                  key={partner.name}
+                  className="border-line bg-off-white flex h-20 min-w-44 items-center justify-center rounded-xl border px-4 sm:min-w-52"
+                >
+                  <Image
+                    src={partner.image}
+                    sizes="(min-width: 640px) 144px, 128px"
+                    alt={`${partner.name} logo`}
+                    width={220}
+                    height={80}
+                    className="h-11 w-32 object-contain sm:h-12 sm:w-36"
+                  />
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </Container>
@@ -330,24 +326,23 @@ export async function FeaturedProjects() {
             copy="A selection of events and organisations supported by Dune Consulting."
           />
         </div>
-        <div className="works-marquee mt-14" aria-label="Selected projects">
+        <div
+          className="works-marquee mt-14"
+          aria-label="Selected projects"
+          role="region"
+          tabIndex={0}
+        >
           <div className="works-track">
-            {[0, 1].map((copy) => (
-              <div
-                key={copy}
-                className="works-copy"
-                aria-hidden={copy === 1 ? "true" : undefined}
-              >
-                {projects.map((project) => (
-                  <div
-                    key={`${copy}-${project.slug}`}
-                    className="w-[280px] shrink-0 sm:w-[340px] lg:w-[380px]"
-                  >
-                    <ProjectCard project={project} />
-                  </div>
-                ))}
-              </div>
-            ))}
+            <div className="works-copy">
+              {projects.map((project) => (
+                <div
+                  key={project.slug}
+                  className="w-[280px] shrink-0 sm:w-[340px] lg:w-[380px]"
+                >
+                  <ProjectCard project={project} />
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </Container>

@@ -16,17 +16,18 @@ export function Footer({
 }) {
   const year = new Date().getFullYear();
   return (
-    <footer className="bg-deep-navy text-white">
-      <Container className="grid gap-10 py-12 md:grid-cols-2 lg:grid-cols-[1.4fr_0.7fr_1fr_1.2fr] lg:py-14">
+    <footer className="dune-footer relative isolate overflow-hidden text-white">
+      <Container className="relative grid gap-x-8 gap-y-10 py-14 md:grid-cols-2 xl:grid-cols-[1.3fr_0.7fr_1fr_1.2fr] xl:py-20">
         {/* Brand Column */}
         <div>
           <Brand
             inverse
+            animateMark
             variant="footer"
-            logoClassName="h-12 w-auto sm:h-14"
-            textClassName="text-base sm:text-lg"
+            logoClassName="h-16 w-auto sm:h-20"
+            textClassName="text-lg sm:text-xl"
           />
-          <p className="mt-4 max-w-xs text-sm leading-7 text-white/65">
+          <p className="mt-4 max-w-xs text-sm leading-7 text-white/75">
             Practical HSE training, consulting and personnel to help
             organisations manage risk and deliver safer operations.
           </p>
@@ -34,14 +35,14 @@ export function Footer({
             <a
               href={company.linkedinUrl}
               aria-label={`${company.name} on LinkedIn`}
-              className="hover:border-amber hover:text-amber rounded border border-white/20 p-2 transition"
+              className="hover:border-amber hover:text-amber rounded-xl border border-white/20 bg-white/5 p-3 transition"
             >
               <Linkedin size={18} />
             </a>
             <a
               href={company.instagramUrl}
               aria-label={`${company.name} on Instagram`}
-              className="hover:border-amber hover:text-amber rounded border border-white/20 p-2 transition"
+              className="hover:border-amber hover:text-amber rounded-xl border border-white/20 bg-white/5 p-3 transition"
             >
               <Instagram size={18} />
             </a>
@@ -129,7 +130,9 @@ export function Footer({
                   href={`mailto:${contactDetails.email}`}
                 >
                   <Mail className="text-amber mt-0.5 shrink-0" size={16} />
-                  <span>{contactDetails.email}</span>
+                  <span className="min-w-0 break-all">
+                    {contactDetails.email}
+                  </span>
                 </a>
               </li>
             </ul>
@@ -140,7 +143,7 @@ export function Footer({
             <h3 className="text-amber text-xs font-bold tracking-wider uppercase">
               Newsletter
             </h3>
-            <p className="mt-2 text-xs text-white/60">
+            <p className="mt-2 text-xs text-white/75">
               Practical HSE insights delivered.
             </p>
             <NewsletterSignupForm />
@@ -149,12 +152,12 @@ export function Footer({
       </Container>
 
       {/* Copyright Bar */}
-      <div className="border-t border-white/10">
-        <Container className="flex flex-col gap-3 py-5 text-xs text-white/50 sm:flex-row sm:items-center sm:justify-between">
+      <div className="relative border-t border-white/15 bg-black/10">
+        <Container className="dune-footer-legal flex flex-col gap-3 pt-5 pb-24 text-xs text-white/70 sm:flex-row sm:items-center sm:justify-between sm:pb-5">
           <p>
             © {year} {company.name}. All rights reserved.
           </p>
-          <div className="flex gap-5">
+          <div className="flex flex-wrap gap-x-5 gap-y-3">
             <Link
               prefetch={false}
               href="/privacy"

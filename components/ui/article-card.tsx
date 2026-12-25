@@ -14,7 +14,7 @@ export type ArticleCardData = {
 
 export function ArticleCard({ article }: { article: ArticleCardData }) {
   return (
-    <article className="group border-line hover:border-amber overflow-hidden rounded-xl border bg-white transition-all duration-200 hover:-translate-y-1 hover:shadow-xl">
+    <article className="dune-panel group border-line hover:border-amber overflow-hidden rounded-2xl border bg-white transition-[transform,box-shadow,border-color] duration-300">
       <div className="aspect-[16/10] overflow-hidden">
         <ImagePlaceholder
           src={article.image}

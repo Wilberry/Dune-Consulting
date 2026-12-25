@@ -34,13 +34,19 @@ export function Accordion({ items }: { items: AccordionItem[] }) {
             </h3>
             <div
               id={contentId}
+              aria-hidden={!active}
+              inert={!active}
               className={cn(
-                "overflow-hidden transition-[max-height,opacity] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]",
-                active ? "max-h-[1000px] opacity-100" : "max-h-0 opacity-0",
+                "grid overflow-hidden transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]",
+                active
+                  ? "grid-rows-[1fr] opacity-100"
+                  : "grid-rows-[0fr] opacity-0",
               )}
             >
-              <div className="text-muted px-5 pb-5 text-sm leading-7 sm:px-6 sm:pb-6">
-                {item.answer}
+              <div className="min-h-0 overflow-hidden">
+                <div className="text-muted px-5 pb-5 text-sm leading-7 sm:px-6 sm:pb-6">
+                  {item.answer}
+                </div>
               </div>
             </div>
           </div>

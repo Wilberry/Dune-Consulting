@@ -47,8 +47,8 @@ export function MemberWorkspace({
   const close = () => drawer.current?.close();
 
   return (
-    <div className="bg-off-white min-h-screen lg:grid lg:grid-cols-[288px_minmax(0,1fr)]">
-      <aside className="bg-deep-navy sticky top-0 hidden h-dvh flex-col gap-5 border-r border-white/5 px-5 py-6 text-white lg:flex">
+    <div className="dune-workspace bg-off-white min-h-screen lg:grid lg:grid-cols-[288px_minmax(0,1fr)]">
+      <aside className="dune-workspace-sidebar sticky top-0 hidden h-dvh flex-col gap-5 border-r border-white/5 px-5 py-6 text-white lg:flex">
         <Brand
           variant="footer"
           logoClassName="h-10 w-auto"
@@ -59,7 +59,7 @@ export function MemberWorkspace({
       </aside>
 
       <div className="min-w-0">
-        <header className="border-line sticky top-0 z-40 flex min-h-16 items-center gap-3 border-b bg-white/95 px-4 backdrop-blur sm:px-6 lg:hidden">
+        <header className="dune-workspace-topbar border-line sticky top-0 z-40 flex min-h-16 items-center gap-3 border-b bg-white/95 px-4 backdrop-blur sm:px-6 lg:hidden">
           <button
             type="button"
             aria-label="Open mentee navigation"
