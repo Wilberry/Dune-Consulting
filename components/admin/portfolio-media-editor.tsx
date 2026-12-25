@@ -126,7 +126,7 @@ export function PortfolioMediaEditor({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="border-line min-w-0 space-y-4 rounded-2xl border bg-white p-4 sm:p-6">
       <p>
         {isPublished
           ? "A published gallery is live."
@@ -135,7 +135,7 @@ export function PortfolioMediaEditor({
       <label className="block font-semibold">
         Add project photos
         <input
-          className="mt-2 block"
+          className="mt-2 block w-full max-w-full min-w-0"
           type="file"
           multiple
           accept="image/jpeg,image/png,image/webp,image/avif"
@@ -214,7 +214,7 @@ export function PortfolioMediaEditor({
             <label className="block">
               Replace photo
               <input
-                className="block"
+                className="block w-full max-w-full min-w-0"
                 type="file"
                 accept="image/jpeg,image/png,image/webp,image/avif"
                 disabled={disabled}
@@ -270,11 +270,11 @@ export function PortfolioMediaEditor({
       </ol>
       {busy && <p role="status">{busy}</p>}
       {feedback && <p role={failed ? "alert" : "status"}>{feedback}</p>}
-      <div className="flex gap-4">
+      <div className="flex flex-wrap gap-3">
         <button
           type="button"
           disabled={disabled}
-          className="rounded border px-4 py-2"
+          className="border-line min-h-11 rounded-xl border px-4 py-2 text-sm font-semibold"
           onClick={() => void save("draft")}
         >
           Save draft
@@ -282,7 +282,7 @@ export function PortfolioMediaEditor({
         <button
           type="button"
           disabled={disabled}
-          className="bg-amber rounded px-4 py-2 font-bold"
+          className="dune-button bg-amber text-deep-navy min-h-11 rounded-xl px-4 py-2 text-sm font-bold"
           onClick={() => void save("publish")}
         >
           Publish photos
@@ -291,7 +291,7 @@ export function PortfolioMediaEditor({
           <button
             type="button"
             disabled={disabled}
-            className="rounded border px-4 py-2"
+            className="border-line min-h-11 rounded-xl border px-4 py-2 text-sm font-semibold"
             onClick={() => void save("unpublish")}
           >
             Unpublish photos

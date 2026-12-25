@@ -12,10 +12,10 @@ export default function NotFound() {
   return (
     <main
       id="main-content"
-      className="bg-off-white flex min-h-[65vh] items-center py-16"
+      className="dune-auth-shell flex min-h-[65vh] items-center pt-32 pb-16"
     >
       <Container>
-        <div className="border-line mx-auto max-w-2xl rounded-2xl border bg-white p-8 text-center shadow-sm sm:p-12">
+        <div className="dune-auth-card border-line mx-auto max-w-2xl border bg-white p-8 text-center shadow-sm sm:p-12">
           <div className="flex justify-center">
             <Brand />
           </div>
@@ -33,7 +33,7 @@ export default function NotFound() {
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <Link
               href="/"
-              className="bg-amber text-deep-navy hover:bg-amber-hover inline-flex min-h-12 items-center justify-center rounded-md px-5 py-3 text-sm font-bold"
+              className="bg-amber text-deep-navy hover:bg-amber-hover dune-button inline-flex min-h-12 items-center justify-center rounded-xl px-5 py-3 text-sm font-bold"
             >
               Back to homepage
             </Link>

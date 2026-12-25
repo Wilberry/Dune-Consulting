@@ -74,7 +74,7 @@ export default async function InsightArticlePage({ params }: Props) {
   return (
     <main id="main-content">
       <StructuredData data={schema} />
-      <section className="bg-off-white py-14 sm:py-20">
+      <section className="dune-auth-shell pt-32 pb-14 sm:pt-36 sm:pb-20">
         <Container>
           <div className="mx-auto max-w-4xl text-center">
             <Link

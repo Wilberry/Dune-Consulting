@@ -1,6 +1,7 @@
 import { Button } from "./button";
 import { Container } from "./container";
 import { ImagePlaceholder } from "./image-placeholder";
+import { HeroVideo } from "./hero-video";
 
 export function PageHero({
   eyebrow,
@@ -54,15 +55,7 @@ export function PageHero({
         {hasMedia && (
           <div className="hero-media-enter dune-hero-media aspect-[4/3] overflow-hidden rounded-[1.6rem] border border-white/15">
             {video ? (
-              <video
-                aria-label={altText}
-                autoPlay
-                className="size-full object-cover"
-                loop
-                muted
-                playsInline
-                src={video}
-              />
+              <HeroVideo src={video} title={altText} />
             ) : (
               image && (
                 <ImagePlaceholder

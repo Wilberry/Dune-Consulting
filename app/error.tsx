@@ -9,9 +9,9 @@ export default function ErrorPage({
   return (
     <main
       id="main-content"
-      className="bg-off-white flex min-h-[65vh] items-center px-5 py-16"
+      className="dune-auth-shell flex min-h-[65vh] items-center px-5 pt-32 pb-16"
     >
-      <div className="border-line mx-auto max-w-xl rounded-2xl border bg-white p-8 text-center shadow-sm">
+      <div className="dune-auth-card border-line mx-auto max-w-xl border bg-white p-8 text-center shadow-sm">
         <p className="text-amber-text text-xs font-extrabold tracking-[.18em] uppercase">
           Something went wrong
         </p>
@@ -25,7 +25,7 @@ export default function ErrorPage({
         <div className="mt-7 flex flex-wrap justify-center gap-3">
           <button
             onClick={reset}
-            className="bg-amber text-deep-navy rounded-md px-5 py-3 text-sm font-bold"
+            className="bg-amber text-deep-navy dune-button rounded-xl px-5 py-3 text-sm font-bold"
           >
             Try again
           </button>

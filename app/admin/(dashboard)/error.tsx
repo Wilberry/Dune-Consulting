@@ -3,7 +3,7 @@
 export default function AdminError({ reset }: { reset: () => void }) {
   return (
     <div className="mx-auto max-w-3xl">
-      <div className="border-line rounded-xl border bg-white p-6 sm:p-8">
+      <div className="dune-auth-card border-line border bg-white p-6 sm:p-8">
         <p className="text-amber-text text-xs font-extrabold tracking-[0.16em] uppercase">
           Admin Error
         </p>
@@ -17,7 +17,7 @@ export default function AdminError({ reset }: { reset: () => void }) {
         <button
           type="button"
           onClick={reset}
-          className="bg-amber text-deep-navy hover:bg-amber-hover mt-6 rounded-lg px-5 py-3 font-bold"
+          className="bg-amber text-deep-navy hover:bg-amber-hover dune-button mt-6 rounded-xl px-5 py-3 font-bold"
         >
           Try again
         </button>

@@ -117,7 +117,7 @@ export function UnifiedEnquiryForm({
       id="consultation"
       noValidate
       onSubmit={handleSubmit(onSubmit)}
-      className="border-line bg-off-white rounded-xl border p-6 sm:p-8"
+      className="dune-public-form border-line rounded-3xl border bg-white p-5 sm:p-8"
     >
       <h2 className="text-navy text-2xl font-bold">
         {isQuote ? "Request a quote" : "Get in touch"}

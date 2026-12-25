@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 
 test("footer mark draws on entry and replays without hiding its accessible brand", async ({
   page,
@@ -177,4 +177,124 @@ test("fixed contact shortcut does not cover footer legal links", async ({
       );
     })
     .toBe(true);
+});
+
+test("membership switch moves continuously in both directions at every breakpoint", async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  for (const width of [320, 390, 768, 1024, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    if (width < 1280) {
+      await page.getByRole("button", { name: "Open navigation menu" }).click();
+    } else {
+      const header = page.locator("header.dune-header");
+      const brand = await header
+        .getByRole("link", { name: "Dune Consulting home" })
+        .boundingBox();
+      const nav = await header
+        .getByRole("navigation", { name: "Main navigation" })
+        .boundingBox();
+      const access = await header
+        .getByRole("group", { name: "Membership access" })
+        .boundingBox();
+      expect(
+        brand &&
+          nav &&
+          access &&
+          brand.x + brand.width <= nav.x + 1 &&
+          nav.x + nav.width <= access.x + 1,
+        `navigation overlap at ${width}px`,
+      ).toBeTruthy();
+    }
+    const access = page.getByRole("group", { name: "Membership access" });
+    const thumb = access.getByRole("switch");
+    await expect(
+      access.getByRole("link", { name: "Register", exact: true }),
+    ).toHaveAttribute("href", "/dashboard/login?mode=signup");
+    const before = await thumb.evaluate((el) => (el as HTMLElement).offsetLeft);
+    const recordMovement = async (control: Locator) => {
+      await control.evaluate((node) => {
+        const element = node as HTMLElement;
+        delete element.dataset.motionEvidence;
+        const start = element.offsetLeft;
+        const frames = [start];
+        let frame = 0;
+        const sample = () => {
+          frames.push(element.offsetLeft);
+          frame = requestAnimationFrame(sample);
+        };
+        const end = (event: TransitionEvent) => {
+          if (event.target !== element || event.propertyName !== "left") return;
+          cancelAnimationFrame(frame);
+          element.removeEventListener("transitionend", end);
+          frames.push(element.offsetLeft);
+          element.dataset.motionEvidence = JSON.stringify({
+            start,
+            end: element.offsetLeft,
+            frames,
+            seconds: event.elapsedTime,
+          });
+        };
+        element.addEventListener("transitionend", end);
+        frame = requestAnimationFrame(sample);
+      });
+      await control.click();
+      await expect
+        .poll(() => control.getAttribute("data-motion-evidence"))
+        .not.toBeNull();
+      return JSON.parse(
+        (await control.getAttribute("data-motion-evidence"))!,
+      ) as { start: number; end: number; frames: number[]; seconds: number };
+    };
+    const checkMotion = (motion: {
+      start: number;
+      end: number;
+      frames: number[];
+      seconds: number;
+    }) => {
+      expect(
+        Math.abs(motion.end - motion.start),
+        `travel at ${width}px`,
+      ).toBeGreaterThan(30);
+      const low = Math.min(motion.start, motion.end),
+        high = Math.max(motion.start, motion.end);
+      expect(
+        motion.frames.some((x) => x > low + 5 && x < high - 5),
+        `intermediate frame at ${width}px`,
+      ).toBeTruthy();
+      expect(motion.seconds).toBeGreaterThanOrEqual(0.4);
+    };
+    const forward = await recordMovement(thumb);
+    checkMotion(forward);
+    await expect(thumb).toHaveAttribute("aria-checked", "true");
+    await expect(
+      access.getByRole("link", { name: "Login", exact: true }),
+    ).toHaveAttribute("href", "/dashboard/login");
+    const reverse = await recordMovement(thumb);
+    checkMotion(reverse);
+    await expect(thumb).toHaveAttribute("aria-checked", "false");
+    expect(Math.abs(reverse.end - before)).toBeLessThan(2);
+    await expect(page).toHaveURL(/\/$/);
+  }
+});
+
+test("about carousel keeps direct image selection and pause controls under reduced motion", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/about");
+  const gallery = page.getByRole("region", { name: "Our Story image gallery" });
+  await expect(
+    gallery.getByRole("button", { name: "Play slideshow" }),
+  ).toBeVisible();
+  await gallery.getByRole("button", { name: "Show image 3" }).click();
+  await expect(
+    gallery.getByRole("button", { name: "Show image 3" }),
+  ).toHaveAttribute("aria-current", "true");
+  await gallery.getByRole("button", { name: "Next image" }).click();
+  await expect(
+    gallery.getByRole("button", { name: "Show image 4" }),
+  ).toHaveAttribute("aria-current", "true");
 });

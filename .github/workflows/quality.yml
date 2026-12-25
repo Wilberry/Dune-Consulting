@@ -43,8 +43,17 @@ jobs:
       - name: Content and asset audit
         run: npm run content:audit && npm run assets:audit
 
-      - name: Production build
-        run: npm run build
+      - name: Production build (synthetic local configuration)
+        env:
+          DUNE_UI_FIXTURE_ACK: synthetic-loopback-only
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:3199
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_synthetic_local_only
+          SUPABASE_SECRET_KEY: sb_secret_synthetic_local_only
+        run: |
+          node scripts/ui-synthetic-fixture.mjs &
+          fixture=$!
+          trap 'kill "$fixture" 2>/dev/null || true' EXIT
+          npm run build
 
       - name: Cache Playwright browser
         uses: actions/cache@v4
@@ -55,5 +64,16 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: Essential browser smoke tests
-        run: npm run e2e
+      - name: Essential browser smoke and workspace tests (synthetic only)
+        env:
+          DUNE_UI_FIXTURE_ACK: synthetic-loopback-only
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:3199
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_synthetic_local_only
+          SUPABASE_SECRET_KEY: sb_secret_synthetic_local_only
+        run: |
+          node scripts/ui-synthetic-fixture.mjs &
+          fixture=$!
+          trap 'kill "$fixture" 2>/dev/null || true' EXIT
+          npm run e2e
+          npm run accessibility
+          npm run e2e:workspaces
