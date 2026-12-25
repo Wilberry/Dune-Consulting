@@ -275,10 +275,7 @@ select {
 }
 
 .dune-hero-surface {
-  background:
-    radial-gradient(ellipse at 85% 18%, #284864 0%, transparent 55%),
-    radial-gradient(ellipse at 8% 90%, #283a4d 0%, transparent 48%),
-    linear-gradient(145deg, #0a192e, #152e4b 62%, #10233f);
+  background-color: var(--color-deep-navy);
 }
 
 .dune-home-title {
@@ -295,12 +292,12 @@ select {
 }
 
 .dune-media-caption {
-  background: linear-gradient(125deg, #223a54, #142b46);
+  background-color: #223a54;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
 }
 
 .dune-header-glass {
-  background: linear-gradient(125deg, #29445f, #17314e);
+  background-color: #223d57;
   box-shadow:
     0 12px 36px -12px rgb(3 12 25 / 0.5),
     inset 0 1px 0 rgb(255 255 255 / 0.12);
@@ -311,19 +308,11 @@ select {
 
 @supports (backdrop-filter: blur(1px)) {
   .dune-header-glass {
-    background: linear-gradient(
-      125deg,
-      rgb(41 68 95 / 0.87),
-      rgb(21 46 74 / 0.9)
-    );
+    background-color: rgb(34 61 87 / 0.91);
     backdrop-filter: blur(22px) saturate(140%);
   }
   .dune-header-scrolled .dune-header-glass {
-    background: linear-gradient(
-      125deg,
-      rgb(38 62 86 / 0.95),
-      rgb(18 41 65 / 0.96)
-    );
+    background-color: #223d57;
     box-shadow:
       0 12px 28px -10px rgb(3 12 25 / 0.42),
       inset 0 1px 0 rgb(255 255 255 / 0.16);
@@ -350,7 +339,7 @@ select {
 
 .dune-soft-icon {
   color: #845d00;
-  background: linear-gradient(145deg, #fff7dc, #f7e8ba);
+  background-color: #fff4d3;
   box-shadow:
     inset 0 1px 0 #fff,
     0 4px 12px -6px #906a0055;
@@ -382,15 +371,13 @@ select {
 }
 
 .dune-footer {
-  background:
-    radial-gradient(ellipse at 12% 0%, #27415b 0%, transparent 48%),
-    linear-gradient(145deg, #10243e, #08172b 65%);
+  background-color: var(--color-deep-navy);
 }
 .dune-footer::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 3% 30%, #f5b4000b 0%, transparent 38%);
+  background: none;
   pointer-events: none;
 }
 .dune-footer a:not([aria-label]) {
@@ -413,13 +400,13 @@ select {
   stroke-dashoffset: 0;
 }
 [data-footer-mark][data-drawing="true"] .dune-mark-helmet {
-  animation: dune-draw 1.65s var(--dune-ease) both;
+  animation: dune-draw 1.65s 0.9s var(--dune-ease) both;
 }
 [data-footer-mark][data-drawing="true"] .dune-mark-detail {
-  animation: dune-draw 0.8s 0.95s var(--dune-ease) both;
+  animation: dune-draw 0.8s 1.85s var(--dune-ease) both;
 }
 [data-footer-mark][data-drawing="true"] .dune-mark-goggles {
-  animation: dune-draw 1.4s 1.35s var(--dune-ease) both;
+  animation: dune-draw 1.4s 2.25s var(--dune-ease) both;
 }
 
 @keyframes dune-reveal {
@@ -437,19 +424,17 @@ select {
 }
 
 .dune-workspace {
-  background: linear-gradient(145deg, #f1f4f9, #f8f9fb 65%);
+  background-color: #f7f8fa;
 }
 .dune-workspace-sidebar {
-  background: linear-gradient(155deg, #203a56, #0b1c32 70%);
+  background-color: var(--color-navy);
 }
 .dune-workspace-topbar {
   box-shadow: 0 4px 20px -12px rgb(16 35 63 / 0.22);
 }
 
 .dune-auth-shell {
-  background:
-    radial-gradient(ellipse at 12% 5%, #f7e8c3 0%, transparent 45%),
-    radial-gradient(ellipse at 92% 80%, #dce6f0 0%, transparent 55%), #f6f8fb;
+  background-color: #f6f8fb;
 }
 .dune-auth-card {
   border-radius: 1.75rem;
@@ -552,7 +537,7 @@ select {
 
 /* Quiet surfaces for authenticated work and the public section rhythm. */
 .dune-public section.bg-off-white {
-  background: linear-gradient(135deg, #f7f9fc, #f3f5f9);
+  background-color: var(--color-off-white);
 }
 .dune-workspace main :is(section, article).bg-white {
   box-shadow: var(--dune-panel-shadow);
@@ -570,11 +555,11 @@ select {
     box-shadow 200ms;
 }
 .dune-cta {
-  background: linear-gradient(115deg, #152c49, #203852 80%);
+  background-color: var(--color-navy);
   border-top: 1px solid rgb(16 35 63 / 0.1);
 }
 .dune-cta-glow {
-  background: radial-gradient(ellipse at 95% 0%, #d2a12420 0%, transparent 54%);
+  background: none;
   pointer-events: none;
 }
 .dune-auth-extra {
@@ -632,7 +617,7 @@ select {
     0 4px 12px -8px #000;
 }
 .dune-user-avatar {
-  background: linear-gradient(145deg, #fff4d3, #ead8a5);
+  background-color: #fff4d3;
   color: #4e3a08;
   box-shadow:
     inset 0 1px 0 white,
@@ -649,7 +634,7 @@ select {
   max-width: none;
   height: calc(100dvh - 1rem);
   max-height: none;
-  background: linear-gradient(155deg, #203a56, #0b1c32 74%);
+  background-color: var(--color-navy);
   box-shadow: 0 20px 65px -14px #08172b99;
 }
 .dune-workspace-drawer[open] {
@@ -673,13 +658,11 @@ html:has(.dune-workspace-drawer[open]) {
   }
 }
 .dune-dashboard-hero {
-  background:
-    radial-gradient(ellipse at 95% 5%, #5a502e 0%, transparent 48%),
-    linear-gradient(132deg, #10233f, #233d57 70%, #10233f);
+  background-color: var(--color-navy);
   box-shadow: 0 18px 38px -25px #10233f8c;
 }
 .dune-dashboard-tile {
-  background: linear-gradient(155deg, #fff, #f8faff);
+  background-color: #fff;
   box-shadow: var(--dune-panel-shadow);
 }
 .dune-workspace-content
@@ -808,23 +791,14 @@ html:has(.dune-workspace-drawer[open]) {
   --switch-inset: 4px;
   --switch-thumb: 42px;
   --switch-ease: cubic-bezier(0.22, 0.85, 0.24, 1);
-  background: linear-gradient(
-    125deg,
-    rgb(255 255 255 / 0.16),
-    rgb(255 255 255 / 0.05)
-  );
-  border-color: rgb(255 255 255 / 0.35);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.22),
-    inset 0 -4px 14px rgb(0 0 0 / 0.1);
+  background: var(--color-amber);
+  border-color: var(--color-amber);
+  box-shadow: 0 6px 16px -8px rgb(245 180 0 / 0.6);
   -webkit-tap-highlight-color: transparent;
 }
 .dune-membership-track[data-variant="light"] {
-  background: linear-gradient(145deg, #e8edf4, #f8fafd);
-  border-color: #dce3ec;
-  box-shadow:
-    inset 0 3px 9px #10233f13,
-    0 8px 22px -17px #10233f70;
+  background: var(--color-amber);
+  border-color: var(--color-amber);
 }
 .dune-membership-action {
   top: var(--switch-inset);
@@ -832,10 +806,7 @@ html:has(.dune-workspace-drawer[open]) {
   left: var(--switch-inset);
   right: calc(var(--switch-thumb) + var(--switch-inset) + 2px);
   color: #18233a;
-  background: linear-gradient(145deg, #ffd45f, #f5b400);
-  box-shadow:
-    inset 0 1px 0 #fff6ccaa,
-    0 4px 12px -8px #0007;
+  background: transparent;
   transition:
     left 460ms var(--switch-ease),
     right 460ms var(--switch-ease),
@@ -843,15 +814,17 @@ html:has(.dune-workspace-drawer[open]) {
   -webkit-tap-highlight-color: transparent;
 }
 .dune-membership-action:hover {
-  background: linear-gradient(145deg, #ffe08d, #f5b400);
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 .dune-membership-thumb {
   top: var(--switch-inset);
   left: calc(100% - var(--switch-thumb) - var(--switch-inset));
   width: var(--switch-thumb);
   height: var(--switch-thumb);
-  border: 1px solid #f5b400b3;
-  background: linear-gradient(155deg, #fff, #e6edf5);
+  border: 1px solid rgb(16 35 63 / 0.1);
+  background: #fff;
   box-shadow:
     0 4px 11px #08172b42,
     inset 0 1px 0 white;
@@ -891,4 +864,93 @@ html:has(.dune-workspace-drawer[open]) {
   .dune-membership-label {
     animation: none !important;
   }
+}
+
+/* Keep the wordmark in its reserved layout while revealing it left to right. */
+.dune-brand-animated:has([data-drawing="true"]) .dune-brand-name {
+  animation: dune-wordmark-reveal 1.5s 1.65s var(--dune-ease) both;
+}
+@keyframes dune-wordmark-reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+    transform: translateX(-0.35rem);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    transform: translateX(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dune-brand-name {
+    animation: none !important;
+    clip-path: none;
+    transform: none;
+  }
+}
+
+/* Restore the continuous, seamless 28-second partner logo loop. */
+@keyframes partner-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+.partner-marquee {
+  overflow-x: auto;
+  scroll-snap-type: none;
+}
+.partner-copy {
+  flex-shrink: 0;
+  padding-right: 1.25rem;
+}
+.partner-marquee[data-ready="true"] {
+  overflow: hidden;
+}
+.partner-marquee[data-ready="true"] .partner-track {
+  animation: partner-scroll 28s linear infinite;
+}
+.partner-marquee[data-ready="false"] .partner-copy[aria-hidden="true"] {
+  display: none;
+}
+.partner-motion-toggle[hidden] {
+  display: none;
+}
+.partner-marquee[data-paused="true"] .partner-track,
+.partner-marquee:hover .partner-track {
+  animation-play-state: paused;
+}
+.partner-marquee[data-ready="true"]:focus-visible {
+  overflow-x: auto;
+}
+.partner-marquee[data-ready="true"]:focus-visible .partner-track {
+  animation: none;
+}
+.partner-marquee:focus-visible .partner-copy[aria-hidden="true"] {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .partner-marquee[data-ready="true"] {
+    overflow-x: auto;
+  }
+  .partner-track {
+    animation: none !important;
+  }
+  .partner-copy[aria-hidden="true"],
+  .partner-motion-toggle {
+    display: none;
+  }
+}
+.dune-membership-track[data-variant="light"] {
+  --switch-inset: 6px;
+  --switch-thumb: 50px;
+  height: 64px;
+}
+.dune-membership-track[data-variant="light"] .dune-membership-action {
+  font-size: 1rem;
+}
+.dune-membership-track[data-variant="light"] .dune-membership-thumb img {
+  width: 34px;
+  height: 34px;
 }

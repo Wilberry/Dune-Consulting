@@ -58,7 +58,6 @@ export function Hero() {
               className="absolute inset-0 bg-[#aeb9c3]"
               imgClassName="object-top"
             />
-            <div className="from-deep-navy/55 pointer-events-none absolute inset-0 bg-gradient-to-t via-transparent to-transparent" />
           </div>
 
           <div className="dune-media-caption w-full rounded-b-[1.6rem] border border-white/15 p-5 text-center backdrop-blur">

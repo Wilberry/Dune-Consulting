@@ -4,8 +4,18 @@ test("footer mark draws on entry and replays without hiding its accessible brand
   page,
 }) => {
   await page.goto("/");
-  const mark = page.locator("[data-footer-mark]");
+  const mark = page.locator("footer [data-footer-mark]");
   await expect(mark).toHaveCount(1);
+  const navMark = page.locator("header [data-footer-mark]");
+  await expect(navMark).toHaveAttribute("data-drawing", "true");
+  await expect(navMark.locator(".dune-mark-helmet")).toHaveCSS(
+    "animation-delay",
+    "0.9s",
+  );
+  await expect(page.locator("header .dune-brand-name")).toHaveCSS(
+    "animation-name",
+    "dune-wordmark-reveal",
+  );
   await expect(
     page
       .getByRole("contentinfo")
@@ -22,6 +32,18 @@ test("footer mark draws on entry and replays without hiding its accessible brand
   await expect(mark.locator(".dune-mark-helmet")).toHaveCSS(
     "animation-name",
     "dune-draw",
+  );
+  await expect(mark.locator(".dune-mark-helmet")).toHaveCSS(
+    "animation-delay",
+    "0.9s",
+  );
+  await expect(page.locator("footer .dune-brand-name")).toHaveCSS(
+    "animation-name",
+    "dune-wordmark-reveal",
+  );
+  await expect(page.locator("footer .dune-brand-name")).toHaveCSS(
+    "animation-delay",
+    "1.65s",
   );
   await expect
     .poll(() =>
@@ -47,7 +69,7 @@ test("reduced motion keeps the footer brand immediately visible", async ({
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/about");
-  const mark = page.locator("[data-footer-mark]");
+  const mark = page.locator("footer [data-footer-mark]");
   await mark.scrollIntoViewIfNeeded();
   const states = await mark.locator("path").evaluateAll((paths) =>
     paths.map((path) => ({
@@ -81,11 +103,23 @@ test("membership account modes switch in place and retain the entered email", as
   await expect(page).toHaveURL(/\/dashboard\/login$/);
 });
 
-test("portfolio shelves are keyboard-scrollable and all items are reachable", async ({
+test("partner logos loop continuously and still support keyboard access", async ({
   page,
 }) => {
   await page.goto("/");
   const shelf = page.getByRole("region", { name: "Partner organisations" });
+  await shelf.scrollIntoViewIfNeeded();
+  await page.mouse.move(0, 0);
+  const track = shelf.locator(".partner-track");
+  const first = await track.evaluate((el) => getComputedStyle(el).transform);
+  await expect
+    .poll(() => track.evaluate((el) => getComputedStyle(el).transform))
+    .not.toBe(first);
+  await expect(track).toHaveCSS("animation-iteration-count", "infinite");
+  await page.getByRole("button", { name: "Pause partner logos" }).click();
+  await expect(track).toHaveCSS("animation-play-state", "paused");
+  await page.getByRole("button", { name: "Resume partner logos" }).click();
+  await expect(track).toHaveCSS("animation-play-state", "running");
   await shelf.focus();
   await expect(shelf).toBeFocused();
   expect(
@@ -210,35 +244,72 @@ test("membership switch moves continuously in both directions at every breakpoin
     }
     const access = page.getByRole("group", { name: "Membership access" });
     const thumb = access.getByRole("switch");
+    await expect(access).toHaveCSS("background-color", "rgb(245, 180, 0)");
+    await expect(access).toHaveCSS("background-image", "none");
+    await expect(thumb).toHaveCSS("background-color", "rgb(255, 255, 255)");
+    await expect(
+      access.getByRole("link", { name: "Register", exact: true }),
+    ).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     await expect(
       access.getByRole("link", { name: "Register", exact: true }),
     ).toHaveAttribute("href", "/dashboard/login?mode=signup");
     const before = await thumb.evaluate((el) => (el as HTMLElement).offsetLeft);
     const recordMovement = async (control: Locator) => {
+      // Wait for the selected side to settle, including responsive resize and
+      // hydration transitions, before measuring a new user-initiated switch.
+      await expect
+        .poll(() =>
+          control.evaluate((node) => {
+            const el = node as HTMLElement;
+            const track = el.parentElement!;
+            const inset = parseFloat(
+              getComputedStyle(track).getPropertyValue("--switch-inset"),
+            );
+            const target =
+              track.dataset.mode === "login"
+                ? inset
+                : track.clientWidth - el.offsetWidth - inset;
+            return Math.abs(el.offsetLeft - target);
+          }),
+        )
+        .toBeLessThan(2);
       await control.evaluate((node) => {
         const element = node as HTMLElement;
         delete element.dataset.motionEvidence;
         const start = element.offsetLeft;
-        const frames = [start];
-        let frame = 0;
-        const sample = () => {
-          frames.push(element.offsetLeft);
-          frame = requestAnimationFrame(sample);
-        };
-        const end = (event: TransitionEvent) => {
+        // Inspect the browser's real CSS transition at specific points in its
+        // timeline. This remains reliable when a busy test runner drops frames.
+        const sampleTransition = (event: TransitionEvent) => {
           if (event.target !== element || event.propertyName !== "left") return;
-          cancelAnimationFrame(frame);
-          element.removeEventListener("transitionend", end);
-          frames.push(element.offsetLeft);
+          const motion = element
+            .getAnimations()
+            .find(
+              (animation) =>
+                animation instanceof CSSTransition &&
+                animation.transitionProperty === "left",
+            );
+          if (!motion || !motion.effect) return;
+          const duration = Number(motion.effect.getComputedTiming().duration);
+          if (!(duration > 0)) return;
+          motion.pause();
+          const frames = [0, 0.25, 0.5, 0.75, 1].map((progress) => {
+            motion.currentTime = duration * progress;
+            return element.offsetLeft;
+          });
+          if (Math.abs(frames[4] - start) < 30) {
+            motion.finish();
+            return;
+          }
+          element.removeEventListener("transitionrun", sampleTransition);
+          motion.finish();
           element.dataset.motionEvidence = JSON.stringify({
             start,
-            end: element.offsetLeft,
+            end: frames[4],
             frames,
-            seconds: event.elapsedTime,
+            seconds: duration / 1000,
           });
         };
-        element.addEventListener("transitionend", end);
-        frame = requestAnimationFrame(sample);
+        element.addEventListener("transitionrun", sampleTransition);
       });
       await control.click();
       await expect

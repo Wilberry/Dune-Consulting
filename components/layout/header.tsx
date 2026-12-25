@@ -106,6 +106,7 @@ export function Header() {
         >
           <Brand
             variant="footer"
+            animateMark
             logoClassName="h-10 w-auto sm:h-11"
             textClassName="text-sm font-semibold text-white sm:text-base md:text-lg"
           />
