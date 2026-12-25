@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { PartnerMarquee } from "@/components/sections/partner-marquee";
 import {
   BadgeCheck,
   Check,
@@ -110,32 +111,7 @@ export function Clients() {
             safety management.
           </p>
         </div>
-        <div
-          className="partner-marquee mt-10"
-          aria-label="Partner organisations"
-          role="region"
-          tabIndex={0}
-        >
-          <div className="partner-track">
-            <div className="partner-copy">
-              {partnerLogos.map((partner) => (
-                <div
-                  key={partner.name}
-                  className="border-line bg-off-white flex h-20 min-w-44 items-center justify-center rounded-xl border px-4 sm:min-w-52"
-                >
-                  <Image
-                    src={partner.image}
-                    sizes="(min-width: 640px) 144px, 128px"
-                    alt={`${partner.name} logo`}
-                    width={220}
-                    height={80}
-                    className="h-11 w-32 object-contain sm:h-12 sm:w-36"
-                  />
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+        <PartnerMarquee partners={partnerLogos} />
       </Container>
     </section>
   );

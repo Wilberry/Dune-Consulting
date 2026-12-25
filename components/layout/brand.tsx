@@ -32,7 +32,11 @@ export function Brand({
   return (
     <Link
       href="/"
-      className={cn("flex shrink-0 items-center gap-2.5 sm:gap-3", className)}
+      className={cn(
+        "flex shrink-0 items-center gap-2.5 sm:gap-3",
+        animateMark && "dune-brand-animated",
+        className,
+      )}
       aria-label={`${company.name} home`}
     >
       <div className={`relative ${logoSize} w-auto flex-shrink-0`}>
@@ -50,7 +54,7 @@ export function Brand({
         )}
       </div>
       <span
-        className={`${textColor} font-heading leading-tight font-semibold whitespace-nowrap ${textClassName ?? (isFooter ? "text-lg sm:text-xl" : "text-sm sm:text-base md:text-lg")}`}
+        className={`${textColor} font-heading dune-brand-name leading-tight font-semibold whitespace-nowrap ${textClassName ?? (isFooter ? "text-lg sm:text-xl" : "text-sm sm:text-base md:text-lg")}`}
       >
         {company.name}
       </span>

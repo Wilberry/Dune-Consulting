@@ -11,13 +11,13 @@ export function FooterMark() {
     if (!element || !("IntersectionObserver" in window)) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.95) {
           element.dataset.drawing = "true";
         } else if (!entry.isIntersecting) {
           delete element.dataset.drawing;
         }
       },
-      { threshold: [0, 0.6] },
+      { threshold: [0, 0.95] },
     );
     observer.observe(element);
     return () => {
