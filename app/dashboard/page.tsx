@@ -70,7 +70,7 @@ export default async function DashboardPage({
       active={active}
       unread={summary?.unread}
     >
-      <header className="bg-deep-navy relative overflow-hidden rounded-2xl p-6 text-white sm:p-9">
+      <header className="dune-dashboard-hero relative isolate overflow-hidden rounded-3xl p-6 text-white sm:p-9">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-32 -right-16 size-80 rounded-full border-[48px] border-white/5"
@@ -90,7 +90,7 @@ export default async function DashboardPage({
           {active && (
             <Link
               href="/dashboard/programme/calendar"
-              className="bg-amber text-deep-navy hover:bg-amber-hover mt-5 inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-bold"
+              className="bg-amber text-deep-navy hover:bg-amber-hover dune-button mt-5 inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-bold"
             >
               <CalendarDays size={17} aria-hidden="true" /> View calendar
             </Link>

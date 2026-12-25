@@ -79,12 +79,12 @@ export function AdminLoginForm() {
   }
 
   return (
-    <div className="bg-off-white flex min-h-screen items-center justify-center px-5 py-12">
+    <div className="dune-auth-shell flex min-h-screen items-center justify-center px-5 py-12">
       <div className="w-full max-w-md">
         <div className="mb-8 flex justify-center">
           <Brand logoClassName="h-12 w-auto" textClassName="text-lg" />
         </div>
-        <div className="border-line rounded-2xl border bg-white p-6 shadow-[0_18px_50px_rgba(15,35,68,0.10)] sm:p-8">
+        <div className="border-line dune-auth-card border bg-white p-6 shadow-[0_18px_50px_rgba(15,35,68,0.10)] sm:p-8">
           <p className="text-amber-text text-xs font-extrabold tracking-[0.16em] uppercase">
             Staff Access
           </p>

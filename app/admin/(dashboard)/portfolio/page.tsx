@@ -30,15 +30,15 @@ export default async function PortfolioAdminPage({
     data?.draft ?? emptyPortfolioMedia,
   );
   return (
-    <main className="mx-auto max-w-6xl space-y-6">
+    <div className="mx-auto max-w-6xl min-w-0 space-y-6">
       <h1 className="text-navy text-3xl font-bold">Portfolio images</h1>
-      <nav aria-label="Projects" className="flex flex-wrap gap-3">
+      <nav aria-label="Projects" className="flex min-w-0 flex-wrap gap-2.5">
         {projects.map((item) => (
           <Link
             key={item.slug}
             href={`?project=${item.slug}`}
             aria-current={item.slug === project.slug ? "page" : undefined}
-            className="aria-[current=page]:border-amber rounded border bg-white px-3 py-2"
+            className="aria-[current=page]:border-amber aria-[current=page]:bg-amber/10 border-line max-w-full rounded-xl border bg-white px-3 py-2 text-sm font-semibold break-words"
           >
             {item.title}
           </Link>
@@ -59,6 +59,6 @@ export default async function PortfolioAdminPage({
           published={Boolean(data?.published_at)}
         />
       )}
-    </main>
+    </div>
   );
 }

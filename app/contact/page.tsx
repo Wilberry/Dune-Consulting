@@ -78,7 +78,7 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
                     className="text-amber-hover mt-0.5 shrink-0"
                     size={20}
                   />
-                  <span className="text-navy text-sm">
+                  <span className="text-navy min-w-0 text-sm break-all">
                     {contactDetails.email}
                   </span>
                 </a>

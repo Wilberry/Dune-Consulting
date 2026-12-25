@@ -13,10 +13,10 @@ export default function DashboardError({
   void error;
 
   return (
-    <main className="bg-off-white flex min-h-screen items-center justify-center p-6">
+    <main className="dune-auth-shell flex min-h-screen items-center justify-center p-6">
       <section
         role="alert"
-        className="border-line w-full max-w-lg rounded-xl border bg-white p-8"
+        className="dune-auth-card border-line w-full max-w-lg border bg-white p-8"
       >
         <h1 className="text-navy text-2xl font-bold">
           Dashboard temporarily unavailable

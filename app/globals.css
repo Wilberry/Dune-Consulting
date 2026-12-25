@@ -6,10 +6,10 @@
   --color-amber: #f5b400;
   --color-amber-hover: #d99c00;
   --color-amber-text: #765400;
-  --color-off-white: #f7f8fa;
+  --color-off-white: #f6f7fa;
   --color-ink: #172033;
-  --color-muted: #667085;
-  --color-line: #e4e7ec;
+  --color-muted: #526078;
+  --color-line: #e1e6ee;
   --color-success: #168a55;
   --font-sans:
     Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
@@ -208,35 +208,16 @@ select {
   background-size: 36px 36px;
 }
 
-@keyframes partner-scroll {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-@keyframes works-scroll {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
+/* Scrollable, readable portfolios at every viewport (no continuous moving text). */
 .partner-marquee,
 .works-marquee {
   width: 100%;
-  overflow: hidden;
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    black 4%,
-    black 96%,
-    transparent
-  );
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: #aeb9c8 transparent;
+  padding-block: 0.35rem 1rem;
 }
 
 .partner-track,
@@ -247,52 +228,15 @@ select {
   width: max-content;
 }
 
-.partner-track {
-  animation: partner-scroll 28s linear infinite;
-}
-
-.works-track {
-  animation: works-scroll 28s linear infinite;
-}
-
-@supports (animation-timeline: view()) {
-  .page-motion main section,
-  .page-motion [data-scroll-reveal] {
-    animation: section-enter 1ms linear both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 32%;
-  }
-}
-
-@keyframes section-enter {
-  from {
-    transform: translateY(28px);
-  }
-  to {
-    transform: translateY(0);
-  }
-}
-
-@media (width < 48rem) {
-  .page-motion,
-  .hero-enter,
-  .hero-media-enter,
-  .page-motion main section,
-  .page-motion [data-scroll-reveal] {
-    animation: none;
-  }
-}
-
 .partner-copy,
 .works-copy {
-  flex-shrink: 0;
   gap: 1.25rem;
-  padding-right: 1.25rem;
+  padding-right: 0.25rem;
 }
 
-.partner-marquee:hover .partner-track,
-.works-marquee:hover .works-track {
-  animation-play-state: paused;
+.partner-copy > *,
+.works-copy > * {
+  scroll-snap-align: start;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -303,6 +247,7 @@ select {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
   }
 
   .page-motion,
@@ -315,13 +260,635 @@ select {
     animation: none !important;
   }
 
-  .page-motion main section,
-  .page-motion [data-scroll-reveal] {
+  [data-revealed],
+  [data-footer-mark] path {
+    animation: none !important;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Dune material palette: warm amber, ink-blue and quiet satin surfaces. */
+:root {
+  --dune-ease: cubic-bezier(0.22, 0.8, 0.22, 1);
+  --dune-panel-shadow:
+    0 1px 2px rgb(16 35 63 / 0.04), 0 12px 36px -24px rgb(16 35 63 / 0.24);
+}
+
+.dune-hero-surface {
+  background:
+    radial-gradient(ellipse at 85% 18%, #284864 0%, transparent 55%),
+    radial-gradient(ellipse at 8% 90%, #283a4d 0%, transparent 48%),
+    linear-gradient(145deg, #0a192e, #152e4b 62%, #10233f);
+}
+
+.dune-home-title {
+  font-size: clamp(2.25rem, 4.4vw, 4rem);
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+}
+
+.dune-hero-media {
+  border-radius: 1.6rem;
+  box-shadow:
+    0 28px 65px -26px rgb(0 0 0 / 0.65),
+    0 1px 0 rgb(255 255 255 / 0.12);
+}
+
+.dune-media-caption {
+  background: linear-gradient(125deg, #223a54, #142b46);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+}
+
+.dune-header-glass {
+  background: linear-gradient(125deg, #29445f, #17314e);
+  box-shadow:
+    0 12px 36px -12px rgb(3 12 25 / 0.5),
+    inset 0 1px 0 rgb(255 255 255 / 0.12);
+  transition:
+    background-color 280ms var(--dune-ease),
+    box-shadow 280ms var(--dune-ease);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .dune-header-glass {
+    background: linear-gradient(
+      125deg,
+      rgb(41 68 95 / 0.87),
+      rgb(21 46 74 / 0.9)
+    );
+    backdrop-filter: blur(22px) saturate(140%);
+  }
+  .dune-header-scrolled .dune-header-glass {
+    background: linear-gradient(
+      125deg,
+      rgb(38 62 86 / 0.95),
+      rgb(18 41 65 / 0.96)
+    );
+    box-shadow:
+      0 12px 28px -10px rgb(3 12 25 / 0.42),
+      inset 0 1px 0 rgb(255 255 255 / 0.16);
+  }
+}
+
+.dune-mobile-drawer {
+  background: #fbfcfe;
+  box-shadow: 0 24px 80px -20px rgb(8 23 43 / 0.45);
+  transition: transform 420ms var(--dune-ease);
+  padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .dune-mobile-drawer {
+    background: rgb(250 252 255 / 0.96);
+    backdrop-filter: blur(24px) saturate(130%);
+  }
+}
+
+.dune-panel {
+  box-shadow: var(--dune-panel-shadow);
+}
+
+.dune-soft-icon {
+  color: #845d00;
+  background: linear-gradient(145deg, #fff7dc, #f7e8ba);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 4px 12px -6px #906a0055;
+}
+
+.dune-button {
+  box-shadow: 0 6px 18px -10px rgb(9 24 44 / 0.35);
+  transition:
+    background-color 200ms var(--dune-ease),
+    color 200ms var(--dune-ease),
+    border-color 200ms var(--dune-ease),
+    transform 220ms var(--dune-ease),
+    box-shadow 220ms var(--dune-ease);
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dune-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px -12px rgb(9 24 44 / 0.38);
+  }
+  .dune-panel:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 20px 38px -24px rgb(16 35 63 / 0.32);
+  }
+}
+.dune-button:active {
+  transform: scale(0.985);
+}
+
+.dune-footer {
+  background:
+    radial-gradient(ellipse at 12% 0%, #27415b 0%, transparent 48%),
+    linear-gradient(145deg, #10243e, #08172b 65%);
+}
+.dune-footer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 3% 30%, #f5b4000b 0%, transparent 38%);
+  pointer-events: none;
+}
+.dune-footer a:not([aria-label]) {
+  text-underline-offset: 0.25em;
+}
+.dune-footer a:not([aria-label]):hover {
+  text-decoration: underline;
+}
+
+@keyframes dune-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+[data-footer-mark] path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+[data-footer-mark][data-drawing="true"] .dune-mark-helmet {
+  animation: dune-draw 1.65s var(--dune-ease) both;
+}
+[data-footer-mark][data-drawing="true"] .dune-mark-detail {
+  animation: dune-draw 0.8s 0.95s var(--dune-ease) both;
+}
+[data-footer-mark][data-drawing="true"] .dune-mark-goggles {
+  animation: dune-draw 1.4s 1.35s var(--dune-ease) both;
+}
+
+@keyframes dune-reveal {
+  from {
+    transform: translateY(20px);
+    opacity: 0.78;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+[data-revealed="true"] {
+  animation: dune-reveal 680ms var(--dune-ease) both;
+}
+
+.dune-workspace {
+  background: linear-gradient(145deg, #f1f4f9, #f8f9fb 65%);
+}
+.dune-workspace-sidebar {
+  background: linear-gradient(155deg, #203a56, #0b1c32 70%);
+}
+.dune-workspace-topbar {
+  box-shadow: 0 4px 20px -12px rgb(16 35 63 / 0.22);
+}
+
+.dune-auth-shell {
+  background:
+    radial-gradient(ellipse at 12% 5%, #f7e8c3 0%, transparent 45%),
+    radial-gradient(ellipse at 92% 80%, #dce6f0 0%, transparent 55%), #f6f8fb;
+}
+.dune-auth-card {
+  border-radius: 1.75rem;
+  box-shadow:
+    0 2px 4px rgb(16 35 63 / 0.03),
+    0 22px 65px -28px rgb(16 35 63 / 0.33);
+  animation: dune-reveal 580ms var(--dune-ease) both;
+}
+.dune-auth-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  isolation: isolate;
+  position: relative;
+  padding: 0.3rem;
+  border: 1px solid #e0e5ed;
+  border-radius: 1rem;
+  background: #eef1f6;
+}
+.dune-auth-switch::before {
+  content: "";
+  position: absolute;
+  inset: 0.3rem auto 0.3rem 0.3rem;
+  width: calc(50% - 0.3rem);
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 3px 10px rgb(16 35 63 / 0.12);
+  transition: transform 430ms var(--dune-ease);
+  z-index: -1;
+}
+.dune-auth-switch[data-mode="signup"]::before {
+  transform: translateX(100%);
+}
+.dune-auth-switch button {
+  -webkit-tap-highlight-color: transparent;
+}
+.dune-auth-switch button[aria-pressed="true"] {
+  color: #10233f;
+}
+.dune-auth-card
+  :is(
+    input:not([type="checkbox"], [type="radio"], [type="hidden"]),
+    select,
+    textarea
+  ),
+.dune-public
+  form
+  :is(
+    input:not([type="checkbox"], [type="radio"], [type="hidden"]),
+    select,
+    textarea
+  ):not(#newsletter-email) {
+  border-radius: 0.8rem;
+  transition:
+    border-color 200ms,
+    box-shadow 200ms;
+}
+.dune-auth-card :is(input, select, textarea):focus-visible,
+.dune-public form :is(input, select, textarea):focus-visible {
+  outline: 2px solid #916500;
+  outline-offset: 2px;
+}
+.dune-footer form :is(input, button) {
+  min-height: 44px;
+  border-radius: 0.8rem;
+}
+.dune-footer input::placeholder {
+  color: rgb(255 255 255 / 0.75);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-footer-mark][data-drawing="true"] path,
+  .dune-auth-card,
+  [data-revealed="true"] {
+    animation: none !important;
+    stroke-dashoffset: 0;
+  }
+  .dune-button,
+  .dune-panel {
+    transform: none !important;
+  }
+}
+@media (forced-colors: active) {
+  .dune-header-glass,
+  .dune-mobile-drawer,
+  .dune-auth-switch {
+    background: Canvas;
+    color: CanvasText;
+    border: 1px solid ButtonText;
+  }
+  .dune-auth-switch::before {
+    background: Highlight;
+  }
+  .dune-auth-switch button[aria-pressed="true"] {
+    color: HighlightText;
+  }
+  [data-footer-mark] path {
+    stroke: CanvasText;
+  }
+}
+
+/* Quiet surfaces for authenticated work and the public section rhythm. */
+.dune-public section.bg-off-white {
+  background: linear-gradient(135deg, #f7f9fc, #f3f5f9);
+}
+.dune-workspace main :is(section, article).bg-white {
+  box-shadow: var(--dune-panel-shadow);
+}
+.dune-workspace
+  main
+  :is(
+    input:not([type="checkbox"], [type="radio"], [type="hidden"]),
+    select,
+    textarea
+  ) {
+  border-radius: 0.75rem;
+  transition:
+    border-color 200ms,
+    box-shadow 200ms;
+}
+.dune-cta {
+  background: linear-gradient(115deg, #152c49, #203852 80%);
+  border-top: 1px solid rgb(16 35 63 / 0.1);
+}
+.dune-cta-glow {
+  background: radial-gradient(ellipse at 95% 0%, #d2a12420 0%, transparent 54%);
+  pointer-events: none;
+}
+.dune-auth-extra {
+  animation: dune-reveal 360ms var(--dune-ease) both;
+}
+.dune-mobile-drawer {
+  transition:
+    transform 420ms var(--dune-ease),
+    visibility 0s linear 420ms;
+}
+.dune-mobile-drawer[aria-hidden="false"] {
+  transition:
+    transform 420ms var(--dune-ease),
+    visibility 0s;
+}
+.dune-header-glass {
+  max-width: 1280px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dune-auth-extra {
     animation: none !important;
   }
+}
 
-  .partner-track,
-  .works-track {
+/* Preserve room for the fixed contact shortcut, including wide viewports. */
+@media (min-width: 40rem) {
+  .dune-footer-legal {
+    padding-inline-end: 7rem;
+  }
+}
+
+/* Final workspace polish — quiet data surfaces, shared with both roles. */
+.dune-workspace-topbar {
+  border-color: #e0e6ee;
+  background: #fff;
+  box-shadow:
+    0 12px 30px -24px rgb(16 35 63 / 0.36),
+    inset 0 1px 0 rgb(255 255 255 / 0.9);
+}
+@supports (backdrop-filter: blur(1px)) {
+  .dune-workspace-topbar {
+    background: rgb(255 255 255 / 0.9);
+    backdrop-filter: blur(18px) saturate(135%);
+  }
+}
+.dune-workspace-link {
+  transition:
+    background-color 180ms var(--dune-ease),
+    color 180ms var(--dune-ease),
+    box-shadow 180ms var(--dune-ease);
+}
+.dune-workspace-link[aria-current="page"] {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.36),
+    0 4px 12px -8px #000;
+}
+.dune-user-avatar {
+  background: linear-gradient(145deg, #fff4d3, #ead8a5);
+  color: #4e3a08;
+  box-shadow:
+    inset 0 1px 0 white,
+    0 5px 12px -8px #000;
+}
+.dune-workspace-drawer {
+  position: fixed;
+  inset: 0.5rem auto 0.5rem 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 1.5rem;
+  width: min(22rem, calc(100vw - 1rem));
+  max-width: none;
+  height: calc(100dvh - 1rem);
+  max-height: none;
+  background: linear-gradient(155deg, #203a56, #0b1c32 74%);
+  box-shadow: 0 20px 65px -14px #08172b99;
+}
+.dune-workspace-drawer[open] {
+  animation: dune-drawer-enter 350ms var(--dune-ease) both;
+}
+.dune-workspace-drawer::backdrop {
+  background: rgb(8 23 43 / 0.58);
+  backdrop-filter: blur(4px);
+}
+html:has(.dune-workspace-drawer[open]) {
+  overflow: hidden;
+}
+@keyframes dune-drawer-enter {
+  from {
+    transform: translateX(calc(-100% - 1rem));
+    opacity: 0.7;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+.dune-dashboard-hero {
+  background:
+    radial-gradient(ellipse at 95% 5%, #5a502e 0%, transparent 48%),
+    linear-gradient(132deg, #10233f, #233d57 70%, #10233f);
+  box-shadow: 0 18px 38px -25px #10233f8c;
+}
+.dune-dashboard-tile {
+  background: linear-gradient(155deg, #fff, #f8faff);
+  box-shadow: var(--dune-panel-shadow);
+}
+.dune-workspace-content
+  :is(
+    section,
+    article,
+    div,
+    aside,
+    form
+  )[class~="bg-white"][class~="border"]:is(
+    [class~="rounded-xl"],
+    [class~="rounded-2xl"]
+  ) {
+  box-shadow: var(--dune-panel-shadow);
+}
+.dune-workspace-content
+  :is(section, article)[class~="bg-white"][class~="border"] {
+  border-color: #e1e6ee;
+}
+.dune-workspace-content h1 {
+  text-wrap: balance;
+}
+.dune-workspace-content
+  :is(input, textarea, select):where(
+    :not([type="checkbox"], [type="radio"], [type="hidden"], [type="file"])
+  ) {
+  max-width: 100%;
+}
+.dune-workspace-content :is(input, textarea, select):focus-visible {
+  outline: 2px solid #916500;
+  outline-offset: 2px;
+}
+.dune-workspace-content :is(td, th) {
+  font-variant-numeric: tabular-nums;
+}
+.dune-workspace-content [class~="overflow-x-auto"] {
+  scrollbar-width: thin;
+  scrollbar-color: #afbaca transparent;
+  overscroll-behavior-inline: contain;
+}
+.dune-workspace-content table thead {
+  background: #f3f6fb;
+}
+.dune-workspace-content table tbody tr {
+  transition: background-color 150ms;
+}
+.dune-workspace-content table tbody tr:hover {
+  background: #f7f9fc;
+}
+.dune-workspace-content :is(button, a)[class~="bg-amber"] {
+  box-shadow: 0 4px 12px -9px #80600066;
+  transition:
+    background-color 170ms,
+    box-shadow 170ms;
+}
+.dune-workspace-content :is(button, a)[class~="bg-amber"]:hover {
+  box-shadow: 0 6px 18px -10px #80600080;
+}
+.dune-workspace-content
+  nav[aria-label]
+  a[aria-current="page"]:not(.dune-workspace-link) {
+  box-shadow: inset 0 -2px 0 #d9a400;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dune-workspace-drawer[open] {
+    animation: none;
+  }
+}
+@media (forced-colors: active) {
+  .dune-workspace-topbar,
+  .dune-workspace-drawer {
+    background: Canvas;
+    color: CanvasText;
+    border: 1px solid ButtonText;
+  }
+}
+
+.dune-public-form {
+  box-shadow: 0 20px 55px -35px rgb(16 35 63 / 0.3);
+}
+.dune-loading-brand {
+  box-shadow: var(--dune-panel-shadow);
+  animation: dune-loader-breathe 1.8s ease-in-out 2;
+}
+.dune-skeleton {
+  background: linear-gradient(100deg, #e9edf3 15%, #f7f9fc 48%, #e9edf3 82%);
+  background-size: 220% 100%;
+  animation: dune-skeleton-sweep 1.7s ease-in-out 2;
+}
+@keyframes dune-loader-breathe {
+  50% {
+    transform: scale(1.045);
+  }
+}
+@keyframes dune-skeleton-sweep {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dune-loading-brand,
+  .dune-skeleton {
+    animation: none !important;
+  }
+}
+.dune-carousel-controls {
+  background: rgb(8 23 43 / 0.9);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.24);
+}
+.dune-workspace-content > :is(div, section, header) {
+  animation: dune-reveal 420ms var(--dune-ease) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dune-workspace-content > :is(div, section, header) {
+    animation: none !important;
+  }
+}
+
+/* Continuous membership switch: both the action surface and the logo thumb
+   move together. No pressed scaling, tap flash, or remount of the track. */
+.dune-membership-track {
+  --switch-inset: 4px;
+  --switch-thumb: 42px;
+  --switch-ease: cubic-bezier(0.22, 0.85, 0.24, 1);
+  background: linear-gradient(
+    125deg,
+    rgb(255 255 255 / 0.16),
+    rgb(255 255 255 / 0.05)
+  );
+  border-color: rgb(255 255 255 / 0.35);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    inset 0 -4px 14px rgb(0 0 0 / 0.1);
+  -webkit-tap-highlight-color: transparent;
+}
+.dune-membership-track[data-variant="light"] {
+  background: linear-gradient(145deg, #e8edf4, #f8fafd);
+  border-color: #dce3ec;
+  box-shadow:
+    inset 0 3px 9px #10233f13,
+    0 8px 22px -17px #10233f70;
+}
+.dune-membership-action {
+  top: var(--switch-inset);
+  bottom: var(--switch-inset);
+  left: var(--switch-inset);
+  right: calc(var(--switch-thumb) + var(--switch-inset) + 2px);
+  color: #18233a;
+  background: linear-gradient(145deg, #ffd45f, #f5b400);
+  box-shadow:
+    inset 0 1px 0 #fff6ccaa,
+    0 4px 12px -8px #0007;
+  transition:
+    left 460ms var(--switch-ease),
+    right 460ms var(--switch-ease),
+    background-color 180ms;
+  -webkit-tap-highlight-color: transparent;
+}
+.dune-membership-action:hover {
+  background: linear-gradient(145deg, #ffe08d, #f5b400);
+}
+.dune-membership-thumb {
+  top: var(--switch-inset);
+  left: calc(100% - var(--switch-thumb) - var(--switch-inset));
+  width: var(--switch-thumb);
+  height: var(--switch-thumb);
+  border: 1px solid #f5b400b3;
+  background: linear-gradient(155deg, #fff, #e6edf5);
+  box-shadow:
+    0 4px 11px #08172b42,
+    inset 0 1px 0 white;
+  transition: left 460ms var(--switch-ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.dune-membership-track[data-mode="login"] .dune-membership-thumb {
+  left: var(--switch-inset);
+}
+.dune-membership-track[data-mode="login"] .dune-membership-action {
+  left: calc(var(--switch-thumb) + var(--switch-inset) + 2px);
+  right: var(--switch-inset);
+}
+.dune-membership-label {
+  animation: dune-membership-label-enter 280ms var(--dune-ease) both;
+}
+@keyframes dune-membership-label-enter {
+  from {
+    opacity: 0.65;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (forced-colors: active) {
+  .dune-membership-track,
+  .dune-membership-thumb,
+  .dune-membership-action {
+    background: Canvas;
+    color: CanvasText;
+    border: 1px solid ButtonText;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dune-membership-label {
     animation: none !important;
   }
 }

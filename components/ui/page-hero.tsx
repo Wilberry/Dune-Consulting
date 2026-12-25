@@ -1,6 +1,7 @@
 import { Button } from "./button";
 import { Container } from "./container";
 import { ImagePlaceholder } from "./image-placeholder";
+import { HeroVideo } from "./hero-video";
 
 export function PageHero({
   eyebrow,
@@ -24,7 +25,7 @@ export function PageHero({
   const altText = imageAlt || `${eyebrow} image`;
   const hasMedia = Boolean(image || video);
   return (
-    <section className="grid-pattern bg-deep-navy overflow-hidden text-white">
+    <section className="dune-hero-surface grid-pattern relative isolate overflow-hidden text-white">
       <Container
         className={`grid items-center gap-10 pt-36 pb-14 lg:gap-14 lg:pb-20 ${hasMedia ? "lg:grid-cols-[1.12fr_.88fr]" : ""}`}
       >
@@ -52,17 +53,9 @@ export function PageHero({
           )}
         </div>
         {hasMedia && (
-          <div className="hero-media-enter aspect-[4/3] overflow-hidden rounded-xl border border-white/10 shadow-2xl">
+          <div className="hero-media-enter dune-hero-media aspect-[4/3] overflow-hidden rounded-[1.6rem] border border-white/15">
             {video ? (
-              <video
-                aria-label={altText}
-                autoPlay
-                className="size-full object-cover"
-                loop
-                muted
-                playsInline
-                src={video}
-              />
+              <HeroVideo src={video} title={altText} />
             ) : (
               image && (
                 <ImagePlaceholder

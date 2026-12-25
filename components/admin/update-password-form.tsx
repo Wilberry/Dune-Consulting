@@ -104,13 +104,13 @@ export function UpdatePasswordForm({ member = false }: { member?: boolean }) {
   }
 
   return (
-    <div className="bg-off-white flex min-h-screen items-center justify-center px-5 py-12">
+    <div className="dune-auth-shell flex min-h-screen items-center justify-center px-5 py-12">
       <div className="w-full max-w-md">
         <div className="mb-8 flex justify-center">
           <Brand logoClassName="h-12 w-auto" textClassName="text-lg" />
         </div>
 
-        <div className="border-line rounded-2xl border bg-white p-6 shadow-[0_18px_50px_rgba(15,35,68,0.10)] sm:p-8">
+        <div className="dune-auth-card border-line border bg-white p-6 shadow-[0_18px_50px_rgba(15,35,68,0.10)] sm:p-8">
           <p className="text-amber-text text-xs font-extrabold tracking-[0.16em] uppercase">
             {member ? "Member account" : "Staff Recovery"}
           </p>
@@ -196,7 +196,7 @@ export function UpdatePasswordForm({ member = false }: { member?: boolean }) {
                   />
                 </div>
 
-                <div className="min-h-12" aria-live="polite">
+                <div className="min-h-0 empty:mb-0" aria-live="polite">
                   {ready === null && (
                     <p className="text-muted text-sm">
                       Checking recovery link…
@@ -215,7 +215,7 @@ export function UpdatePasswordForm({ member = false }: { member?: boolean }) {
                 <button
                   type="submit"
                   disabled={ready !== true || loading}
-                  className="bg-amber text-deep-navy hover:bg-amber-hover w-full rounded-lg px-5 py-3.5 font-bold disabled:cursor-not-allowed disabled:opacity-60"
+                  className="bg-amber text-deep-navy hover:bg-amber-hover dune-button w-full rounded-xl px-5 py-3.5 font-bold disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {loading ? "Updating…" : "Update password"}
                 </button>

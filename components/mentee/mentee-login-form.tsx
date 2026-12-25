@@ -122,15 +122,40 @@ export function MenteeLoginForm({
   }
 
   return (
-    <main className="bg-off-white flex min-h-screen items-center justify-center px-5 py-12">
+    <main
+      id="main-content"
+      className="dune-auth-shell flex min-h-screen items-center justify-center px-5 py-12"
+    >
       <div className="w-full max-w-md">
         <Link href="/" className="text-navy text-sm font-semibold underline">
           ← Dune Consulting
         </Link>
-        <div className="border-line mt-5 rounded-2xl border bg-white p-6 shadow-[0_18px_50px_rgba(15,35,68,0.10)] sm:p-8">
+        <div className="dune-auth-card border-line mt-5 border bg-white p-6 shadow-[0_18px_50px_rgba(15,35,68,0.10)] sm:p-8">
           <p className="text-amber-text text-xs font-extrabold tracking-[0.16em] uppercase">
             Mentee Access
           </p>
+          <div
+            className="dune-auth-switch mt-5"
+            data-mode={mode}
+            role="group"
+            aria-label="Account access mode"
+          >
+            {(["signin", "signup"] as const).map((item) => (
+              <button
+                key={item}
+                type="button"
+                aria-pressed={mode === item}
+                disabled={loading}
+                onClick={() => {
+                  setMode(item);
+                  setMessage(null);
+                }}
+                className="text-muted min-h-11 rounded-xl px-3 text-sm font-bold disabled:opacity-60"
+              >
+                {item === "signin" ? "Sign in" : "Create account"}
+              </button>
+            ))}
+          </div>
           <h1 className="text-navy mt-3 text-3xl font-extrabold">
             {mode === "signin" ? "Mentee sign in" : "Create a mentee account"}
           </h1>
@@ -147,7 +172,7 @@ export function MenteeLoginForm({
             noValidate
           >
             {mode === "signup" && (
-              <>
+              <div className="dune-auth-extra space-y-5">
                 <label className="text-navy block text-sm font-bold">
                   Full name
                   <input
@@ -187,7 +212,7 @@ export function MenteeLoginForm({
                     <input name="website" tabIndex={-1} autoComplete="off" />
                   </label>
                 </div>
-              </>
+              </div>
             )}
             <div>
               <label
@@ -235,7 +260,7 @@ export function MenteeLoginForm({
               </div>
             </div>
 
-            <div className="min-h-12" aria-live="polite">
+            <div className="min-h-0 empty:mb-0" aria-live="polite">
               {message && (
                 <p
                   className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-800"
@@ -249,7 +274,7 @@ export function MenteeLoginForm({
             <button
               type="submit"
               disabled={!hydrated || loading}
-              className="bg-amber text-deep-navy hover:bg-amber-hover w-full rounded-lg px-5 py-3.5 font-bold disabled:opacity-60"
+              className="bg-amber text-deep-navy hover:bg-amber-hover dune-button w-full rounded-xl px-5 py-3.5 font-bold disabled:opacity-60"
             >
               {loading
                 ? "Processing…"
@@ -276,20 +301,6 @@ export function MenteeLoginForm({
               Forgot your password?
             </Link>
           )}
-          <button
-            type="button"
-            onClick={() => {
-              setMode((current) =>
-                current === "signin" ? "signup" : "signin",
-              );
-              setMessage(null);
-            }}
-            className="text-navy mt-5 text-sm font-semibold underline"
-          >
-            {mode === "signin"
-              ? "Create a mentee account"
-              : "Already registered? Sign in"}
-          </button>
         </div>
       </div>
     </main>

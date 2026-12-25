@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Footer } from "@/components/layout/footer";
+import { ScrollMotion } from "./scroll-motion";
 import { Header } from "@/components/layout/header";
 import { ReviewBanner } from "@/components/layout/review-banner";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
@@ -58,7 +59,8 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
       <ReviewBanner />
       <Header />
       <WhatsAppButton phone={contactDetails.telephone} />
-      <div key={pathname} className="page-motion">
+      <ScrollMotion pathname={pathname} />
+      <div key={pathname} className="page-motion dune-public">
         {children}
       </div>
       <Footer contactDetails={contactDetails} />

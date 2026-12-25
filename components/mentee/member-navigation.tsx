@@ -106,7 +106,7 @@ export function MemberNavigation({
                   prefetch={false}
                   onClick={onNavigate}
                   aria-current={selected ? "page" : undefined}
-                  className={`focus-visible:outline-amber group flex min-h-11 items-center gap-3 rounded-xl px-3 py-1.5 text-sm font-semibold outline-offset-2 focus-visible:outline-2 ${selected ? "bg-amber text-deep-navy shadow-sm" : "text-white/80 hover:bg-white/10 hover:text-white"}`}
+                  className={`dune-workspace-link focus-visible:outline-amber group flex min-h-11 items-center gap-3 rounded-xl px-3 py-1.5 text-sm font-semibold outline-offset-2 focus-visible:outline-2 ${selected ? "bg-amber text-deep-navy shadow-sm" : "text-white/80 hover:bg-white/10 hover:text-white"}`}
                 >
                   <span
                     className={`flex size-8 shrink-0 items-center justify-center rounded-lg ${selected ? "bg-white/25" : "bg-white/5 group-hover:bg-white/10"}`}

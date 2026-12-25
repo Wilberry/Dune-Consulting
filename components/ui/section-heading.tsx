@@ -14,6 +14,7 @@ export function SectionHeading({
 }) {
   return (
     <div
+      data-scroll-reveal
       className={cn(
         "max-w-3xl lg:max-w-4xl",
         align === "center" && "mx-auto text-center sm:mx-0 sm:text-left",

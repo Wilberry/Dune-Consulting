@@ -101,7 +101,7 @@ export default async function AdminDashboardPage({
 
   return (
     <div className="mx-auto max-w-7xl space-y-8">
-      <section className="bg-deep-navy relative overflow-hidden rounded-2xl border border-white/10 p-6 text-white shadow-sm sm:p-8">
+      <section className="dune-dashboard-hero relative isolate overflow-hidden rounded-3xl border border-white/10 p-6 text-white shadow-sm sm:p-8">
         <div
           className="bg-amber/10 pointer-events-none absolute -top-24 -right-16 h-72 w-72 rounded-full blur-3xl"
           aria-hidden="true"
@@ -132,7 +132,7 @@ export default async function AdminDashboardPage({
 
           <Link
             href={primaryAction.href}
-            className="bg-amber text-deep-navy hover:bg-amber-hover inline-flex min-h-11 w-fit items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold"
+            className="bg-amber text-deep-navy hover:bg-amber-hover dune-button inline-flex min-h-11 w-fit items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold"
           >
             {primaryAction.label}
             <ArrowRight size={17} aria-hidden="true" />
@@ -177,14 +177,14 @@ export default async function AdminDashboardPage({
               </div>
             </div>
 
-            <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="mt-5 grid gap-3 min-[360px]:grid-cols-2 sm:gap-4 xl:grid-cols-3">
               {visibleStats.map((stat) => {
                 const Icon = statIcon(stat.label);
                 return (
                   <Link
                     key={stat.label}
                     href={stat.href}
-                    className="border-line group hover:border-amber/60 relative overflow-hidden rounded-2xl border bg-white p-5 shadow-sm transition hover:shadow-md"
+                    className="dune-dashboard-tile border-line group hover:border-amber/60 relative overflow-hidden rounded-2xl border bg-white p-4 shadow-sm transition hover:shadow-md sm:p-5"
                   >
                     <div className="flex items-start justify-between gap-5">
                       <div className="bg-off-white text-navy border-line flex size-11 items-center justify-center rounded-xl border">
@@ -196,7 +196,7 @@ export default async function AdminDashboardPage({
                         aria-hidden="true"
                       />
                     </div>
-                    <p className="text-navy mt-6 text-3xl font-extrabold tracking-tight">
+                    <p className="text-navy mt-4 text-3xl font-extrabold tracking-tight sm:mt-6">
                       {stat.value ?? 0}
                     </p>
                     <p className="text-muted mt-1 text-sm font-semibold">
@@ -239,7 +239,7 @@ export default async function AdminDashboardPage({
                           <Icon size={17} aria-hidden="true" />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="text-navy truncate text-sm font-bold">
+                          <p className="text-navy line-clamp-2 text-sm font-bold">
                             {activity.title}
                           </p>
                           <p className="text-muted mt-1 text-xs">
@@ -247,7 +247,7 @@ export default async function AdminDashboardPage({
                           </p>
                         </div>
                         <span
-                          className={`hidden w-fit rounded-full px-3 py-1 text-xs font-bold capitalize ring-1 ring-inset sm:inline-flex ${statusClass(activity.status)}`}
+                          className={`inline-flex max-w-[7rem] shrink-0 rounded-full px-2 py-1 text-[10px] font-bold capitalize ring-1 ring-inset sm:max-w-none sm:px-3 sm:text-xs ${statusClass(activity.status)}`}
                         >
                           {activity.status}
                         </span>

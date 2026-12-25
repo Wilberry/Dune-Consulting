@@ -113,7 +113,7 @@ export function MentorshipApplicationForm() {
       id="apply"
       noValidate
       onSubmit={handleSubmit(onSubmit)}
-      className="border-line rounded-xl border bg-white p-6 shadow-sm sm:p-8"
+      className="dune-public-form border-line rounded-3xl border bg-white p-5 shadow-sm sm:p-8"
     >
       <h2 className="text-navy text-2xl font-bold">
         Apply for the HSE Mentorship Program

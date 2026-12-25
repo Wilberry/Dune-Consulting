@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { company } from "@/data/company";
+import { FooterMark } from "./footer-mark";
 
 type BrandProps = {
   inverse?: boolean;
@@ -9,6 +10,7 @@ type BrandProps = {
   className?: string;
   logoClassName?: string;
   textClassName?: string;
+  animateMark?: boolean;
 };
 
 export function Brand({
@@ -16,6 +18,7 @@ export function Brand({
   className,
   logoClassName,
   textClassName,
+  animateMark = false,
 }: BrandProps) {
   const src =
     variant === "footer" ? "/images/logo2.svg" : "/images/mainlogo.svg";
@@ -33,14 +36,18 @@ export function Brand({
       aria-label={`${company.name} home`}
     >
       <div className={`relative ${logoSize} w-auto flex-shrink-0`}>
-        <Image
-          src={src}
-          alt={company.name}
-          width={160}
-          height={160}
-          priority
-          className="h-full w-auto object-contain"
-        />
+        {animateMark && isFooter ? (
+          <FooterMark />
+        ) : (
+          <Image
+            src={src}
+            alt=""
+            width={160}
+            height={160}
+            priority={!animateMark}
+            className="h-full w-auto object-contain"
+          />
+        )}
       </div>
       <span
         className={`${textColor} font-heading leading-tight font-semibold whitespace-nowrap ${textClassName ?? (isFooter ? "text-lg sm:text-xl" : "text-sm sm:text-base md:text-lg")}`}

@@ -3,7 +3,7 @@ import type { Project } from "@/data/portfolio";
 import { ImagePlaceholder } from "./image-placeholder";
 export function ProjectCard({ project }: { project: Project }) {
   return (
-    <article className="group border-line hover:border-amber flex h-full flex-col overflow-hidden rounded-xl border bg-white text-center transition-all duration-300 hover:-translate-y-1 hover:shadow-xl sm:text-left">
+    <article className="dune-panel group border-line hover:border-amber flex h-full flex-col overflow-hidden rounded-2xl border bg-white text-center transition-[transform,box-shadow,border-color] duration-300 sm:text-left">
       <div className="bg-off-white h-[220px] w-full overflow-hidden sm:h-[240px] lg:h-[280px]">
         <ImagePlaceholder
           src={project.image}
