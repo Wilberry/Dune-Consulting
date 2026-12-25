@@ -277,27 +277,39 @@ test("membership switch moves continuously in both directions at every breakpoin
         const element = node as HTMLElement;
         delete element.dataset.motionEvidence;
         const start = element.offsetLeft;
-        const frames = [start];
-        let frame = 0;
-        const sample = () => {
-          frames.push(element.offsetLeft);
-          frame = requestAnimationFrame(sample);
-        };
-        const end = (event: TransitionEvent) => {
+        // Inspect the browser's real CSS transition at specific points in its
+        // timeline. This remains reliable when a busy test runner drops frames.
+        const sampleTransition = (event: TransitionEvent) => {
           if (event.target !== element || event.propertyName !== "left") return;
-          if (Math.abs(element.offsetLeft - start) < 30) return;
-          cancelAnimationFrame(frame);
-          element.removeEventListener("transitionend", end);
-          frames.push(element.offsetLeft);
+          const motion = element
+            .getAnimations()
+            .find(
+              (animation) =>
+                animation instanceof CSSTransition &&
+                animation.transitionProperty === "left",
+            );
+          if (!motion || !motion.effect) return;
+          const duration = Number(motion.effect.getComputedTiming().duration);
+          if (!(duration > 0)) return;
+          motion.pause();
+          const frames = [0, 0.25, 0.5, 0.75, 1].map((progress) => {
+            motion.currentTime = duration * progress;
+            return element.offsetLeft;
+          });
+          if (Math.abs(frames[4] - start) < 30) {
+            motion.finish();
+            return;
+          }
+          element.removeEventListener("transitionrun", sampleTransition);
+          motion.finish();
           element.dataset.motionEvidence = JSON.stringify({
             start,
-            end: element.offsetLeft,
+            end: frames[4],
             frames,
-            seconds: event.elapsedTime,
+            seconds: duration / 1000,
           });
         };
-        element.addEventListener("transitionend", end);
-        frame = requestAnimationFrame(sample);
+        element.addEventListener("transitionrun", sampleTransition);
       });
       await control.click();
       await expect
