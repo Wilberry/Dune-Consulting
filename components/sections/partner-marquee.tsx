@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import { useState, useSyncExternalStore } from "react";
-import { Pause, Play } from "lucide-react";
 
 const subscribe = () => () => {};
 const hydrated = () => true;
@@ -16,7 +15,7 @@ export function PartnerMarquee({
   const [paused, setPaused] = useState(false);
   const ready = useSyncExternalStore(subscribe, hydrated, serverSnapshot);
   return (
-    <div className="mt-10">
+    <div className="partner-shell relative mt-10">
       <div
         className="partner-marquee"
         aria-label="Partner organisations"
@@ -54,16 +53,11 @@ export function PartnerMarquee({
       <button
         hidden={!ready}
         type="button"
-        className="partner-motion-toggle text-muted hover:text-navy ml-auto flex min-h-11 items-center gap-2 rounded-lg px-3 text-xs font-semibold"
+        className="partner-motion-toggle"
+        aria-label="Pause partner logo movement"
+        aria-pressed={paused}
         onClick={() => setPaused((value) => !value)}
-      >
-        {paused ? (
-          <Play size={14} aria-hidden />
-        ) : (
-          <Pause size={14} aria-hidden />
-        )}
-        {paused ? "Resume partner logos" : "Pause partner logos"}
-      </button>
+      />
     </div>
   );
 }

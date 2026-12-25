@@ -116,9 +116,21 @@ test("partner logos loop continuously and still support keyboard access", async 
     .poll(() => track.evaluate((el) => getComputedStyle(el).transform))
     .not.toBe(first);
   await expect(track).toHaveCSS("animation-iteration-count", "infinite");
-  await page.getByRole("button", { name: "Pause partner logos" }).click();
+  const control = page.getByRole("button", {
+    name: "Pause partner logo movement",
+  });
+  await expect(control).toHaveText("");
+  await expect(control.locator("svg")).toHaveCount(0);
+  await expect(
+    page.getByText("Pause partner logos", { exact: true }),
+  ).toHaveCount(0);
+  await control.click();
+  await page.mouse.move(0, 0);
+  await expect(control).toHaveAttribute("aria-pressed", "true");
   await expect(track).toHaveCSS("animation-play-state", "paused");
-  await page.getByRole("button", { name: "Resume partner logos" }).click();
+  await control.click();
+  await page.mouse.move(0, 0);
+  await expect(control).toHaveAttribute("aria-pressed", "false");
   await expect(track).toHaveCSS("animation-play-state", "running");
   await shelf.focus();
   await expect(shelf).toBeFocused();
@@ -368,4 +380,17 @@ test("about carousel keeps direct image selection and pause controls under reduc
   await expect(
     gallery.getByRole("button", { name: "Show image 4" }),
   ).toHaveAttribute("aria-current", "true");
+});
+
+test("home service cards restore navy surfaces and gold icons", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const icons = page.locator(".dune-soft-icon");
+  await expect(icons).toHaveCount(4);
+  for (const icon of await icons.all()) {
+    await expect(icon).toHaveCSS("background-color", "rgb(16, 35, 63)");
+    await expect(icon.locator("svg")).toHaveCSS("color", "rgb(245, 180, 0)");
+    await expect(icon).toHaveCSS("background-image", "none");
+  }
 });
