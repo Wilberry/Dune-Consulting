@@ -338,11 +338,9 @@ select {
 }
 
 .dune-soft-icon {
-  color: #845d00;
-  background-color: #fff4d3;
-  box-shadow:
-    inset 0 1px 0 #fff,
-    0 4px 12px -6px #906a0055;
+  color: var(--color-amber);
+  background-color: var(--color-navy);
+  box-shadow: 0 4px 12px -6px rgb(16 35 63 / 0.35);
 }
 
 .dune-button {
@@ -917,9 +915,24 @@ html:has(.dune-workspace-drawer[open]) {
 .partner-motion-toggle[hidden] {
   display: none;
 }
-.partner-marquee[data-paused="true"] .partner-track,
-.partner-marquee:hover .partner-track {
+/* The logo strip itself is the motion control, with no visible extra UI. */
+.partner-motion-toggle {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  border-radius: 0.75rem;
+  background: transparent;
+}
+.partner-marquee:focus-visible + .partner-motion-toggle {
+  pointer-events: none;
+}
+.partner-marquee[data-paused="true"] .partner-track {
   animation-play-state: paused;
+}
+@media (hover: hover) {
+  .partner-shell:hover .partner-track {
+    animation-play-state: paused;
+  }
 }
 .partner-marquee[data-ready="true"]:focus-visible {
   overflow-x: auto;
